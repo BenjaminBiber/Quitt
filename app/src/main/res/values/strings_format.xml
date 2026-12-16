@@ -5,4 +5,14 @@
     <string name="format_yesterday">gestern</string>
     <!-- „am Samstag“, „am 1. Dezember“ -->
     <string name="format_on_date">am %1$s</string>
+
+    <!-- Rhythmus eines Dauerauftrags. %1$s Wochentag („Dienstag“ bzw. „dienstags“), %1$d/%2$d Zahlen. -->
+    <string name="format_recurrence_weekly">Jeden %1$s</string>
+    <string name="format_recurrence_weekly_interval">Alle %1$d Wochen %2$s</string>
+    <string name="format_recurrence_monthly">Jeden Monat am %1$d.</string>
+    <string name="format_recurrence_monthly_interval">Alle %1$d Monate am %2$d.</string>
+    <string name="format_recurrence_monthly_last">Jeden Monat am letzten Tag</string>
+    <string name="format_recurrence_monthly_last_interval">Alle %1$d Monate am letzten Tag</string>
+    <string name="format_recurrence_yearly">Jedes Jahr am %1$s</string>
+    <string name="format_recurrence_yearly_interval">Alle %1$d Jahre am %2$s</string>
 </resources>
