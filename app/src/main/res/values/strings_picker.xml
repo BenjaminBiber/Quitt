@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte des Personen-Pickers unter feature/picker. -->
+<resources>
+    <string name="picker_title_single">Person wählen</string>
+    <string name="picker_title_multiple">Personen wählen</string>
+    <string name="picker_search">Name oder Nummer suchen</string>
+    <string name="picker_recent">Zuletzt</string>
+    <string name="picker_all">Alle</string>
+    <string name="picker_create">„%1$s“ als neue Person anlegen</string>
+    <plurals name="picker_confirm">
+        <item quantity="one">%1$d Person übernehmen</item>
+        <item quantity="other">%1$d Personen übernehmen</item>
+    </plurals>
+    <string name="picker_remove">%1$s entfernen</string>
+    <string name="picker_selected">ausgewählt</string>
+
+    <!-- Berechtigung -->
+    <string name="picker_permission_explain">Damit du Freunde antippen statt abtippen kannst. Deine Kontakte verlassen das Handy nicht.</string>
+    <string name="picker_permission_grant">Kontakte freigeben</string>
+    <string name="picker_pick_single_contact">Einzelnen Kontakt wählen</string>
+    <string name="picker_name_only">Nur Namen eingeben</string>
+    <string name="picker_open_settings">In den Einstellungen freigeben</string>
+
+    <!-- Dialog „Nur Namen eingeben“ -->
+    <string name="picker_name_label">Name</string>
+    <string name="picker_name_create">Anlegen</string>
+    <string name="picker_name_cancel">Abbrechen</string>
+</resources>

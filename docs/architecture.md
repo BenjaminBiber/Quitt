@@ -18,7 +18,7 @@ core/…core/split        Split, SplitCalculator
 core/…core/recurrence   Recurrence, Frequency, RecurrenceEnd
 core/…core/payment      Iban, GiroCode, PayPalLink
 core/…core/reminder     ReminderText
-core/…core/insights     InsightsCalculator
+core/…core/insights     InsightsCalculator, InsightsPeriod, InsightsEntry, Insights
 app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, IDs
 app/…data/db            QuittDatabase, Entities, DAOs, Converters
 app/…data/repo          Repository-Interfaces und Room-Umsetzung
@@ -83,6 +83,14 @@ data class Recurrence(
     fun nextAfter(date: LocalDate): LocalDate?
     /** Umgerechnet auf einen Monat, für „kommt jeden Monat von selbst dazu“. */
     fun monthlyAmount(amount: Money): Money               // Woche: × 52 / 12, Jahr: / 12, kaufmännisch gerundet
+}
+
+enum class InsightsPeriod { SIX_MONTHS, TWELVE_MONTHS, THIS_YEAR; fun months(current: YearMonth): List<YearMonth> }
+data class InsightsEntry(val kind: EntryKind, val amount: Money, val category: Category, val date: LocalDate)
+data class Insights(val spent: Money, val repaid: Money, val months: List<MonthTotal>, val categories: List<CategoryTotal>)
+object InsightsCalculator {
+    /** Ausgelegt = EXPENSE > 0, zurück = REPAYMENT < 0. [selected] filtert alles außer [Insights.months]. */
+    fun calculate(entries: List<InsightsEntry>, months: List<YearMonth>, selected: YearMonth? = null): Insights
 }
 ```
 

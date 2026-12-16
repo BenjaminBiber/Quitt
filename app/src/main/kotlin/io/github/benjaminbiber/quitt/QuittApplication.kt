@@ -5,17 +5,21 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import dagger.hilt.android.HiltAndroidApp
+import io.github.benjaminbiber.quitt.contacts.ContactSync
 import io.github.benjaminbiber.quitt.standing.StandingOrderScheduler
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 @HiltAndroidApp
 class QuittApplication :
     Application(),
     Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject lateinit var contactSync: ContactSync
 
     @Inject lateinit var standingOrderScheduler: StandingOrderScheduler
 
@@ -29,5 +33,6 @@ class QuittApplication :
     override fun onCreate() {
         super.onCreate()
         standingOrderScheduler.onAppStart(WorkManager.getInstance(this), startScope)
+        startScope.launch { contactSync.refresh() }
     }
 }

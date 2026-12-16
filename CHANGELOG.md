@@ -9,7 +9,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Beträge lassen sich auf den Cent genau aufteilen und Daueraufträge auch am Monatsende verlässlich wiederholen.
 - Personen, Buchungen, Daueraufträge und Einstellungen bleiben auf dem Gerät gespeichert, und jeder Termin eines Dauerauftrags wird nur einmal gebucht.
 - Die App öffnet mit drei Reitern für Übersicht, Daueraufträge und Auswertung; die einzelnen Seiten folgen.
+- Personen lassen sich mit Suche und Foto aus den Kontakten wählen, auch mehrere auf einmal; ohne Freigabe der Kontakte gehen die Auswahl des Systems oder ein Name.
 - Daueraufträge buchen täglich und beim Öffnen der App verpasste Termine nach, und wer „vorher fragen“ gewählt hat, bucht oder überspringt direkt aus der Benachrichtigung.
 - Eine Marktwaage mit Quitte und Pflaume zeigt auf einen Blick, ob du mehr bekommst oder schuldest; Beträge, Tastatur und Knöpfe sehen überall gleich aus und lassen sich mit TalkBack und großer Schrift bedienen.
+- Die Seite einer Person zeigt Saldo, Daueraufträge und alle Buchungen nach Monaten; Buchungen löschst du mit einem Wisch (samt „Rückgängig“), die Person selbst kannst du umbenennen, archivieren oder löschen.
 - Die Übersicht zeigt, was unterm Strich bleibt, wiegt Bekommen gegen Schulden ab und listet alle offenen Salden, sortierbar nach Betrag, Name oder letzter Buchung.
 - In den Einstellungen wählst du helles oder dunkles Design und sperrst Quitt auf Wunsch mit Fingerabdruck, Gesicht oder Geräte-PIN; dann zeigt auch die App-Übersicht des Handys keine Beträge.
+- Die Auswertung zeigt, wie viel du in welchem Monat und wofür ausgelegt hast, was davon zurückkam und wer die größten offenen Posten hat.
