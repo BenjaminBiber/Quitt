@@ -12,3 +12,4 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Daueraufträge buchen täglich und beim Öffnen der App verpasste Termine nach, und wer „vorher fragen“ gewählt hat, bucht oder überspringt direkt aus der Benachrichtigung.
 - Eine Marktwaage mit Quitte und Pflaume zeigt auf einen Blick, ob du mehr bekommst oder schuldest; Beträge, Tastatur und Knöpfe sehen überall gleich aus und lassen sich mit TalkBack und großer Schrift bedienen.
 - Die Übersicht zeigt, was unterm Strich bleibt, wiegt Bekommen gegen Schulden ab und listet alle offenen Salden, sortierbar nach Betrag, Name oder letzter Buchung.
+- Die Auswertung zeigt, wie viel du in welchem Monat und wofür ausgelegt hast, was davon zurückkam und wer die größten offenen Posten hat.
