@@ -9,6 +9,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
+import io.github.benjaminbiber.quitt.widget.WidgetUpdater
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,8 @@ class StandingOrderActionReceiver : BroadcastReceiver() {
     @InstallIn(SingletonComponent::class)
     interface Dependencies {
         fun actionHandler(): StandingOrderActionHandler
+
+        fun widgetUpdater(): WidgetUpdater
     }
 
     /** Was ein Intent aus [intent] beantwortet. */
@@ -29,11 +32,12 @@ class StandingOrderActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val answer = answerOf(intent) ?: return
-        val handler = EntryPointAccessors.fromApplication(context, Dependencies::class.java).actionHandler()
+        val dependencies = EntryPointAccessors.fromApplication(context, Dependencies::class.java)
         val result = goAsync()
         scope.launch {
             try {
-                handler.answer(answer.id, answer.occurrence, answer.book)
+                dependencies.actionHandler().answer(answer.id, answer.occurrence, answer.book)
+                dependencies.widgetUpdater().update()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

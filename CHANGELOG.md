@@ -12,5 +12,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Personen lassen sich mit Suche und Foto aus den Kontakten wählen, auch mehrere auf einmal; ohne Freigabe der Kontakte gehen die Auswahl des Systems oder ein Name.
 - Daueraufträge buchen täglich und beim Öffnen der App verpasste Termine nach, und wer „vorher fragen“ gewählt hat, bucht oder überspringt direkt aus der Benachrichtigung.
 - Eine Marktwaage mit Quitte und Pflaume zeigt auf einen Blick, ob du mehr bekommst oder schuldest; Beträge, Tastatur und Knöpfe sehen überall gleich aus und lassen sich mit TalkBack und großer Schrift bedienen.
+- Die Seite einer Person zeigt Saldo, Daueraufträge und alle Buchungen nach Monaten; Buchungen löschst du mit einem Wisch (samt „Rückgängig“), die Person selbst kannst du umbenennen, archivieren oder löschen.
 - Die Übersicht zeigt, was unterm Strich bleibt, wiegt Bekommen gegen Schulden ab und listet alle offenen Salden, sortierbar nach Betrag, Name oder letzter Buchung.
 - Ausgaben schreibst du in drei Handgriffen an: Betrag, Person, fertig; wer will, teilt gleichmäßig, nach Anteilen oder mit festen Beträgen, notiert wofür und ändert die Buchung später.
+- Mit „Quitt machen“ buchst du eine Rückzahlung ganz oder in Teilen, und wenn alles ausgeglichen ist, pendelt die Waage auf quittengelbem Grund ins Lot.
+- Ein Widget zeigt auf dem Startbildschirm, was unterm Strich bleibt und wo am meisten offen ist; über sein Plus oder einen langen Druck auf das App-Symbol schreibst du sofort etwas an.
+- Die Auswertung zeigt, wie viel du in welchem Monat und wofür ausgelegt hast, was davon zurückkam und wer die größten offenen Posten hat.
