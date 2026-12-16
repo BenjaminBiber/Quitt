@@ -189,7 +189,7 @@ Enums stehen als Name in der Datenbank. Der Saldo wird immer aus den Buchungen b
 data class PendingOccurrence(val order: StandingOrder, val person: Person, val date: LocalDate, val moreWaiting: Int)
 @Singleton class StandingOrderProcessor {
     /** Bucht alle fälligen AUTOMATIC-Termine und liefert die offenen ASK-Termine (je Auftrag den ältesten). */
-    suspend fun run(): List<PendingOccurrence>
+    suspend fun run(before: suspend () -> Unit = {}): List<PendingOccurrence>   // before: unter derselben Sperre, fürs Wiederherstellen
     fun observePending(): Flow<List<PendingOccurrence>>   // rechnet auch um Mitternacht neu
 }
 class StandingOrderActionHandler {
@@ -204,6 +204,19 @@ class StandingOrderScheduler { fun schedule(workManager: WorkManager); fun onApp
 Antworten aus der App heraus (Ticket „Daueraufträge anlegen und verwalten“) laufen ebenfalls über `StandingOrderActionHandler.answer`, damit eine offene Benachrichtigung verschwindet.
 
 „Wiederholen“ beim Anschreiben nutzt `RecurrencePicker` und `RecurrenceInput` aus `feature/standing`. Beim Speichern legt `EntryEditorViewModel` je Person einen automatischen Dauerauftrag an (Start = Datum der Buchung) und ruft `StandingOrderProcessor.run()`; eine normale Buchung entsteht dabei nicht, die erste bucht der Processor.
+
+### Sicherung
+
+```kotlin
+// app/…data/backup
+class BackupService {
+    suspend fun export(target: Uri); suspend fun exportCsv(target: Uri)   // werfen, wenn das Schreiben scheitert
+    suspend fun read(source: Uri): BackupReading                          // Valid(file) oder Rejected(problem), ändert nichts
+    suspend fun restore(file: BackupFile)                                 // eine Transaktion, danach StandingOrderProcessor
+}
+```
+
+Format: `{"format":"quitt-backup","version":1,"createdAt":…,"persons":[…],"entries":[…],"standingOrders":[…]}`, Beträge in Cent, Daten nach ISO, IDs wie in der Datenbank. Einstellungen und Zahlungsdaten fehlen bewusst. `BackupCodec` überliest unbekannte Felder und lehnt höhere Versionen ab, `BackupValidator` prüft Verweise, doppelte IDs und Wertebereiche. Bekommt eine Tabelle eine neue Spalte, gehört sie auch in `BackupFile`, mit Standardwert für ältere Dateien.
 
 ### Einstellungen (DataStore)
 

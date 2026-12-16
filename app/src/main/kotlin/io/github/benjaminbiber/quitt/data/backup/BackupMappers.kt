@@ -1,0 +1,99 @@
+package io.github.benjaminbiber.quitt.data.backup
+
+import io.github.benjaminbiber.quitt.data.db.EntryEntity
+import io.github.benjaminbiber.quitt.data.db.PersonEntity
+import io.github.benjaminbiber.quitt.data.db.RecurrenceEndKind
+import io.github.benjaminbiber.quitt.data.db.StandingOrderEntity
+import java.time.Instant
+import java.time.LocalDate
+
+internal fun PersonEntity.toBackup(): BackupPerson = BackupPerson(
+    id = id,
+    name = name,
+    contactLookupKey = contactLookupKey,
+    photoUri = photoUri,
+    phone = phone,
+    archived = archived,
+    createdAt = Instant.ofEpochMilli(createdAt),
+)
+
+internal fun BackupPerson.toEntity(): PersonEntity = PersonEntity(
+    id = id,
+    name = name,
+    contactLookupKey = contactLookupKey,
+    photoUri = photoUri,
+    phone = phone,
+    archived = archived,
+    createdAt = createdAt.toEpochMilli(),
+)
+
+internal fun EntryEntity.toBackup(): BackupEntry = BackupEntry(
+    id = id,
+    personId = personId,
+    kind = kind,
+    amountCents = amountCents,
+    title = title,
+    category = category,
+    date = LocalDate.ofEpochDay(dateEpochDay),
+    split = splitGroupId?.let { group ->
+        splitTotalCents?.let { total -> splitPartyCount?.let { count -> BackupSplit(group, total, count) } }
+    },
+    standingOrderId = standingOrderId,
+    occurrenceDate = occurrenceEpochDay?.let(LocalDate::ofEpochDay),
+    createdAt = Instant.ofEpochMilli(createdAt),
+)
+
+internal fun BackupEntry.toEntity(): EntryEntity = EntryEntity(
+    id = id,
+    personId = personId,
+    kind = kind,
+    amountCents = amountCents,
+    title = title,
+    category = category,
+    dateEpochDay = date.toEpochDay(),
+    splitGroupId = split?.groupId,
+    splitTotalCents = split?.totalCents,
+    splitPartyCount = split?.partyCount,
+    standingOrderId = standingOrderId,
+    occurrenceEpochDay = occurrenceDate?.toEpochDay(),
+    createdAt = createdAt.toEpochMilli(),
+)
+
+internal fun StandingOrderEntity.toBackup(): BackupStandingOrder = BackupStandingOrder(
+    id = id,
+    personId = personId,
+    amountCents = amountCents,
+    title = title,
+    category = category,
+    frequency = frequency,
+    interval = interval,
+    startDate = LocalDate.ofEpochDay(startEpochDay),
+    endDate = endEpochDay.takeIf { endKind == RecurrenceEndKind.ON }?.let(LocalDate::ofEpochDay),
+    endCount = endCount.takeIf { endKind == RecurrenceEndKind.AFTER },
+    mode = mode,
+    paused = paused,
+    processedUntil = processedUntilEpochDay?.let(LocalDate::ofEpochDay),
+    createdAt = Instant.ofEpochMilli(createdAt),
+)
+
+internal fun BackupStandingOrder.toEntity(): StandingOrderEntity = StandingOrderEntity(
+    id = id,
+    personId = personId,
+    amountCents = amountCents,
+    title = title,
+    category = category,
+    frequency = frequency,
+    interval = interval,
+    startEpochDay = startDate.toEpochDay(),
+    endKind = when {
+        endDate != null -> RecurrenceEndKind.ON
+        endCount != null -> RecurrenceEndKind.AFTER
+        else -> RecurrenceEndKind.NEVER
+    },
+    endEpochDay = endDate?.toEpochDay(),
+    endCount = endCount,
+    mode = mode,
+    paused = paused,
+    processedUntilEpochDay = processedUntil?.toEpochDay(),
+    createdAt = createdAt.toEpochMilli(),
+)
