@@ -228,7 +228,7 @@ Jede Seite ist `@Composable fun <Name>Screen(navigator: QuittNavigator, …Argum
 ## Bausteine (`ui/components`)
 
 ```kotlin
-@Composable fun BalanceScale(incoming: Money, outgoing: Money, modifier: Modifier = Modifier, colors: BalanceScaleColors = …)
+@Composable fun BalanceScale(incoming: Money, outgoing: Money, modifier: Modifier = Modifier, colors: BalanceScaleColors = BalanceScaleDefaults.colors())   // onIncomingColors() für „Quitt!“
 @Composable fun RollingAmount(amount: Money, modifier: Modifier = Modifier, style: TextStyle = …, color: Color = …)
 @Composable fun AmountText(amount: Money, modifier: Modifier = Modifier, style: TextStyle = …, signed: Boolean = false, neutral: Boolean = false)
 @Composable fun PersonAvatar(name: String, photoUri: String?, modifier: Modifier = Modifier, size: Dp = 46.dp)
@@ -243,6 +243,22 @@ Jede Seite ist `@Composable fun <Name>Screen(navigator: QuittNavigator, …Argum
 @Composable fun PageScaffold(title: String?, onBack: (() -> Unit)?, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}, bottomBar: @Composable () -> Unit = {}, content: @Composable (PaddingValues) -> Unit)
 val Category.icon: ImageVector
 @get:StringRes val Category.label: Int
+```
+
+Hinweise zur Verwendung:
+
+- `AmountText` ohne `signed` zeigt den Betrag ohne Vorzeichen, die Richtung nennt ein Wort daneben („bekommst du“). `RollingAmount` zeigt immer den Betrag ohne Vorzeichen.
+- `QuittButton` ist mindestens 52 dp hoch; die Hauptaktion am unteren Rand ruft ihn mit `Modifier.height(58.dp)` auf.
+- `PersonBalanceRow` stellt ab Schriftgröße 150 % den Betrag unter den Namen.
+
+```kotlin
+// ui/format
+object RelativeDate {
+    fun format(date: LocalDate, today: LocalDate, todayText: String, yesterdayText: String, locale: Locale = Locale.GERMANY): String
+    fun isNamedDay(date: LocalDate, today: LocalDate): Boolean        // heute oder gestern: ohne „am“
+}
+@Composable fun relativeDate(date: LocalDate, today: LocalDate): String              // „gestern“, „Samstag“, „28. November“
+@Composable fun relativeDateInSentence(date: LocalDate, today: LocalDate): String    // „gestern“, „am Samstag“
 ```
 
 ## Damit parallele Tickets sich nicht stören
