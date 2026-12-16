@@ -66,10 +66,18 @@ private fun QuittBottomBar(destination: NavDestination, navController: NavHostCo
                 onClick = { navController.openTab(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = null) },
                 label = { Text(stringResource(tab.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
+                colors = tabColors(),
             )
         }
     }
 }
+
+/** Aktiver Reiter in Textfarbe. Die Voreinstellung wäre Pflaume, und die heißt in Quitt „du schuldest“. */
+@Composable
+private fun tabColors() = NavigationBarItemDefaults.colors(
+    selectedIconColor = MaterialTheme.colorScheme.onSurface,
+    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+    indicatorColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+)
