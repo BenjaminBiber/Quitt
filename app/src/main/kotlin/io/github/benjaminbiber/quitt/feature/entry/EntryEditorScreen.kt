@@ -16,6 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dagger.hilt.android.EntryPointAccessors
 import io.github.benjaminbiber.quitt.data.model.EntryId
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.feature.standing.RecurrenceInput
 import io.github.benjaminbiber.quitt.ui.components.label
 import io.github.benjaminbiber.quitt.ui.navigation.QuittNavigator
 import io.github.benjaminbiber.quitt.ui.navigation.Route
@@ -29,6 +30,8 @@ fun EntryEditorScreen(navigator: QuittNavigator, personId: PersonId?, entryId: E
         EntryEditorViewModel(
             persons = deps.personRepository(),
             entries = deps.entryRepository(),
+            orders = deps.standingOrderRepository(),
+            processor = deps.standingOrderProcessor(),
             clock = deps.clock(),
             savedState = createSavedStateHandle(),
             personId = personId,
@@ -46,6 +49,7 @@ internal fun EntryEditorPage(viewModel: EntryEditorViewModel, navigator: QuittNa
     val haptics = LocalHapticFeedback.current
     val picked by navigator.pickedPersons.collectAsStateWithLifecycle()
     var askDiscard by rememberSaveable { mutableStateOf(false) }
+    var showRepeat by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(picked) {
         picked?.let { ids ->
@@ -79,8 +83,19 @@ internal fun EntryEditorPage(viewModel: EntryEditorViewModel, navigator: QuittNa
             onBack = leave,
             onSave = viewModel::save,
             onPickPersons = { navigator.open(Route.PersonPicker(multiple = !state.draft.paidByOther)) },
+            // Beim Ändern einer Buchung gibt es nichts zu wiederholen.
+            onRepeat = if (state.editing) null else ({ showRepeat = true }),
         ),
     )
+    if (showRepeat && !state.editing) {
+        RepeatSheet(
+            initial = state.draft.repeatInput ?: RecurrenceInput(start = state.draft.date),
+            today = state.today,
+            onApply = { input -> viewModel.change { copy(repeat = input) } },
+            onRemove = { viewModel.change { copy(repeat = null) } },
+            onDismiss = { showRepeat = false },
+        )
+    }
     if (askDiscard) {
         DiscardDialog(
             onDiscard = {

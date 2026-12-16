@@ -11,6 +11,8 @@ import io.github.benjaminbiber.quitt.data.model.EntryId
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
+import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
+import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
 import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
@@ -24,6 +26,8 @@ import kotlinx.serialization.json.Json
 class EntryEditorViewModel(
     persons: PersonRepository,
     private val entries: EntryRepository,
+    private val orders: StandingOrderRepository,
+    private val processor: StandingOrderProcessor,
     clock: Clock,
     private val savedState: SavedStateHandle,
     personId: PersonId?,
@@ -55,7 +59,12 @@ class EntryEditorViewModel(
         val draft = state.draft
         state = state.copy(status = EditorStatus.SAVING)
         viewModelScope.launch {
-            val saved = if (entryId == null) {
+            val saved = if (entryId == null && draft.repeat != null) {
+                // Nur Daueraufträge: Die erste Buchung legt der Processor an, sonst stünde sie doppelt da.
+                draft.toStandingOrders(categoryName).forEach { orders.add(it) }
+                processor.run()
+                true
+            } else if (entryId == null) {
                 entries.add(draft.toEntries(UUID.randomUUID().toString(), categoryName)).isNotEmpty()
             } else {
                 val current = entries.get(entryId)

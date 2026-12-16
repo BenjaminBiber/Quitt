@@ -17,6 +17,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Ausgaben schreibst du in drei Handgriffen an: Betrag, Person, fertig; wer will, teilt gleichmäßig, nach Anteilen oder mit festen Beträgen, notiert wofür und ändert die Buchung später.
 - Wer dir etwas schuldet, bekommt über „Erinnern“ einen freundlichen Text in drei Tonlagen, auf Wunsch mit PayPal-Link und einem GiroCode, den Banking-Apps scannen.
 - In den Einstellungen wählst du helles oder dunkles Design und sperrst Quitt auf Wunsch mit Fingerabdruck, Gesicht oder Geräte-PIN; dann zeigt auch die App-Übersicht des Handys keine Beträge.
+- Im Reiter „Daueraufträge“ legst du wiederkehrende Beträge mit Rhythmus, Ende und Vorschau der nächsten Termine an, siehst, was jeden Monat von selbst dazukommt, buchst oder überspringst offene Termine, pausierst und löschst; „Wiederholen“ beim Anschreiben macht aus einer Ausgabe direkt einen Dauerauftrag.
 - Mit „Quitt machen“ buchst du eine Rückzahlung ganz oder in Teilen, und wenn alles ausgeglichen ist, pendelt die Waage auf quittengelbem Grund ins Lot.
 - Ein Widget zeigt auf dem Startbildschirm, was unterm Strich bleibt und wo am meisten offen ist; über sein Plus oder einen langen Druck auf das App-Symbol schreibst du sofort etwas an.
 - Die Auswertung zeigt, wie viel du in welchem Monat und wofür ausgelegt hast, was davon zurückkam und wer die größten offenen Posten hat.

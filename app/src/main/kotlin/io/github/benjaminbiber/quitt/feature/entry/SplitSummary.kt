@@ -37,6 +37,7 @@ internal fun splitHint(draft: EntryDraft): String? = when (val problem = draft.s
         }
     EntryProblem.NoShares -> stringResource(R.string.entry_split_no_shares)
     EntryProblem.NobodyOwes -> stringResource(R.string.entry_split_nobody)
+    EntryProblem.RepeatEndsBeforeStart -> stringResource(R.string.entry_repeat_ends_before_start)
     EntryProblem.NoPerson, EntryProblem.NoAmount, null -> null
 }
 

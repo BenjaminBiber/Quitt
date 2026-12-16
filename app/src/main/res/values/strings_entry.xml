@@ -55,6 +55,7 @@
     <string name="entry_note">Notiz</string>
     <string name="entry_note_hint">Wofür war das?</string>
     <string name="entry_repeat">Wiederholen</string>
+    <string name="entry_repeat_ends_before_start">Die Wiederholung endet vor dem Datum der Buchung</string>
     <string name="entry_date_ok">Übernehmen</string>
     <string name="entry_date_cancel">Abbrechen</string>
 

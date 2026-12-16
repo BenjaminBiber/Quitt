@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,6 +29,8 @@ import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomStandingOrderRepository
+import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
 import io.github.benjaminbiber.quitt.ui.navigation.Route
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import kotlinx.coroutines.flow.first
@@ -64,9 +67,13 @@ class EntryEditorScreenTest {
     fun tearDown() = db.close()
 
     private fun create(person: PersonId? = null, entry: EntryId? = null) {
+        val persons = RoomPersonRepository(db, Fixtures.clock)
+        val orders = RoomStandingOrderRepository(db, Fixtures.clock)
         viewModel = EntryEditorViewModel(
-            persons = RoomPersonRepository(db, Fixtures.clock),
+            persons = persons,
             entries = entries,
+            orders = orders,
+            processor = StandingOrderProcessor(orders, persons, Fixtures.clock),
             clock = Fixtures.clock,
             savedState = SavedStateHandle(),
             personId = person,
@@ -117,6 +124,32 @@ class EntryEditorScreenTest {
 
         assertThat(entriesOf(people.tom).first().amount).isEqualTo(Money(12_50))
         assertThat(navigator.backs).isEqualTo(1)
+    }
+
+    @Test
+    fun `Wiederholen legt einen Dauerauftrag an statt einer zweiten Buchung`() {
+        start()
+        val before = entriesOf(people.tom).size
+        compose.onNodeWithText("Tom").performClick()
+        type("8")
+
+        compose.onNode(button("Wiederholen")).performScrollTo().performClick()
+        compose.waitUntil(WAIT) { compose.onAllNodes(button("Nicht wiederholen")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(button("Wiederholen"))[1].performClick()
+        compose.waitUntil(WAIT) { compose.onAllNodesWithText("Jeden Monat am 16.").fetchSemanticsNodes().isNotEmpty() }
+        save()
+
+        val tom = entriesOf(people.tom)
+        assertThat(tom).hasSize(before + 1)
+        assertThat(tom.first().standingOrderId).isNotNull()
+        assertThat(tom.first().date).isEqualTo(Fixtures.today)
+    }
+
+    @Test
+    fun `beim Ändern einer Buchung gibt es kein Wiederholen`() {
+        start(entry = entriesOf(people.tom).single().id)
+
+        compose.onNodeWithText("Wiederholen").assertDoesNotExist()
     }
 
     @Test

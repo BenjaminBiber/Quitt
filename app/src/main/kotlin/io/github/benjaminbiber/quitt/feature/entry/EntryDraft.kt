@@ -8,10 +8,13 @@ import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.core.money.sum
 import io.github.benjaminbiber.quitt.core.split.Split
 import io.github.benjaminbiber.quitt.core.split.SplitCalculator
+import io.github.benjaminbiber.quitt.data.model.BookingMode
 import io.github.benjaminbiber.quitt.data.model.Entry
 import io.github.benjaminbiber.quitt.data.model.NewEntry
+import io.github.benjaminbiber.quitt.data.model.NewStandingOrder
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.model.SplitInfo
+import io.github.benjaminbiber.quitt.feature.standing.RecurrenceInput
 import java.time.LocalDate
 
 /**
@@ -31,6 +34,7 @@ data class EntryDraft(
     val exact: Map<Party, AmountInput> = emptyMap(),
     val title: String = "",
     val category: Category? = null,
+    val repeat: RecurrenceInput? = null,
 ) {
     val payerIncluded: Boolean get() = payerShare ?: (persons.size > 1)
 
@@ -72,8 +76,12 @@ data class EntryDraft(
             !amount.money.isPositive -> EntryProblem.NoAmount
             splitProblem != null -> splitProblem
             debts().isEmpty() -> EntryProblem.NobodyOwes
+            repeat != null && repeatInput?.recurrence == null -> EntryProblem.RepeatEndsBeforeStart
             else -> null
         }
+
+    /** [repeat] mit dem Datum der Buchung als Start; `null` ohne Wiederholung. */
+    val repeatInput: RecurrenceInput? get() = repeat?.copy(start = date)
 
     private val split: Split
         get() = when {
@@ -132,6 +140,26 @@ data class EntryDraft(
                 split = info,
                 standingOrderId = null,
                 occurrenceDate = null,
+            )
+        }
+    }
+
+    /**
+     * Mit [repeat]: je Person ein automatischer Dauerauftrag mit ihrem Anteil, Start am Datum der Buchung
+     * (FR-34). Die erste Buchung legt der `StandingOrderProcessor` an, nicht der Editor.
+     * Nur aufrufen, wenn [problem] `null` ist und es [repeat] gibt.
+     */
+    fun toStandingOrders(categoryName: (Category) -> String): List<NewStandingOrder> {
+        check(problem == null) { "Noch nicht vollständig: $problem" }
+        val recurrence = checkNotNull(repeatInput?.recurrence) { "Keine Wiederholung" }
+        return debts().map { (person, debt) ->
+            NewStandingOrder(
+                personId = person,
+                amount = debt,
+                title = titleOr(categoryName),
+                category = category ?: Category.OTHER,
+                recurrence = recurrence,
+                mode = BookingMode.AUTOMATIC,
             )
         }
     }

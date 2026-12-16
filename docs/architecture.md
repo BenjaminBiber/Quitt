@@ -203,6 +203,8 @@ class StandingOrderScheduler { fun schedule(workManager: WorkManager); fun onApp
 
 Antworten aus der App heraus (Ticket „Daueraufträge anlegen und verwalten“) laufen ebenfalls über `StandingOrderActionHandler.answer`, damit eine offene Benachrichtigung verschwindet.
 
+„Wiederholen“ beim Anschreiben nutzt `RecurrencePicker` und `RecurrenceInput` aus `feature/standing`. Beim Speichern legt `EntryEditorViewModel` je Person einen automatischen Dauerauftrag an (Start = Datum der Buchung) und ruft `StandingOrderProcessor.run()`; eine normale Buchung entsteht dabei nicht, die erste bucht der Processor.
+
 ### Einstellungen (DataStore)
 
 ```kotlin
