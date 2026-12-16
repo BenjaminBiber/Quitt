@@ -21,11 +21,13 @@ import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.inMemoryDatabase
 import io.github.benjaminbiber.quitt.data.model.BookingMode
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.widget.WidgetUpdater
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -43,6 +45,7 @@ class StandingOrderWorkerTest {
     private lateinit var data: StandingOrderTestData
     private lateinit var notifier: StandingOrderNotifier
     private var tom = PersonId(0)
+    private var widgetUpdates = 0
 
     @Before
     fun setUp() = runTest {
@@ -65,7 +68,13 @@ class StandingOrderWorkerTest {
                     appContext: Context,
                     workerClassName: String,
                     workerParameters: WorkerParameters,
-                ): ListenableWorker = StandingOrderWorker(appContext, workerParameters, data.processor, notifier)
+                ): ListenableWorker = StandingOrderWorker(
+                    appContext,
+                    workerParameters,
+                    data.processor,
+                    notifier,
+                    WidgetUpdater(emptyFlow()) { widgetUpdates++ },
+                )
             },
         )
         .build()
@@ -89,6 +98,7 @@ class StandingOrderWorkerTest {
         assertThat(result).isEqualTo(ListenableWorker.Result.success())
         assertThat(data.entries.observeForPerson(tom).first()).hasSize(3)
         assertThat(shownCount()).isEqualTo(1)
+        assertThat(widgetUpdates).isEqualTo(1)
     }
 
     @Test
