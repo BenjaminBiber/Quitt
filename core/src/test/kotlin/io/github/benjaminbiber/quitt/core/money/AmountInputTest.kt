@@ -50,4 +50,20 @@ class AmountInputTest {
         assertThat(input.press(AmountKey.Clear)).isEqualTo(AmountInput())
         assertThat(AmountInput().press(AmountKey.Delete)).isEqualTo(AmountInput())
     }
+
+    @Test
+    fun `aus einem Betrag entsteht eine Eingabe ohne Vorzeichen`() {
+        assertThat(AmountInput.of(Money(6_240)).display).isEqualTo("62,40")
+        assertThat(AmountInput.of(Money(-3_905)).display).isEqualTo("39,05")
+        assertThat(AmountInput.of(Money(1_200)).display).isEqualTo("12")
+        assertThat(AmountInput.of(Money(5)).money).isEqualTo(Money(5))
+        assertThat(AmountInput.of(Money.ZERO)).isEqualTo(AmountInput())
+    }
+
+    @Test
+    fun `getippter Text folgt den Regeln der Tastatur`() {
+        assertThat(AmountInput.typed("20.5").display).isEqualTo("20,5")
+        assertThat(AmountInput.typed("1,234 €").display).isEqualTo("1,23")
+        assertThat(AmountInput.typed("abc")).isEqualTo(AmountInput())
+    }
 }

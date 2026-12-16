@@ -1,14 +1,93 @@
 package io.github.benjaminbiber.quitt.feature.entry
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
-import io.github.benjaminbiber.quitt.R
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dagger.hilt.android.EntryPointAccessors
 import io.github.benjaminbiber.quitt.data.model.EntryId
 import io.github.benjaminbiber.quitt.data.model.PersonId
-import io.github.benjaminbiber.quitt.ui.navigation.PlaceholderPage
+import io.github.benjaminbiber.quitt.ui.components.label
 import io.github.benjaminbiber.quitt.ui.navigation.QuittNavigator
+import io.github.benjaminbiber.quitt.ui.navigation.Route
 
-/** Platzhalter, den das Feature-Ticket füllt. */
+/** Neue Ausgabe anschreiben oder mit [entryId] eine bestehende Buchung ändern (FR-10 bis FR-13). */
 @Composable
 fun EntryEditorScreen(navigator: QuittNavigator, personId: PersonId?, entryId: EntryId?) {
-    PlaceholderPage(title = R.string.navigation_page_entry_editor, onBack = navigator::back)
+    val context = LocalContext.current.applicationContext
+    val viewModel = viewModel {
+        val deps = EntryPointAccessors.fromApplication(context, EntryEditorEntryPoint::class.java)
+        EntryEditorViewModel(
+            persons = deps.personRepository(),
+            entries = deps.entryRepository(),
+            clock = deps.clock(),
+            savedState = createSavedStateHandle(),
+            personId = personId,
+            entryId = entryId,
+            categoryName = { context.getString(it.label) },
+        )
+    }
+    EntryEditorPage(viewModel, navigator)
+}
+
+/** Verbindet [viewModel] und [navigator]: Ergebnis des Pickers, Rückfrage beim Verlassen, Schließen. */
+@Composable
+internal fun EntryEditorPage(viewModel: EntryEditorViewModel, navigator: QuittNavigator) {
+    val state = viewModel.state
+    val haptics = LocalHapticFeedback.current
+    val picked by navigator.pickedPersons.collectAsStateWithLifecycle()
+    var askDiscard by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(picked) {
+        picked?.let { ids ->
+            viewModel.change { addPersons(ids) }
+            navigator.consumePickedPersons()
+        }
+    }
+    LaunchedEffect(state.status) {
+        if (state.status == EditorStatus.SAVED) {
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            navigator.back()
+        }
+    }
+
+    val leave = {
+        when {
+            state.status == EditorStatus.SAVING -> Unit
+            state.status == EditorStatus.READY && state.isDirty -> askDiscard = true
+            else -> navigator.back()
+        }
+    }
+    BackHandler(
+        enabled = state.status == EditorStatus.SAVING || (state.status == EditorStatus.READY && state.isDirty),
+        onBack = leave,
+    )
+
+    EntryEditorContent(
+        state = state,
+        actions = EntryEditorActions(
+            onChange = viewModel::change,
+            onBack = leave,
+            onSave = viewModel::save,
+            onPickPersons = { navigator.open(Route.PersonPicker(multiple = !state.draft.paidByOther)) },
+        ),
+    )
+    if (askDiscard) {
+        DiscardDialog(
+            onDiscard = {
+                askDiscard = false
+                navigator.back()
+            },
+            onKeep = { askDiscard = false },
+        )
+    }
 }

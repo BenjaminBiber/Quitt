@@ -53,6 +53,10 @@ data class AmountInput(val digits: String = "") {
     fun press(key: AmountKey): AmountInput      // AmountKey: Digit(0..9), Comma, Delete, Clear
     val money: Money
     val display: String                         // "12,5" beim Tippen
+    companion object {
+        fun of(money: Money): AmountInput       // zum Ändern, ohne Vorzeichen
+        fun typed(text: String): AmountInput    // für Textfelder, gleiche Regeln wie die Tastatur
+    }
 }
 
 object MoneyParser { fun parse(text: String): Money? }   // "12,50", "12.50", "1.234,56 €"
