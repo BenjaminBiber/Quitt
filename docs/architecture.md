@@ -212,6 +212,28 @@ interface SettingsRepository { val settings: Flow<Settings>; suspend fun update(
 
 Enums stehen als Name in DataStore; fehlende, leere oder unbekannte Werte ergeben den Standard.
 
+### App-Sperre
+
+```kotlin
+// app/…lock
+enum class LockState { Locked, Unlocked }
+@Singleton class AppLockController {                          // ein Kaltstart ist immer gesperrt
+    val state: StateFlow<LockState>                           // zählt nur bei Settings.appLock
+    val deviceLockMissing: StateFlow<Boolean>                 // einmal melden, dann noticeSeen()
+    fun onBackground(); fun onForeground()                    // über 60 s im Hintergrund: gesperrt
+    fun unlock()                                              // nur nach erfolgreicher Anmeldung
+    fun noticeSeen()
+    suspend fun enable(); suspend fun disable()
+    suspend fun releaseIfDeviceLockMissing()                  // Gerät ohne Sperre: App-Sperre abschalten
+}
+interface BiometricAuthenticator {
+    fun availability(): AuthAvailability                      // Available, NoDeviceLock, TemporarilyUnavailable
+    suspend fun authenticate(activity: FragmentActivity, title: String): AuthResult
+}
+```
+
+`MainActivity` legt `AppLockGate` um `QuittApp`: Gesperrt wird der Inhalt nicht komponiert, Deep Links warten bis nach dem Entsperren. `FLAG_SECURE` folgt `Settings.appLock`. Die Dauer im Hintergrund misst `ElapsedTime` (`SystemClock.elapsedRealtime`), weil sich die `Clock` verstellen lässt.
+
 Zeit kommt immer aus einer injizierten `java.time.Clock`, nie aus `LocalDate.now()` ohne Uhr.
 
 Tests holen sich die Datenbank über `inMemoryDatabase()` aus `app/src/test/…/data/TestDatabase.kt` und die erfundenen Daten der Bildvorlage über `Fixtures` (heute = 16.12.2026).

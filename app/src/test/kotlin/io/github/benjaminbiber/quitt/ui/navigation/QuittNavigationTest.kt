@@ -5,8 +5,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -78,7 +80,6 @@ class QuittNavigationTest {
             Route.EntryEditor(personId = 1, entryId = 2) to "Anschreiben",
             Route.StandingOrderEditor() to "Dauerauftrag",
             Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag",
-            Route.SettingsPage to "Einstellungen",
             Route.BackupPage to "Sicherung",
         )
         startApp()
@@ -93,6 +94,23 @@ class QuittNavigationTest {
             compose.onNodeWithText("Zurück").performClick()
             assertCurrent(Route.StandingOrders::class)
         }
+    }
+
+    /** Den Weg zu den Zahlungsdaten prüft `MainActivityTest`, weil die Seite Hilt braucht. */
+    @Test
+    fun `die Einstellungen führen zur Sicherung und zurück`() {
+        startApp()
+        compose.onNodeWithContentDescription("Einstellungen").performClick()
+        assertCurrent(Route.SettingsPage::class)
+
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Sicherung").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Sicherung").performScrollTo().performClick()
+        assertCurrent(Route.BackupPage::class)
+        compose.onNodeWithText("Zurück").performClick()
+        assertCurrent(Route.SettingsPage::class)
+
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        assertCurrent(Route.Overview::class)
     }
 
     @Test
