@@ -3,8 +3,11 @@ package io.github.benjaminbiber.quitt.ui.navigation
 import android.net.Uri
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -77,7 +80,7 @@ class QuittNavigationTest {
         // Fertige Seiten mit Hilt-ViewModel (Person, Erinnern, Zahlungsdaten, Quitt machen) fehlen hier: Dieser Test läuft ohne Hilt.
         val pages = listOf(
             Route.EntryEditor() to "Anschreiben",
-            Route.EntryEditor(personId = 1, entryId = 2) to "Anschreiben",
+            Route.EntryEditor(personId = 1, entryId = 2) to "Buchung ändern",
             Route.StandingOrderEditor() to "Dauerauftrag",
             Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag",
             Route.BackupPage to "Sicherung",
@@ -88,10 +91,11 @@ class QuittNavigationTest {
 
         pages.forEach { (route, title) ->
             compose.runOnIdle { navController.navigate(route) }
-            compose.onNodeWithText(title).assertIsDisplayed()
+            // „Anschreiben“ steht als Titel und auf dem Knopf.
+            compose.onAllNodesWithText(title).onFirst().assertIsDisplayed()
             compose.onAllNodesWithText("Übersicht").assertCountEquals(0)
 
-            compose.onNodeWithText("Zurück").performClick()
+            compose.onAllNodes(hasText("Zurück") or hasContentDescription("Zurück")).onFirst().performClick()
             assertCurrent(Route.StandingOrders::class)
         }
     }

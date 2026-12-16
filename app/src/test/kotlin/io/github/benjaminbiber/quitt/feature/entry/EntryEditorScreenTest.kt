@@ -1,0 +1,229 @@
+package io.github.benjaminbiber.quitt.feature.entry
+
+import android.os.Looper
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.core.money.Money
+import io.github.benjaminbiber.quitt.data.Fixtures
+import io.github.benjaminbiber.quitt.data.db.QuittDatabase
+import io.github.benjaminbiber.quitt.data.inMemoryDatabase
+import io.github.benjaminbiber.quitt.data.model.Entry
+import io.github.benjaminbiber.quitt.data.model.EntryId
+import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.repo.EntryRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
+import io.github.benjaminbiber.quitt.ui.navigation.Route
+import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/** Die Seite mit echtem ViewModel und Datenbank, bedient wie mit dem Finger. */
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w411dp-h891dp-420dpi")
+class EntryEditorScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val navigator = FakeNavigator()
+    private lateinit var db: QuittDatabase
+    private lateinit var entries: EntryRepository
+    private lateinit var people: Fixtures.People
+    private lateinit var viewModel: EntryEditorViewModel
+
+    @Before
+    fun setUp() {
+        db = inMemoryDatabase()
+        entries = RoomEntryRepository(db, Fixtures.clock)
+        people = runBlocking { Fixtures.insertMockup(RoomPersonRepository(db, Fixtures.clock), entries) }
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private fun create(person: PersonId? = null, entry: EntryId? = null) {
+        viewModel = EntryEditorViewModel(
+            persons = RoomPersonRepository(db, Fixtures.clock),
+            entries = entries,
+            clock = Fixtures.clock,
+            savedState = SavedStateHandle(),
+            personId = person,
+            entryId = entry,
+            categoryName = { it.name },
+        )
+    }
+
+    private fun start(person: PersonId? = null, entry: EntryId? = null) {
+        create(person, entry)
+        compose.setContent { QuittTheme(darkTheme = true) { EntryEditorPage(viewModel, navigator) } }
+        await { viewModel.state.people.isNotEmpty() && viewModel.state.status == EditorStatus.READY }
+    }
+
+    /** Antworten der Datenbank kommen über den Looper der Hauptschleife, den `waitUntil` nicht abarbeitet. */
+    private fun await(condition: () -> Boolean) = compose.waitUntil(WAIT) {
+        shadowOf(Looper.getMainLooper()).idle()
+        condition()
+    }
+
+    private fun entriesOf(id: PersonId): List<Entry> = runBlocking { entries.observeForPerson(id).first() }
+
+    private fun button(text: String): SemanticsMatcher = hasText(text) and hasClickAction()
+
+    private fun type(keys: String) = keys.forEach { key ->
+        if (key == ',') {
+            compose.onNodeWithContentDescription("Komma").performClick()
+        } else {
+            compose.onNode(button(key.toString())).performClick()
+        }
+    }
+
+    private fun save(label: String = "Anschreiben") {
+        compose.onNode(button(label)).performClick()
+        await { navigator.backs > 0 }
+    }
+
+    @Test
+    fun `in drei Handgriffen fertig`() {
+        start()
+        compose.onNodeWithText("Wer war dabei?").assertIsDisplayed()
+        compose.onNode(button("Anschreiben")).assertIsNotEnabled()
+
+        compose.onNodeWithText("Tom").performClick()
+        type("12,5")
+        compose.onNodeWithText("nur Tom").assertIsDisplayed()
+        save()
+
+        assertThat(entriesOf(people.tom).first().amount).isEqualTo(Money(12_50))
+        assertThat(navigator.backs).isEqualTo(1)
+    }
+
+    @Test
+    fun `Auswahl aus dem Picker teilt durch drei und blendet den Zahler aus`() {
+        start()
+        compose.onNodeWithText("Person").performClick()
+        assertThat(navigator.opened).containsExactly(Route.PersonPicker(multiple = true))
+        navigator.pickedPersons.value = listOf(people.lena, people.jonas)
+        type("62,40")
+
+        compose.onNodeWithText("geteilt durch 3, je 20,80 €").assertIsDisplayed()
+        compose.onNodeWithText("Ich hab bezahlt").assertDoesNotExist()
+        assertThat(navigator.pickedPersons.value).isNull()
+    }
+
+    @Test
+    fun `Lena hat bezahlt und teilt mit mir`() {
+        start(person = people.lena)
+        compose.onNodeWithText("Lena hat bezahlt").performClick()
+        compose.onNodeWithText("Person").assertDoesNotExist()
+        type("30")
+        compose.onNodeWithText("nur für dich").performClick()
+        compose.onNodeWithText("Lena mitrechnen").performClick()
+        compose.onNodeWithText("Fertig").performClick()
+        compose.onNodeWithText("geteilt durch 2, je 15,00 €").assertIsDisplayed()
+        save()
+
+        assertThat(entriesOf(people.lena).first().amount).isEqualTo(Money(-15_00))
+    }
+
+    @Test
+    fun `feste Beträge mit falscher Summe sperren und nennen die Differenz`() {
+        start()
+        navigator.pickedPersons.value = listOf(people.lena, people.jonas)
+        type("62,40")
+        compose.onNodeWithText("geteilt durch 3", substring = true).performClick()
+        compose.onNodeWithText("Feste Beträge").performClick()
+        compose.onNodeWithContentDescription("Betrag für Lena").performTextInput("50")
+        compose.onNodeWithContentDescription("Betrag für Jonas").performTextInput("9,20")
+        compose.onNodeWithText("Fertig").performScrollTo().performClick()
+
+        compose.onNodeWithText("Noch 3,20 € zu verteilen").assertIsDisplayed()
+        compose.onNode(button("Anschreiben")).assertIsNotEnabled()
+        compose.runOnIdle { viewModel.change { withExact(Party.Me, "3,20") } }
+        compose.onNode(button("Anschreiben")).assertIsEnabled()
+    }
+
+    @Test
+    fun `beim Tippen der Notiz weicht der Ziffernblock`() {
+        start(person = people.lena)
+        compose.onNodeWithText("Notiz").performClick()
+        compose.onNode(button("7")).assertDoesNotExist()
+
+        compose.onNode(hasSetTextAction()).performTextInput("Pizza")
+        compose.onNodeWithContentDescription("0 Euro").performClick()
+
+        compose.onNode(button("7")).assertIsDisplayed()
+        compose.onNodeWithText("Pizza").assertIsDisplayed()
+    }
+
+    @Test
+    fun `Ändern zeigt den Hinweis und behält ID und Gruppe`() {
+        val before = entriesOf(people.lena).single { it.title == "Hüttenwochenende" }
+        start(entry = before.id)
+        compose.onNodeWithText("Teil einer geteilten Ausgabe").assertIsDisplayed()
+        compose.onNodeWithText("Ich hab bezahlt").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Löschen").performClick()
+        type("5")
+        save("Speichern")
+
+        assertThat(entriesOf(people.lena).single { it.id == before.id }).isEqualTo(before.copy(amount = Money(62_45)))
+    }
+
+    @Test
+    fun `Zurück fragt nur bei ungespeicherten Eingaben`() {
+        start()
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        compose.runOnIdle { assertThat(navigator.backs).isEqualTo(1) }
+
+        type("5")
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        compose.onNodeWithText("Eingabe verwerfen?").assertIsDisplayed()
+        compose.onNodeWithText("Weiter bearbeiten").performClick()
+        compose.runOnIdle { assertThat(navigator.backs).isEqualTo(1) }
+
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        compose.onNodeWithText("Verwerfen").performClick()
+        compose.runOnIdle { assertThat(navigator.backs).isEqualTo(2) }
+    }
+
+    @Test
+    fun `Eingaben und offenes Textfeld überleben das Drehen`() {
+        create(person = people.lena)
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent { QuittTheme(darkTheme = true) { EntryEditorPage(viewModel, navigator) } }
+        type("12,5")
+        compose.onNodeWithText("Notiz").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("Kino")
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithText("12,5 €").assertIsDisplayed()
+        compose.onNode(hasSetTextAction() and hasText("Kino")).assertIsDisplayed()
+    }
+
+    private companion object {
+        const val WAIT = 5_000L
+    }
+}

@@ -6,6 +6,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -37,8 +40,9 @@ class WidgetLaunchTest {
     }
 
     private fun assertEditorOpens(intent: Intent) = ActivityScenario.launch<MainActivity>(intent).use {
-        compose.onNodeWithText("Zurück").assertIsDisplayed()
-        compose.onNodeWithText("Anschreiben").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Zurück").assertIsDisplayed()
+        // „Anschreiben“ steht als Titel und auf dem Knopf.
+        compose.onAllNodesWithText("Anschreiben").onFirst().assertIsDisplayed()
     }
 
     @Test

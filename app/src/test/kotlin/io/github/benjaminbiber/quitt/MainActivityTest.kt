@@ -179,9 +179,9 @@ class MainActivityTest {
 
         compose.runOnIdle { lock.unlock() }
 
-        // Der Platzhalter des Editors hat als einzige Seite einen beschrifteten Zurück-Knopf.
-        waitFor("Zurück")
-        compose.onNodeWithText("Anschreiben").assertIsDisplayed()
+        // „Anschreiben“ steht auch auf der Übersicht, die Frage nach dem Zahler nur im Editor.
+        waitFor("Ich hab bezahlt")
+        compose.onNodeWithText("Ich hab bezahlt").assertIsDisplayed()
     }
 
     @Test
@@ -194,7 +194,7 @@ class MainActivityTest {
         compose.onNodeWithText("Entsperren").assertIsDisplayed()
 
         compose.runOnIdle { lock.unlock() }
-        waitFor("Zurück")
+        waitFor("Ich hab bezahlt")
     }
 
     /** Wie das System bei einer laufenden Activity: `onNewIntent`. */

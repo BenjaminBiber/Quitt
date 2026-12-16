@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte des Editors „Anschreiben“ unter feature/entry. -->
+<resources>
+    <string name="entry_title_new">Anschreiben</string>
+    <string name="entry_title_edit">Buchung ändern</string>
+    <string name="entry_save_new">Anschreiben</string>
+    <string name="entry_save_edit">Speichern</string>
+    <string name="entry_missing">Diese Buchung gibt es nicht mehr.</string>
+    <string name="entry_missing_back">Zurück</string>
+
+    <!-- Personen und wer bezahlt hat -->
+    <string name="entry_add_person">Person</string>
+    <string name="entry_paid_by_me">Ich hab bezahlt</string>
+    <string name="entry_paid_by_other">%1$s hat bezahlt</string>
+    <string name="entry_paid_by_someone">Jemand anders</string>
+
+    <!-- Zeile unter dem Betrag -->
+    <string name="entry_split_no_person">Wer war dabei?</string>
+    <string name="entry_split_only">nur %1$s</string>
+    <string name="entry_split_only_me">nur für dich</string>
+    <string name="entry_split_equal">geteilt durch %1$d</string>
+    <string name="entry_split_equal_each">geteilt durch %1$d, je %2$s</string>
+    <string name="entry_split_equal_about">geteilt durch %1$d, je rund %2$s</string>
+    <string name="entry_split_shares">nach Anteilen geteilt</string>
+    <string name="entry_split_shares_mine">nach Anteilen, deiner %1$s</string>
+    <string name="entry_split_exact">mit festen Beträgen geteilt</string>
+    <string name="entry_split_exact_mine">feste Beträge, deiner %1$s</string>
+    <string name="entry_split_missing">Noch %1$s zu verteilen</string>
+    <string name="entry_split_excess">%1$s zu viel</string>
+    <string name="entry_split_no_shares">Gib mindestens einer Person einen Anteil</string>
+    <string name="entry_split_nobody">So schuldet niemand etwas</string>
+    <string name="entry_split_change">Aufteilung ändern</string>
+
+    <!-- Beim Ändern: Richtung und Hinweis -->
+    <string name="entry_edit_incoming">bekommst du von %1$s</string>
+    <string name="entry_edit_outgoing">schuldest du %1$s</string>
+    <string name="entry_edit_part_of_group">Teil einer geteilten Ausgabe</string>
+
+    <!-- Teilen-Blatt -->
+    <string name="entry_sheet_title">%1$s aufteilen</string>
+    <string name="entry_sheet_title_no_amount">Aufteilen</string>
+    <string name="entry_sheet_equal">Gleich</string>
+    <string name="entry_sheet_shares">Anteile</string>
+    <string name="entry_sheet_exact">Feste Beträge</string>
+    <string name="entry_sheet_include_me">Mich mitrechnen</string>
+    <string name="entry_sheet_include_other">%1$s mitrechnen</string>
+    <string name="entry_sheet_me">Du</string>
+    <string name="entry_sheet_done">Fertig</string>
+    <string name="entry_sheet_less">Weniger Anteile für %1$s</string>
+    <string name="entry_sheet_more">Mehr Anteile für %1$s</string>
+    <string name="entry_sheet_amount_for">Betrag für %1$s</string>
+    <string name="entry_currency">€</string>
+
+    <!-- Einzelheiten -->
+    <string name="entry_note">Notiz</string>
+    <string name="entry_note_hint">Wofür war das?</string>
+    <string name="entry_repeat">Wiederholen</string>
+    <string name="entry_date_ok">Übernehmen</string>
+    <string name="entry_date_cancel">Abbrechen</string>
+
+    <!-- Zurück mit ungespeicherten Eingaben -->
+    <string name="entry_discard_title">Eingabe verwerfen?</string>
+    <string name="entry_discard_text">Was du eingegeben hast, ist noch nicht gespeichert.</string>
+    <string name="entry_discard_confirm">Verwerfen</string>
+    <string name="entry_discard_keep">Weiter bearbeiten</string>
+</resources>

@@ -28,9 +28,29 @@ public data class AmountInput(val digits: String = "") {
         return AmountInput(digits + digit)
     }
 
-    private companion object {
-        const val COMMA = ','
-        const val MAX_WHOLE = 6
-        const val MAX_FRACTION = 2
+    public companion object {
+        private const val COMMA = ','
+        private const val MAX_WHOLE = 6
+        private const val MAX_FRACTION = 2
+
+        /** Eingabe, die [money] ohne Vorzeichen zeigt, zum Ändern: `62,40`, bei vollen Euro `62`, bei null leer. */
+        public fun of(money: Money): AmountInput {
+            val cents = money.abs().cents
+            val fraction = (cents % 100).toString().padStart(MAX_FRACTION, '0')
+            return when {
+                cents == 0L -> AmountInput()
+                cents % 100 == 0L -> AmountInput("${cents / 100}")
+                else -> AmountInput("${cents / 100}$COMMA$fraction")
+            }
+        }
+
+        /** Getippter oder eingefügter Text, Zeichen für Zeichen nach den Regeln der Zifferntastatur. */
+        public fun typed(text: String): AmountInput = text.fold(AmountInput()) { input, char ->
+            when (char) {
+                in '0'..'9' -> input.press(AmountKey.Digit(char - '0'))
+                ',', '.' -> input.press(AmountKey.Comma)
+                else -> input
+            }
+        }
     }
 }
