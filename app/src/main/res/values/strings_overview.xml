@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overview_title">Quitt</string>
+    <string name="overview_settings">Einstellungen</string>
+    <string name="overview_headline_positive">Unterm Strich bekommst du</string>
+    <string name="overview_headline_negative">Unterm Strich schuldest du</string>
+    <string name="overview_headline_zero">Alles im Lot</string>
+    <string name="overview_open">Offen</string>
+    <string name="overview_sort_amount">Nach Betrag</string>
+    <string name="overview_sort_name">Nach Name</string>
+    <string name="overview_sort_recent">Nach letzter Buchung</string>
+    <string name="overview_sort_description">Sortierung ändern</string>
+    <string name="overview_settled">Quitt (%1$d)</string>
+    <string name="overview_add">Anschreiben</string>
+    <string name="overview_empty">Noch nichts angeschrieben. Wer hat zuletzt für wen bezahlt?</string>
+</resources>
