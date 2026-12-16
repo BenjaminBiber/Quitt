@@ -10,7 +10,10 @@ import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.inMemoryDatabase
 import io.github.benjaminbiber.quitt.data.model.BookingMode
+import io.github.benjaminbiber.quitt.data.model.EntryId
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.model.StandingOrderId
+import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -93,6 +96,23 @@ class StandingOrderProcessorTest {
         assertThat(keys).containsNoDuplicates()
         // 1.1. bis 16.12.2026 wöchentlich: je Auftrag 50 Termine.
         assertThat(booked).hasSize(5 * 50)
+    }
+
+    @Test
+    fun `der Fehler eines Auftrags hält die anderen nicht auf`() = runTest {
+        val broken = data.addFuel(tom, LocalDate.of(2026, 12, 1), title = "Kaputt")
+        val fine = data.addFuel(tom, LocalDate.of(2026, 12, 1))
+        val failing = object : StandingOrderRepository by data.orders {
+            override suspend fun book(id: StandingOrderId, occurrence: LocalDate): EntryId? {
+                check(id != broken) { "Testfehler" }
+                return data.orders.book(id, occurrence)
+            }
+        }
+
+        StandingOrderProcessor(failing, data.persons, Fixtures.clock).run()
+
+        assertThat(data.orders.get(broken)?.processedUntil).isNull()
+        assertThat(data.orders.get(fine)?.processedUntil).isEqualTo(LocalDate.of(2026, 12, 1))
     }
 
     @Test
