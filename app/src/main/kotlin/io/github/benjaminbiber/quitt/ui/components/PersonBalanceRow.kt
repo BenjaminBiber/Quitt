@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,7 +92,7 @@ private const val STACKED_FONT_SCALE = 1.5f
 
 @Composable
 private fun Balance(balance: Money, @StringRes direction: Int, alignment: Alignment.Horizontal) {
-    AmountText(amount = balance, style = RowAmountStyle())
+    AmountText(amount = balance, style = rowAmountStyle())
     Text(
         text = stringResource(direction),
         style = MaterialTheme.typography.bodySmall,
@@ -100,8 +101,9 @@ private fun Balance(balance: Money, @StringRes direction: Int, alignment: Alignm
     )
 }
 
+/** Betrag am Zeilenende, überall gleich: Übersicht, Verlauf einer Person, Daueraufträge. */
 @Composable
-private fun RowAmountStyle() = MaterialTheme.typography.headlineSmall.copy(
+internal fun rowAmountStyle(): TextStyle = MaterialTheme.typography.headlineSmall.copy(
     fontSize = 19.sp,
     lineHeight = 24.sp,
     fontWeight = FontWeight.Bold,

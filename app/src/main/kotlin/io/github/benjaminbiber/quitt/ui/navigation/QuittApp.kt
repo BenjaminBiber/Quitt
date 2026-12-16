@@ -16,11 +16,14 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -65,12 +68,24 @@ private fun QuittBottomBar(destination: NavDestination, navController: NavHostCo
                 selected = destination.hasRoute(tab.route::class),
                 onClick = { navController.openTab(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(stringResource(tab.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { TabLabel(stringResource(tab.label)) },
                 colors = tabColors(),
             )
         }
     }
 }
+
+/** „Daueraufträge“ passt nur bis 140 % Schrift in ein Drittel der Breite, darüber wächst die Leiste nicht mit. */
+@Composable
+private fun TabLabel(text: String) {
+    val density = LocalDensity.current
+    val capped = Density(density.density, density.fontScale.coerceAtMost(MAX_LABEL_FONT_SCALE))
+    CompositionLocalProvider(LocalDensity provides capped) {
+        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+private const val MAX_LABEL_FONT_SCALE = 1.4f
 
 /** Aktiver Reiter in Textfarbe. Die Voreinstellung wäre Pflaume, und die heißt in Quitt „du schuldest“. */
 @Composable

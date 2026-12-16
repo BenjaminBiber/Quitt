@@ -7,12 +7,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -28,6 +22,7 @@ import dagger.hilt.android.EntryPointAccessors
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
 import io.github.benjaminbiber.quitt.standing.PendingOccurrence
+import io.github.benjaminbiber.quitt.ui.components.AddButton
 import io.github.benjaminbiber.quitt.ui.components.EmptyState
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
 import io.github.benjaminbiber.quitt.ui.navigation.QuittNavigator
@@ -78,25 +73,14 @@ fun StandingOrdersContent(
                 is StandingOrdersState.Content -> {
                     StandingOrdersList(state, listState, onAnswer, onOpen)
                     val expanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-                    AddButton(expanded, onAdd, Modifier.align(Alignment.BottomEnd).padding(20.dp))
+                    AddButton(
+                        text = stringResource(R.string.standing_add),
+                        onClick = onAdd,
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+                        expanded = expanded,
+                    )
                 }
             }
         }
     }
-}
-
-/** „Dauerauftrag“, schrumpft beim Scrollen zum Plus. */
-@Composable
-private fun AddButton(expanded: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val label = stringResource(R.string.standing_add)
-    ExtendedFloatingActionButton(
-        text = { Text(label, style = MaterialTheme.typography.titleMedium) },
-        icon = { Icon(Icons.Rounded.Add, contentDescription = if (expanded) null else label) },
-        onClick = onClick,
-        expanded = expanded,
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-    )
 }

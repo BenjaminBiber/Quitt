@@ -11,4 +11,6 @@ internal class SettingsActions(
     val onBackup: () -> Unit = {},
     val onSource: () -> Unit = {},
     val onLicenses: () -> Unit = {},
+    /** Nur im Debug-Build gesetzt: fünfmal antippen lädt Beispieldaten. */
+    val onVersion: (() -> Unit)? = null,
 )

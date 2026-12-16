@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.Looper
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,6 +20,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.inMemoryDatabase
@@ -83,11 +83,7 @@ class RemindScreenTest {
         compose.waitForIdle()
     }
 
-    /** Room und Dateien arbeiten auf echten Threads, ihre Ergebnisse kommen über den Main-Looper. */
-    private fun await(condition: () -> Boolean) = compose.waitUntil(TIMEOUT) {
-        shadowOf(Looper.getMainLooper()).idle()
-        condition()
-    }
+    private fun await(condition: () -> Boolean) = compose.await(condition = condition)
 
     /** Tippt „Teilen“ und liefert den Auftrag aus dem Teilen-Menü. */
     private fun share(): Intent {
@@ -217,9 +213,5 @@ class RemindScreenTest {
         override fun finishPicking(ids: List<PersonId>) = Unit
         override val pickedPersons = MutableStateFlow<List<PersonId>?>(null)
         override fun consumePickedPersons() = Unit
-    }
-
-    private companion object {
-        const val TIMEOUT = 5_000L
     }
 }

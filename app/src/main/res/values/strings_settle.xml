@@ -20,9 +20,6 @@
     <string name="settle_method_paypal">PayPal</string>
     <string name="settle_method_transfer">Überweisung</string>
 
-    <string name="settle_date_ok">Übernehmen</string>
-    <string name="settle_date_cancel">Abbrechen</string>
-
     <string name="settle_book_all">Quitt machen</string>
     <string name="settle_book_part">%1$s buchen</string>
 

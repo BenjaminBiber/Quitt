@@ -17,6 +17,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import kotlin.reflect.KClass
 import org.junit.Rule
@@ -107,7 +108,7 @@ class QuittNavigationTest {
         compose.onNodeWithContentDescription("Einstellungen").performClick()
         assertCurrent(Route.SettingsPage::class)
 
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Sicherung").fetchSemanticsNodes().isNotEmpty() }
+        compose.await { compose.onAllNodesWithText("Sicherung").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Sicherung").performScrollTo().performClick()
         assertCurrent(Route.BackupPage::class)
         compose.onNodeWithContentDescription("Zurück").performClick()

@@ -52,6 +52,7 @@ fun SettingsScreen(navigator: QuittNavigator) {
     val promptTitle = stringResource(R.string.settings_lock_prompt_enable)
     var lockError by remember { mutableStateOf<String?>(null) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
+    val onVersion = rememberDemoDataTrigger(dependencies.demoData().orElse(null))
 
     if (showLicenses) {
         LicensesPage(onBack = { showLicenses = false })
@@ -81,6 +82,7 @@ fun SettingsScreen(navigator: QuittNavigator) {
             onBackup = { navigator.open(Route.BackupPage) },
             onSource = { uriHandler.openOrIgnore(SOURCE_URL) },
             onLicenses = { showLicenses = true },
+            onVersion = onVersion,
         ),
     )
 }

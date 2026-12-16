@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nur App-weite Texte. Jeder Bereich hat eine eigene Datei, z. B. strings_home.xml. -->
+<!-- Nur App-weite Texte. Jeder Bereich hat eine eigene Datei, z. B. strings_overview.xml. -->
 <resources>
     <string name="app_name" translatable="false">Quitt</string>
-    <string name="app_claim">Wer schuldet wem was, bis ihr quitt seid.</string>
 </resources>

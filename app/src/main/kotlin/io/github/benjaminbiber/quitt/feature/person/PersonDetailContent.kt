@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -32,14 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.ledger.EntryKind
 import io.github.benjaminbiber.quitt.data.model.Entry
+import io.github.benjaminbiber.quitt.ui.components.AddButton
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
-import io.github.benjaminbiber.quitt.ui.components.QuittButton
+import io.github.benjaminbiber.quitt.ui.components.SectionLabel
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -70,12 +68,7 @@ fun PersonDetailContent(
             ) {
                 SnackbarHost(snackbar)
                 if (loaded != null) {
-                    QuittButton(
-                        text = stringResource(R.string.person_add_entry),
-                        onClick = actions.addEntry,
-                        icon = Icons.Rounded.Add,
-                        modifier = Modifier.height(58.dp),
-                    )
+                    AddButton(stringResource(R.string.person_add_entry), actions.addEntry)
                 }
             }
         }
@@ -109,20 +102,13 @@ private fun History(state: PersonDetailState.Loaded, actions: PersonDetailAction
                     text = stringResource(R.string.person_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
+                    modifier = Modifier.padding(24.dp),
                 )
             }
         }
         state.months.forEach { group ->
             item(key = "month-${group.month}") {
-                Text(
-                    text = monthTitle(group.month, state.today),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .padding(start = 24.dp, end = 20.dp, top = 20.dp, bottom = 4.dp)
-                        .semantics { heading() },
-                )
+                SectionLabel(monthTitle(group.month, state.today))
             }
             items(group.entries, key = { "entry-${it.id.value}" }) { entry ->
                 EntryRow(

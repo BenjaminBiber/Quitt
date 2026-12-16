@@ -2,6 +2,7 @@ package io.github.benjaminbiber.quitt.feature.entry
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.ledger.Category
+import io.github.benjaminbiber.quitt.ui.components.DateDialog
 import io.github.benjaminbiber.quitt.ui.components.QuittChip
 import io.github.benjaminbiber.quitt.ui.components.icon
 import io.github.benjaminbiber.quitt.ui.components.label
@@ -46,16 +48,19 @@ internal fun CategoryChips(selected: Category?, onSelect: (Category) -> Unit) {
 }
 
 /**
- * Notiz, Datum und „Wiederholen“. Die Notiz wird der Titel der Buchung; Antippen ruft [onEditTitle],
- * das Textfeld dazu ist [TitleField].
+ * Titel, Datum und „Wiederholen“, bei großer Schrift in mehreren Zeilen.
+ * Antippen des Titels ruft [onEditTitle], das Textfeld dazu ist [TitleField].
  */
 @Composable
 internal fun DetailChips(state: EntryEditorState, actions: EntryEditorActions, onEditTitle: () -> Unit) {
     val draft = state.draft
     var pickDate by rememberSaveable { mutableStateOf(false) }
-    ChipRow {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         QuittChip(
-            text = draft.title.trim().shortened().ifEmpty { stringResource(R.string.entry_note) },
+            text = draft.title.trim().shortened().ifEmpty { stringResource(R.string.entry_name) },
             selected = draft.title.isNotBlank(),
             onClick = onEditTitle,
             leading = { ChipIcon(Icons.Rounded.Edit) },
@@ -77,7 +82,7 @@ internal fun DetailChips(state: EntryEditorState, actions: EntryEditorActions, o
         }
     }
     if (pickDate) {
-        EntryDateDialog(
+        DateDialog(
             date = draft.date,
             onDate = {
                 pickDate = false
@@ -90,7 +95,7 @@ internal fun DetailChips(state: EntryEditorState, actions: EntryEditorActions, o
 
 private const val MAX_CHIP_CHARS = 24
 
-/** Damit das Datum neben einer langen Notiz sichtbar bleibt. */
+/** Damit das Datum neben einem langen Titel sichtbar bleibt. */
 private fun String.shortened(): String =
     if (length <= MAX_CHIP_CHARS) this else take(MAX_CHIP_CHARS - 1).trimEnd() + "…"
 

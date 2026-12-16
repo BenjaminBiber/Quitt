@@ -26,11 +26,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
+import io.github.benjaminbiber.quitt.ui.components.quittFieldColors
 
 private const val MAX_TITLE = 80
 
 /**
- * Textfeld für die Notiz, holt sich beim Erscheinen den Fokus. [onDone], sobald es ihn verliert, „Fertig“
+ * Textfeld für den Titel der Buchung, holt sich beim Erscheinen den Fokus. [onDone], sobald es ihn verliert, „Fertig“
  * gedrückt oder die Tastatur geschlossen wird; dann kommt der Ziffernblock zurück.
  */
 @Composable
@@ -63,11 +64,11 @@ internal fun TitleField(title: String, onTitle: (String) -> Unit, onDone: () -> 
                     onDone()
                 }
             },
-        label = { Text(stringResource(R.string.entry_note)) },
-        placeholder = { Text(stringResource(R.string.entry_note_hint)) },
+        label = { Text(stringResource(R.string.entry_name)) },
+        placeholder = { Text(stringResource(R.string.entry_name_hint)) },
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
-        colors = entryFieldColors(),
+        colors = quittFieldColors(),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done,

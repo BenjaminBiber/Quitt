@@ -54,7 +54,7 @@ internal fun PersonHeader(
         PersonAvatar(person.person.name, person.person.photoUri, size = 84.dp)
         Text(
             text = person.person.name,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 12.dp).semantics { heading() },
         )

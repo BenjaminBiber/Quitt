@@ -3,10 +3,4 @@
     <string name="navigation_tab_overview">Übersicht</string>
     <string name="navigation_tab_standing_orders">Daueraufträge</string>
     <string name="navigation_tab_insights">Auswertung</string>
-    <string name="navigation_page_person_detail">Person</string>
-    <string name="navigation_page_person_picker">Personen wählen</string>
-    <string name="navigation_page_entry_editor">Anschreiben</string>
-    <string name="navigation_page_standing_order_editor">Dauerauftrag</string>
-    <string name="navigation_page_remind">Erinnern</string>
-    <string name="navigation_page_payment_details">Zahlungsdaten</string>
 </resources>

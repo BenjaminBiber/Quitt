@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.standing
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.money.AmountInput
 import io.github.benjaminbiber.quitt.core.money.Money
@@ -16,21 +17,13 @@ import io.github.benjaminbiber.quitt.standing.StandingOrderNotifier
 import io.github.benjaminbiber.quitt.standing.StandingOrderTestData
 import java.time.LocalDate
 import java.time.LocalTime
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class StandingOrderEditorViewModelTest {
     private val today = LocalDate.of(2026, 12, 16)
@@ -41,7 +34,6 @@ class StandingOrderEditorViewModelTest {
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
         db = inMemoryDatabase()
         data = StandingOrderTestData(db, clock)
         tom = runBlocking { data.tom() }
@@ -50,7 +42,6 @@ class StandingOrderEditorViewModelTest {
     @After
     fun tearDown() {
         db.close()
-        Dispatchers.resetMain()
     }
 
     private fun viewModel(order: StandingOrderId? = null, person: PersonId? = null) = StandingOrderEditorViewModel(
@@ -65,10 +56,7 @@ class StandingOrderEditorViewModelTest {
     )
 
     private suspend fun StandingOrderEditorViewModel.await(check: (StandingOrderEditorState) -> Boolean) =
-        withTimeout(5_000) {
-            while (!check(state)) delay(5)
-            state
-        }
+        await({ state }, check)
 
     private suspend fun entries() = data.entries.observeForPerson(tom).first()
 

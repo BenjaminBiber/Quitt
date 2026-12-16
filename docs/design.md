@@ -2,7 +2,7 @@
 
 ![Bildvorlage](design/mockup.png)
 
-Quelle: [design/mockup.html](design/mockup.html), neu rendern mit `design/render.ps1`. Das Mockup zeigt Aussehen, Abstände und Ton; bei Widerspruch gilt `spec.md`.
+Quelle: [design/mockup.html](design/mockup.html), neu rendern mit `design/render.ps1`. Das Mockup zeigt Aussehen, Abstände und Ton; bei Widerspruch gilt `spec.md`. Wie die App heute aussieht, zeigen die Tafeln [dunkel](images/board-dark.png), [hell](images/board-light.png) und [mit Schriftgröße 200 %](images/board-font200.png).
 
 ## Idee
 
@@ -25,6 +25,8 @@ Definiert in `ui/theme/Color.kt`, nirgends sonst Hex-Werte. Ausnahme sind Ressou
 | Hintergrund / Flächen | `background`, `surfaceContainer`, `surfaceContainerHigh` | Grünschwarz bzw. Grünweiß, zwei Stufen darüber |
 | Untere Leiste | `surfaceContainer`, `surfaceContainerHigh`, `onSurface`, `onSurfaceVariant` | Fläche, Markierung hinter dem Symbol, aktiver Reiter, übrige Reiter |
 
+Text hat in beiden Designs mindestens 4,5 : 1 Kontrast, `ContrastTest` rechnet das nach. Quittengelb (`primary`) ist deshalb nie Schriftfarbe auf hellem Grund: Dialogknöpfe, Links und Auswahlzeichen nehmen `incomingText`, Textfelder bleiben in den ruhigen Grautönen (`quittFieldColors()`). Der gewählte Reiter unten steht in `onSurface`; Violett heißt nur „du schuldest“. Pausierte und beendete Daueraufträge sind in `onSurfaceVariant` gesetzt, nicht durchscheinend.
+
 Gelb und Violett sind auch bei Rot-Grün-Schwäche gut zu unterscheiden. Zusätzlich steht immer ein Wort oder Vorzeichen dabei („bekommst du“, „schuldest du“, `+`, `−`).
 
 ## Schrift
@@ -34,7 +36,9 @@ Gelb und Violett sind auch bei Rot-Grün-Schwäche gut zu unterscheiden. Zusätz
 
 ## Maße
 
-Seitenrand 20 dp, Listenzeilen 24 dp. Ecken aus `MaterialTheme.shapes`: 12 (Chip), 18 (Knopf, Taste), 26 (Fläche), 34 (Bottom Sheet). Knöpfe 52 dp hoch, Hauptaktion am unteren Rand 58 dp. Berührungsflächen mindestens 48 dp.
+Seitenrand 20 dp, Listenzeilen 24 dp. Ecken aus `MaterialTheme.shapes`: 12 (Chip), 18 (Knopf, Taste), 26 (Fläche), 34 (Bottom Sheet). Knöpfe 52 dp hoch, Hauptaktion am unteren Rand 58 dp. Berührungsflächen mindestens 48 dp. Der Knopf unten rechts über Listen (`AddButton`) sieht aus wie jeder Hauptknopf, also Ecken 18 und kein Schatten.
+
+Bei großer Schrift brechen Knöpfe, Umschalter und Chips um, Beträge rücken unter den Namen. Nur die Kategorien bleiben eine Reihe zum Wischen. Die Namen der Reiter unten wachsen höchstens auf 140 %, sonst passt „Daueraufträge“ nicht in sein Drittel.
 
 ## Die Waage
 
@@ -60,7 +64,7 @@ Wenige, dafür spürbare Momente: die Waage, der zählende Gesamtbetrag (Ziffern
 
 ## Ton
 
-Du-Form, kurz, freundlich, nie mahnend. Knöpfe sagen, was passiert: „Anschreiben“, „Quitt machen“, „Buchen“, „Überspringen“. Fehlermeldungen nennen den nächsten Schritt. Leere Seiten laden zum ersten Schritt ein.
+Du-Form, kurz, freundlich, nie mahnend. Knöpfe sagen, was passiert: „Anschreiben“, „Quitt machen“, „Buchen“, „Überspringen“. Fehlermeldungen nennen den nächsten Schritt. Leere Seiten laden zum ersten Schritt ein. Wofür eine Buchung war, heißt überall „Titel“ (in der Bildvorlage noch „Notiz“).
 
 | Stelle | Text |
 |---|---|

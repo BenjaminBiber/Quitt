@@ -6,7 +6,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -86,9 +85,9 @@ class PersonDetailContentTest {
     fun `TalkBack-Aktion löscht die Buchung`() {
         val deleted = mutableListOf<EntryId>()
         show(PersonSamples.state(), PersonDetailActions(deleteEntry = { deleted += it }))
+        // Derselbe Knoten trägt Text und Aktion, sonst liest TalkBack die Aktion ohne ihre Buchung vor.
         val row = compose.onNode(
-            SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions) and
-                hasAnyDescendant(hasText("Hüttenwochenende")),
+            SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions) and hasText("Hüttenwochenende"),
         )
         val action = row.fetchSemanticsNode().config[SemanticsActions.CustomActions].single()
         assertThat(action.label).isEqualTo("Löschen")

@@ -1,5 +1,6 @@
 package io.github.benjaminbiber.quitt.feature.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,11 +13,15 @@ import io.github.benjaminbiber.quitt.ui.components.SectionLabel
 
 /** „Über Quitt“: Version, Quelltext, Lizenzen und das Versprechen ohne Internet. */
 @Composable
-internal fun AboutSection(version: String, onSource: () -> Unit, onLicenses: () -> Unit) {
+internal fun AboutSection(version: String, actions: SettingsActions) {
     SectionLabel(stringResource(R.string.settings_about))
-    SettingsRow(title = stringResource(R.string.settings_about_version), detail = version)
-    LinkRow(title = stringResource(R.string.settings_about_source), onClick = onSource)
-    LinkRow(title = stringResource(R.string.settings_about_licenses), onClick = onLicenses)
+    SettingsRow(
+        title = stringResource(R.string.settings_about_version),
+        detail = version,
+        modifier = actions.onVersion?.let { Modifier.clickable(onClick = it) } ?: Modifier,
+    )
+    LinkRow(title = stringResource(R.string.settings_about_source), onClick = actions.onSource)
+    LinkRow(title = stringResource(R.string.settings_about_licenses), onClick = actions.onLicenses)
     Text(
         text = stringResource(R.string.settings_about_offline),
         style = MaterialTheme.typography.bodyMedium,

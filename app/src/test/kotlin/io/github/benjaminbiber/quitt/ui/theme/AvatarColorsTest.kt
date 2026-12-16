@@ -1,17 +1,9 @@
 package io.github.benjaminbiber.quitt.ui.theme
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class AvatarColorsTest {
-    private fun contrast(a: Color, b: Color): Float {
-        val light = maxOf(a.luminance(), b.luminance())
-        val dark = minOf(a.luminance(), b.luminance())
-        return (light + 0.05f) / (dark + 0.05f)
-    }
-
     @Test
     fun `acht verschiedene Farben`() {
         assertThat(AvatarPalette).hasSize(8)
@@ -21,7 +13,7 @@ class AvatarColorsTest {
     @Test
     fun `Initialen haben auf jeder Farbe mindestens 4,5 zu 1 Kontrast`() {
         AvatarPalette.forEach { background ->
-            assertThat(contrast(background, avatarInk)).isAtLeast(4.5f)
+            assertThat(contrast(avatarInk, background)).isAtLeast(4.5f)
         }
     }
 
@@ -44,6 +36,12 @@ class AvatarColorsTest {
                 "Eva Brand",
                 "Ben Vogt",
             )
-        assertThat(names.map(::avatarBackground).toSet().size).isAtLeast(4)
+        assertThat(names.map(::avatarBackground).toSet().size).isAtLeast(6)
+    }
+
+    @Test
+    fun `die drei Personen der Bildvorlage sind auf einen Blick zu unterscheiden`() {
+        val names = listOf("Lena Maurer", "Jonas Seidl", "Tom Kern")
+        assertThat(names.map(::avatarBackground).toSet()).hasSize(3)
     }
 }
