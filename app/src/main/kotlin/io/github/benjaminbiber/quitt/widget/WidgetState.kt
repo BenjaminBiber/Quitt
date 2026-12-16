@@ -13,7 +13,8 @@ sealed interface WidgetState {
     data class Content(val total: Money, val people: List<WidgetPerson>) : WidgetState
 
     companion object {
-        const val MAX_PEOPLE = 3
+        /** Glance zeigt höchstens zehn Teile je Spalte: fünf Personen und vier Abstände. */
+        const val MAX_PEOPLE = 5
 
         fun of(balances: List<PersonBalance>, locked: Boolean): WidgetState {
             if (locked) return Locked

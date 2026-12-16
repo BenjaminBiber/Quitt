@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import androidx.glance.appwidget.compose
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -23,7 +24,8 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w411dp-h891dp-night-420dpi")
 class QuittWidgetScreenshotTest {
-    private fun capture(name: String, size: DpSize, state: WidgetState = WidgetSamples.mockup) {
+    /** [shown] ist der Platz auf dem Startbildschirm; er ist meist etwas größer als die gewählte Stufe [size]. */
+    private fun capture(name: String, size: DpSize, state: WidgetState = WidgetSamples.mockup, shown: DpSize = size) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val views = runBlocking { QuittWidget { flowOf(state) }.compose(activity, size = size) }
         val density = activity.resources.displayMetrics.density
@@ -31,7 +33,7 @@ class QuittWidgetScreenshotTest {
         host.addView(views.apply(activity, host))
         activity.setContentView(
             host,
-            FrameLayout.LayoutParams((size.width.value * density).toInt(), (size.height.value * density).toInt()),
+            FrameLayout.LayoutParams((shown.width.value * density).toInt(), (shown.height.value * density).toInt()),
         )
         shadowOf(activity.mainLooper).idle()
         // Auf ein leeres Bild gezeichnet bleiben die Ecken durchsichtig, wie für previewImage nötig.
@@ -74,6 +76,28 @@ class QuittWidgetScreenshotTest {
     )
 
     @Test
+    fun `auf dem Handy füllen vier Personen den Platz`() =
+        capture("phone_dark", QuittWidget.ROOMY, WidgetSamples.many, shown = PHONE)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-notnight-420dpi")
+    fun `auf dem Handy stehen zwei Personen oben beieinander`() =
+        capture("phone_two_light", QuittWidget.ROOMY, WidgetSamples.two, shown = PHONE)
+
+    @Test
+    fun `drei Spalten breit passen ebenfalls vier Personen`() =
+        capture("phone_narrow_dark", QuittWidget.WIDE_TALL, WidgetSamples.many, shown = DpSize(266.dp, 224.dp))
+
+    @Test
+    fun `höher gezogen passen fünf Personen`() =
+        capture("phone_tall_dark", QuittWidget.ROOMY_TALL, WidgetSamples.many, shown = DpSize(360.dp, 300.dp))
+
+    @Test
+    @Config(fontScale = 2f)
+    fun `auf dem Handy mit Schriftgröße 200 Prozent`() =
+        capture("phone_font200", QuittWidget.ROOMY, WidgetSamples.many, shown = PHONE)
+
+    @Test
     fun `gesperrt dunkel`() = capture("locked_dark", QuittWidget.SMALL, WidgetState.Locked)
 
     @Test
@@ -94,4 +118,9 @@ class QuittWidgetScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun `gesperrt mit Schriftgröße 200 Prozent`() = capture("locked_font200", QuittWidget.SMALL, WidgetState.Locked)
+
+    private companion object {
+        /** Platz eines 4×2 auf einem Pixel 9. */
+        val PHONE = DpSize(360.dp, 224.dp)
+    }
 }

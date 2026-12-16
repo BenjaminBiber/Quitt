@@ -56,6 +56,22 @@ class QuittWidgetContentTest {
     }
 
     @Test
+    fun `mehr Platz zeigt mehr Personen`() {
+        show(QuittWidget.ROOMY, WidgetSamples.many) {
+            assertShown("Maximiliane Oberhuber-Seidl", "Lena Maurer", "Jonas Seidl", "Tom Kern")
+            assertMissing("Mia")
+        }
+        show(QuittWidget.ROOMY_TALL, WidgetSamples.many) { assertShown("Maximiliane Oberhuber-Seidl", "Mia") }
+    }
+
+    @Test
+    fun `jede hohe Stufe passt auch in ein Widget mit drei Spalten`() {
+        // Verlangt eine Stufe mehr Breite, nimmt der Startbildschirm die niedrige und zeigt nur zwei Personen.
+        assertThat(QuittWidget.WIDE.width).isEqualTo(QuittWidget.WIDE_LOW.width)
+        assertThat(QuittWidget.WIDE_TALL.width).isEqualTo(QuittWidget.WIDE_LOW.width)
+    }
+
+    @Test
     fun `Schulden und Ausgeglichenes haben eigene Überschriften`() {
         show(QuittWidget.SMALL, WidgetState.Content(Money(-39_50), emptyList())) {
             assertShown("Unterm Strich schuldest du", "39,50")

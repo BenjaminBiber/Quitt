@@ -22,6 +22,7 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
@@ -148,11 +149,10 @@ private fun People(people: List<WidgetPerson>, metrics: WidgetMetrics, modifier:
             )
         }
         people.take(metrics.people).forEachIndexed { index, person ->
-            if (index > 0) Spacer(GlanceModifier.defaultWeight())
+            // Fester Abstand: Über die Höhe verteilt wirkten die Namen verloren.
+            if (index > 0) Spacer(GlanceModifier.height(WidgetMetrics.ROW_GAP))
             PersonRow(person, metrics)
         }
-        // Weniger Personen als Platz: oben ausrichten statt über die Höhe verteilen.
-        if (people.size < metrics.people) Spacer(GlanceModifier.defaultWeight())
     }
 }
 
@@ -163,7 +163,7 @@ private fun PersonRow(person: WidgetPerson, metrics: WidgetMetrics) {
             text = person.name,
             style = TextStyle(
                 color = GlanceTheme.colors.onBackground,
-                fontSize = metrics.nameSize,
+                fontSize = metrics.nameSize(person.name),
                 fontWeight = FontWeight.Medium,
             ),
             maxLines = 1,

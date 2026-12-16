@@ -41,11 +41,17 @@ class QuittWidget internal constructor(private val states: (Context) -> Flow<Wid
     }
 
     companion object {
+        // Der Startbildschirm nimmt die größte, die hineinpasst. Je feiner die Stufen, desto weniger bleibt leer.
         // 2×2 und 4×2, jeweils im Querformat (niedrig) und im Hochformat.
         internal val SMALL_LOW = DpSize(110.dp, 110.dp)
         internal val SMALL = DpSize(130.dp, 170.dp)
         internal val WIDE_LOW = DpSize(250.dp, 110.dp)
-        internal val WIDE = DpSize(270.dp, 170.dp)
-        internal val SIZES = setOf(SMALL_LOW, SMALL, WIDE_LOW, WIDE)
+        internal val WIDE = DpSize(250.dp, 170.dp)
+
+        // Übliche Handys geben einem 3×2 rund 266×224 dp und einem 4×2 rund 360×224 dp.
+        internal val WIDE_TALL = DpSize(250.dp, 220.dp)
+        internal val ROOMY = DpSize(330.dp, 220.dp)
+        internal val ROOMY_TALL = DpSize(330.dp, 280.dp)
+        internal val SIZES = setOf(SMALL_LOW, SMALL, WIDE_LOW, WIDE, WIDE_TALL, ROOMY, ROOMY_TALL)
     }
 }

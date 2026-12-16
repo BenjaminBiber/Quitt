@@ -284,7 +284,7 @@ class WidgetStateSource { val states: Flow<WidgetState> }      // bei aktiver Ap
 }
 ```
 
-Das Widget zeigt höchstens drei Personen; bei wenig Höhe oder großer Schrift so viele, wie ganz hineinpassen. Wer im Hintergrund bucht, ruft danach `WidgetUpdater.update()` auf.
+Das Widget zeigt höchstens fünf Personen; bei wenig Höhe oder großer Schrift so viele, wie ganz hineinpassen. Sie stehen mit festem Abstand von oben. Ab der Stufe `QuittWidget.ROOMY`, also auf den meisten Handys bei 4×2, ist die Schrift größer. Wer im Hintergrund bucht, ruft danach `WidgetUpdater.update()` auf.
 
 ## Navigation
 

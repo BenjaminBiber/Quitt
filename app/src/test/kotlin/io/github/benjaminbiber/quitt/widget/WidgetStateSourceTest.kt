@@ -51,16 +51,20 @@ class WidgetStateSourceTest {
     }
 
     @Test
-    fun `höchstens drei Personen, Ausgeglichene fehlen, der Saldo zählt alle`() = runTest {
+    fun `höchstens fünf Personen, Ausgeglichene fehlen, der Saldo zählt alle`() = runTest {
         Fixtures.insertMockup(persons, entries)
         val mia = persons.create("Mia Lang")
         persons.create("Ohne Buchung")
         entries.add(listOf(Fixtures.entry(mia, -50_00, "Kino", Category.LEISURE, Fixtures.today)))
+        listOf("Nora Beck" to 5_00L, "Paul Ott" to 3_00L).forEach { (name, cents) ->
+            entries.add(listOf(Fixtures.entry(persons.create(name), cents, "Kaffee", Category.FOOD, Fixtures.today)))
+        }
 
         val state = WidgetStateSource(persons, settings()).states.first() as WidgetState.Content
 
-        assertThat(state.people.map { it.name }).containsExactly("Lena Maurer", "Jonas Seidl", "Mia Lang").inOrder()
-        assertThat(state.total).isEqualTo(Money(98_20))
+        assertThat(state.people.map { it.name })
+            .containsExactly("Lena Maurer", "Jonas Seidl", "Mia Lang", "Tom Kern", "Nora Beck").inOrder()
+        assertThat(state.total).isEqualTo(Money(106_20))
     }
 
     @Test
