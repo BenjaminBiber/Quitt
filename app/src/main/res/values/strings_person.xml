@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte der Seite „Person“ unter feature/person. %1$s ist meist der Vorname. -->
+<resources>
+    <string name="person_incoming">bekommst du von %1$s</string>
+    <string name="person_outgoing">schuldest du %1$s</string>
+    <string name="person_settled">Ihr seid quitt</string>
+    <string name="person_archived">Archiviert</string>
+
+    <string name="person_settle">Quitt machen</string>
+    <string name="person_remind">Erinnern</string>
+    <string name="person_add_entry">Anschreiben</string>
+
+    <!-- „Handyvertrag, 12,00 €“ -->
+    <string name="person_order_title">%1$s, %2$s</string>
+    <!-- „Jeden Monat am 15., nächstes Mal in 30 Tagen“ -->
+    <string name="person_order_line">%1$s, %2$s</string>
+    <string name="person_order_paused">%1$s, pausiert</string>
+    <string name="person_next_today">nächstes Mal heute</string>
+    <string name="person_next_tomorrow">nächstes Mal morgen</string>
+    <plurals name="person_next_in_days">
+        <item quantity="one">nächstes Mal in %1$d Tag</item>
+        <item quantity="other">nächstes Mal in %1$d Tagen</item>
+    </plurals>
+
+    <!-- Zusatz unter einer Buchung: „Sa., 12. Dez., geteilt durch 4“ -->
+    <string name="person_entry_line">%1$s, %2$s</string>
+    <string name="person_entry_split">geteilt durch %1$d</string>
+    <string name="person_entry_standing">Dauerauftrag</string>
+    <string name="person_entry_deleted">%1$s gelöscht</string>
+    <string name="person_undo">Rückgängig</string>
+    <string name="person_delete_entry">Löschen</string>
+    <string name="person_empty">Noch keine Buchungen</string>
+
+    <string name="person_menu">Weitere Aktionen</string>
+    <string name="person_rename">Name ändern</string>
+    <string name="person_archive">Archivieren</string>
+    <string name="person_unarchive">Wiederherstellen</string>
+    <string name="person_delete">Löschen</string>
+    <string name="person_name">Name</string>
+    <string name="person_save">Speichern</string>
+    <string name="person_cancel">Abbrechen</string>
+    <string name="person_delete_title">%1$s löschen?</string>
+    <plurals name="person_delete_text">
+        <item quantity="one">%2$s und %1$d Buchung werden gelöscht. Das lässt sich nicht rückgängig machen.</item>
+        <item quantity="other">%2$s und %1$d Buchungen werden gelöscht. Das lässt sich nicht rückgängig machen.</item>
+    </plurals>
+</resources>

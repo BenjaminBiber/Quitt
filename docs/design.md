@@ -49,6 +49,10 @@ Seitenrand 20 dp, Listenzeilen 24 dp. Ecken aus `MaterialTheme.shapes`: 12 (Chip
   - Blatt: `M55.5,36.5C57,28 65.5,23.5 74.5,25.5C72.5,33.5 64,38.5 55.5,36.5Z`
   - Stiel: `M52.6,38.5C52.4,34 51.4,30.6 49,27.6L52,25.6C54.8,29.2 55.8,33.4 55.8,38.5Z`
 
+## Diagramme
+
+Balken in `colorScheme.primary` mit 1 dp Umriss in `balanceColors.incomingText`, damit sie auch auf hellem Grund erkennbar sind. Nulllinie, keine Gitterlinien. Der gewählte Monat ist voll, die übrigen sind gedämpft; sein Wert steht über dem Balken und der Monatsname ist fett. Ohne Auswahl steht der Wert über dem höchsten Balken. Balken wachsen beim ersten Anzeigen einmal (300 ms).
+
 ## Bewegung
 
 Wenige, dafür spürbare Momente: die Waage, der zählende Gesamtbetrag (Ziffern rollen, 450 ms) und der Bildschirm „Quitt!“. Dort füllt sich die Fläche vom Knopf aus mit Quittengelb, die Waage pendelt ins Lot und rastet mit einem kurzen Vibrieren ein. Sonst nur Standard-Übergänge. Sind Animationen im System abgeschaltet, erscheint sofort der Endzustand.

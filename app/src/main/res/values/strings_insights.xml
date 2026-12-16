@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Auswertung</string>
+    <string name="insights_period_six_months">6 Monate</string>
+    <string name="insights_period_twelve_months">12 Monate</string>
+    <string name="insights_period_this_year">Dieses Jahr</string>
+
+    <!-- Unter der großen Zahl -->
+    <string name="insights_spent">ausgelegt</string>
+    <string name="insights_spent_in_month">ausgelegt im %1$s</string>
+    <string name="insights_repaid_of">davon %1$s zurück</string>
+    <!-- Wenn mehr zurückkam als ausgelegt wurde, etwa für ältere Posten -->
+    <string name="insights_repaid">%1$s zurück</string>
+
+    <!-- Monatsbalken für TalkBack: „Dezember, 148 Euro 20“ -->
+    <string name="insights_month_spoken">%1$s, %2$s</string>
+    <string name="insights_month_select">Nur diesen Monat zeigen</string>
+    <string name="insights_month_unselect">Alle Monate zeigen</string>
+
+    <string name="insights_categories">Wofür</string>
+    <string name="insights_categories_empty">Hier hast du nichts ausgelegt.</string>
+    <string name="insights_percent">%1$d %%</string>
+    <string name="insights_percent_tiny" formatted="false">unter 1 %</string>
+    <!-- „Essen, 86 Euro 81, 42 %“ -->
+    <string name="insights_category_spoken">%1$s, %2$s, %3$s</string>
+
+    <string name="insights_open">Größte offene Posten</string>
+    <string name="insights_empty">Sobald du etwas anschreibst, siehst du hier, wohin dein Geld gewandert ist.</string>
+    <string name="insights_add">Anschreiben</string>
+</resources>

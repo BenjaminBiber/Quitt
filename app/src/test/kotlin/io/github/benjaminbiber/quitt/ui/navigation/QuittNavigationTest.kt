@@ -60,25 +60,24 @@ class QuittNavigationTest {
 
         // Auf der Übersicht eine Unterseite öffnen, dann den Reiter wechseln und zurückkehren.
         compose.onNodeWithText("Übersicht").performClick()
-        compose.runOnIdle { navController.navigate(Route.PersonDetail(personId = 7)) }
-        assertCurrent(Route.PersonDetail::class)
+        compose.runOnIdle { navController.navigate(Route.BackupPage) }
+        assertCurrent(Route.BackupPage::class)
         compose.runOnIdle { navController.openTab(Route.Insights) }
         assertCurrent(Route.Insights::class)
         compose.onNodeWithText("Übersicht").performClick()
 
-        assertCurrent(Route.PersonDetail::class)
-        compose.onNodeWithText("Person").assertIsDisplayed()
+        assertCurrent(Route.BackupPage::class)
+        compose.onNodeWithText("Sicherung").assertIsDisplayed()
     }
 
     @Test
     fun `jede Seite öffnet ihren Platzhalter und zurück führt zur vorigen Seite`() {
+        // Fertige Seiten mit Hilt-ViewModel (Person) fehlen hier: Dieser Test läuft ohne Hilt.
         val pages = listOf(
-            Route.PersonDetail(personId = 1) to "Person",
             Route.EntryEditor() to "Anschreiben",
             Route.EntryEditor(personId = 1, entryId = 2) to "Anschreiben",
             Route.StandingOrderEditor() to "Dauerauftrag",
             Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag",
-            Route.PersonPicker(multiple = false) to "Personen wählen",
             Route.Settle(personId = 1) to "Quitt machen",
             Route.Remind(personId = 1) to "Erinnern",
             Route.PaymentDetailsEditor to "Zahlungsdaten",
