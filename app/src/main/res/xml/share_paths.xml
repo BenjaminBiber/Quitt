@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur dieser Ordner lässt sich teilen: cache/share mit dem GiroCode-Bild. -->
+<paths>
+    <cache-path
+        name="share"
+        path="share/" />
+</paths>

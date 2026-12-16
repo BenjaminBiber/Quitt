@@ -34,6 +34,17 @@
             android:name=".standing.StandingOrderActionReceiver"
             android:exported="false" />
 
+        <!-- Nur das GiroCode-Bild unter cache/share, nur für die App, mit der geteilt wird. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
+
         <!-- WorkManager startet über QuittApplication (Configuration.Provider mit HiltWorkerFactory). -->
         <provider
             android:name="androidx.startup.InitializationProvider"
