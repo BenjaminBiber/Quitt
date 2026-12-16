@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
+import io.github.benjaminbiber.quitt.ui.theme.balanceColors
 
 /**
  * Knopf, mindestens 52 dp hoch, Ecken 18 dp. Für die Hauptaktion am unteren Rand mit
@@ -46,6 +47,10 @@ fun QuittButton(
         QuittButtonStyle.Secondary -> ButtonDefaults.buttonColors(
             containerColor = scheme.surfaceContainerHigh,
             contentColor = scheme.onSurface,
+        )
+        QuittButtonStyle.OnIncoming -> ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.balanceColors.onIncoming,
+            contentColor = MaterialTheme.balanceColors.incoming,
         )
     }
     Button(

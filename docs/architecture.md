@@ -18,7 +18,7 @@ core/…core/split        Split, SplitCalculator
 core/…core/recurrence   Recurrence, Frequency, RecurrenceEnd
 core/…core/payment      Iban, GiroCode, PayPalLink
 core/…core/reminder     ReminderText, ReminderTone
-core/…core/insights     InsightsCalculator
+core/…core/insights     InsightsCalculator, InsightsPeriod, InsightsEntry, Insights
 app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, IDs
 app/…data/db            QuittDatabase, Entities, DAOs, Converters
 app/…data/repo          Repository-Interfaces und Room-Umsetzung
@@ -101,6 +101,13 @@ data class ReminderText(val name: String, val amount: Money, val titles: List<St
     val payPalUrl: String? = null, val iban: Iban? = null, val holder: String = "") {
     val items: String                                    // höchstens drei verschiedene Titel
     fun compose(tone: ReminderTone): String
+}
+enum class InsightsPeriod { SIX_MONTHS, TWELVE_MONTHS, THIS_YEAR; fun months(current: YearMonth): List<YearMonth> }
+data class InsightsEntry(val kind: EntryKind, val amount: Money, val category: Category, val date: LocalDate)
+data class Insights(val spent: Money, val repaid: Money, val months: List<MonthTotal>, val categories: List<CategoryTotal>)
+object InsightsCalculator {
+    /** Ausgelegt = EXPENSE > 0, zurück = REPAYMENT < 0. [selected] filtert alles außer [Insights.months]. */
+    fun calculate(entries: List<InsightsEntry>, months: List<YearMonth>, selected: YearMonth? = null): Insights
 }
 ```
 
@@ -209,6 +216,20 @@ Zeit kommt immer aus einer injizierten `java.time.Clock`, nie aus `LocalDate.now
 
 Tests holen sich die Datenbank über `inMemoryDatabase()` aus `app/src/test/…/data/TestDatabase.kt` und die erfundenen Daten der Bildvorlage über `Fixtures` (heute = 16.12.2026).
 
+### Widget
+
+```kotlin
+// app/…widget
+sealed interface WidgetState { data object Locked; data class Content(val total: Money, val people: List<WidgetPerson>) }
+class WidgetStateSource { val states: Flow<WidgetState> }      // bei aktiver App-Sperre Locked, ohne Namen und Beträge
+@Singleton class WidgetUpdater {
+    fun start(scope: CoroutineScope): Job                      // beobachtet, solange der Prozess läuft, gebündelt (500 ms)
+    suspend fun update()                                       // sofort; nach Arbeit im Hintergrund aufrufen
+}
+```
+
+Das Widget zeigt höchstens drei Personen; bei wenig Höhe oder großer Schrift so viele, wie ganz hineinpassen. Wer im Hintergrund bucht, ruft danach `WidgetUpdater.update()` auf.
+
 ## Navigation
 
 ```kotlin
@@ -266,7 +287,8 @@ val Category.icon: ImageVector
 Hinweise zur Verwendung:
 
 - `AmountText` ohne `signed` zeigt den Betrag ohne Vorzeichen, die Richtung nennt ein Wort daneben („bekommst du“). `RollingAmount` zeigt immer den Betrag ohne Vorzeichen.
-- `QuittButton` ist mindestens 52 dp hoch; die Hauptaktion am unteren Rand ruft ihn mit `Modifier.height(58.dp)` auf.
+- `QuittButton` ist mindestens 52 dp hoch; die Hauptaktion am unteren Rand ruft ihn mit `Modifier.height(58.dp)` auf. `QuittButtonStyle`: `Primary`, `Secondary`, `OnIncoming` (dunkel auf Quittengelb, für „Quitt!“).
+- `BalanceScaleDrawing` zeichnet die Waage mit vorgegebener Neigung; „Quitt!“ bewegt sie damit selbst von der alten Neigung ins Lot (`BalanceScaleSpring`).
 - `PersonBalanceRow` stellt ab Schriftgröße 150 % den Betrag unter den Namen.
 
 ```kotlin

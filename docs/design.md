@@ -12,7 +12,7 @@ Die Waage ist das eine auffällige Element. Alles andere bleibt ruhig: keine Ver
 
 ## Farben
 
-Definiert in `ui/theme/Color.kt`, nirgends sonst Hex-Werte.
+Definiert in `ui/theme/Color.kt`, nirgends sonst Hex-Werte. Ausnahme sind Ressourcen, die das System ohne die App lädt: Startbildschirm-Symbol, Fensterhintergrund und Kurzbefehl (`colors.xml`, `colors_widget.xml`).
 
 | Rolle | Zugriff | Verwendung |
 |---|---|---|
@@ -48,6 +48,10 @@ Seitenrand 20 dp, Listenzeilen 24 dp. Ecken aus `MaterialTheme.shapes`: 12 (Chip
   - Pflaume: `M54,36C66,36 73,46 73,57C73,69 64,78 54,78C44,78 35,69 35,57C35,46 42,36 54,36Z`, Furche `M54,37C49,46 48.5,62 53,77.5`
   - Blatt: `M55.5,36.5C57,28 65.5,23.5 74.5,25.5C72.5,33.5 64,38.5 55.5,36.5Z`
   - Stiel: `M52.6,38.5C52.4,34 51.4,30.6 49,27.6L52,25.6C54.8,29.2 55.8,33.4 55.8,38.5Z`
+
+## Diagramme
+
+Balken in `colorScheme.primary` mit 1 dp Umriss in `balanceColors.incomingText`, damit sie auch auf hellem Grund erkennbar sind. Nulllinie, keine Gitterlinien. Der gewählte Monat ist voll, die übrigen sind gedämpft; sein Wert steht über dem Balken und der Monatsname ist fett. Ohne Auswahl steht der Wert über dem höchsten Balken. Balken wachsen beim ersten Anzeigen einmal (300 ms).
 
 ## Bewegung
 

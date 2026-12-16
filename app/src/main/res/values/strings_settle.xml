@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte unter feature/settle. Namen sind immer Vornamen. -->
+<resources>
+    <string name="settle_title_incoming">%1$s gibt dir</string>
+    <string name="settle_title_outgoing">Du gibst %1$s</string>
+    <string name="settle_all">Alles</string>
+    <string name="settle_part">Ein Teil</string>
+
+    <string name="settle_hint_all">Danach seid ihr quitt</string>
+    <string name="settle_hint_remaining">Danach bleiben %1$s offen</string>
+    <string name="settle_hint_too_much">Höchstens %1$s, mehr ist nicht offen</string>
+    <string name="settle_balance_changed">Der Saldo hat sich gerade geändert. Offen sind jetzt %1$s, schau noch einmal auf den Betrag.</string>
+
+    <!-- Betrag beim Tippen: „12,5 €“ -->
+    <string name="settle_amount_typing">%1$s €</string>
+
+    <!-- Titel der Buchung; ohne Auswahl „Rückzahlung“. -->
+    <string name="settle_entry_title">Rückzahlung</string>
+    <string name="settle_method_cash">Bar</string>
+    <string name="settle_method_paypal">PayPal</string>
+    <string name="settle_method_transfer">Überweisung</string>
+
+    <string name="settle_date_ok">Übernehmen</string>
+    <string name="settle_date_cancel">Abbrechen</string>
+
+    <string name="settle_book_all">Quitt machen</string>
+    <string name="settle_book_part">%1$s buchen</string>
+
+    <string name="settle_done">Quitt!</string>
+    <string name="settle_done_text">%1$s und du seid wieder im Lot. %2$s sind ausgeglichen.</string>
+    <string name="settle_done_button">Schön</string>
+</resources>
