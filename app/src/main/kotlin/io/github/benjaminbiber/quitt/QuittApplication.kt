@@ -12,7 +12,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 
 @HiltAndroidApp
 class QuittApplication :
@@ -37,6 +36,6 @@ class QuittApplication :
         super.onCreate()
         standingOrderScheduler.onAppStart(WorkManager.getInstance(this), startScope)
         widgetUpdater.start(startScope)
-        startScope.launch { contactSync.refresh() }
+        contactSync.onAppStart(startScope)
     }
 }

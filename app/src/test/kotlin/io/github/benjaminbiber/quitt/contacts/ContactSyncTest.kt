@@ -58,6 +58,19 @@ class ContactSyncTest {
     }
 
     @Test
+    fun `ein Fehler im Adressbuch beim Start bleibt ohne Folgen`() = runTest {
+        persons.upsertFromContact(DeviceContact("lena", "Lena Maurer", null, null))
+        val broken = object : ContactsSource by source {
+            override fun hasPermission(): Boolean = throw SecurityException("Zugriff entzogen")
+        }
+
+        // Ein unbehandelter Fehler ließe runTest scheitern.
+        ContactSync(broken, persons).onAppStart(this).join()
+
+        assertThat(all().single().name).isEqualTo("Lena Maurer")
+    }
+
+    @Test
     fun `ein selbst vergebener Name bleibt, das Foto wird trotzdem aufgefrischt`() = runTest {
         persons.upsertFromContact(DeviceContact("lena", "Lena Maurer", null, null))
         persons.update(all().single().copy(name = "Leni", nameEdited = true))
