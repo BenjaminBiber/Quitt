@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte der Bausteine unter ui/components. -->
+<resources>
+    <!-- Richtung eines Betrags, steht immer neben der Farbe -->
+    <string name="components_incoming">bekommst du</string>
+    <string name="components_outgoing">schuldest du</string>
+    <string name="components_settled">quitt</string>
+
+    <!-- TalkBack -->
+    <string name="components_scale_description">Du bekommst %1$s, du schuldest %2$s</string>
+    <string name="components_amount_spoken">%1$d Euro %2$d</string>
+    <string name="components_amount_spoken_whole">%1$d Euro</string>
+    <string name="components_amount_plus">plus %1$s</string>
+    <string name="components_amount_minus">minus %1$s</string>
+    <string name="components_key_comma">Komma</string>
+    <string name="components_key_delete">Löschen</string>
+    <string name="components_key_clear">Alles löschen</string>
+    <string name="components_back">Zurück</string>
+
+    <!-- „Handyvertrag, gestern“ unter dem Namen einer Person -->
+    <string name="components_last_entry">%1$s, %2$s</string>
+
+    <!-- Kategorien -->
+    <string name="components_category_food">Essen</string>
+    <string name="components_category_groceries">Einkauf</string>
+    <string name="components_category_travel">Fahrt</string>
+    <string name="components_category_home">Wohnen</string>
+    <string name="components_category_leisure">Freizeit</string>
+    <string name="components_category_subscription">Abo</string>
+    <string name="components_category_gift">Geschenk</string>
+    <string name="components_category_other">Sonstiges</string>
+</resources>

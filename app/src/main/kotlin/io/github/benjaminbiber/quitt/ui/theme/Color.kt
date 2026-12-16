@@ -27,9 +27,19 @@ data class BalanceColors(
     val onOutgoing: Color,
     /** Text „du schuldest“ auf normalem Hintergrund */
     val outgoingText: Color,
-    /** Blatt und Stiel der Früchte, Balken der Waage */
+    /** Blätter der Früchte */
     val leaf: Color,
+    /** Stiel der Früchte */
+    val stem: Color,
+    /** Furche der Pflaume, wird halb durchsichtig gezeichnet */
+    val furrow: Color,
+    /** Blasse Quitte für die Waage auf quittengelber Fläche („Quitt!“) */
+    val incomingPale: Color,
+    /** Kräftige Pflaume für die Waage auf quittengelber Fläche („Quitt!“) */
+    val outgoingStrong: Color,
 )
+
+private val Stiel = Color(0xFF6B4A1E)
 
 internal val DarkBalanceColors = BalanceColors(
     incoming = Quitte,
@@ -39,6 +49,10 @@ internal val DarkBalanceColors = BalanceColors(
     onOutgoing = PflaumeTinte,
     outgoingText = PflaumeHell,
     leaf = Color(0xFF7FA66A),
+    stem = Stiel,
+    furrow = PflaumeTinte,
+    incomingPale = Color(0xFFFFF3B8),
+    outgoingStrong = Pflaume,
 )
 
 internal val LightBalanceColors = BalanceColors(
@@ -49,7 +63,29 @@ internal val LightBalanceColors = BalanceColors(
     onOutgoing = Color.White,
     outgoingText = Pflaume,
     leaf = Color(0xFF4C7A3A),
+    stem = Stiel,
+    furrow = PflaumeTinte,
+    incomingPale = Color(0xFFFFF3B8),
+    outgoingStrong = Pflaume,
 )
+
+/**
+ * Acht ruhige Hintergründe für Initialen, in beiden Designs gleich. Die Schrift darauf ist immer
+ * [AvatarInk]; der Kontrast liegt bei jeder Farbe über 4,5 : 1 (AvatarColorsTest).
+ */
+internal val AvatarPalette = listOf(
+    Color(0xFFF0A58F), // Lachs
+    Color(0xFF8FC7C0), // Salbei
+    Color(0xFFD9C9F7), // Flieder
+    Color(0xFFC9D98A), // Lindgrün
+    Color(0xFFF3BFD2), // Rosé
+    Color(0xFFF2CB8A), // Aprikose
+    Color(0xFFA9C4EF), // Taubenblau
+    Color(0xFFD3C4AE), // Sand
+)
+
+/** Schrift auf [AvatarPalette]. */
+internal val AvatarInk = Color(0xFF111510)
 
 internal val LocalBalanceColors = staticCompositionLocalOf { DarkBalanceColors }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte der Formatierer unter ui/format. -->
+<resources>
+    <string name="format_today">heute</string>
+    <string name="format_yesterday">gestern</string>
+    <!-- „am Samstag“, „am 1. Dezember“ -->
+    <string name="format_on_date">am %1$s</string>
+</resources>

@@ -72,7 +72,7 @@ internal object BalanceScaleGeometry {
             0L -> null
             larger -> MAX_FRUIT
             else -> {
-            val root = sqrt(cents.toDouble() / larger.toDouble()).toFloat()
+                val root = sqrt(cents.toDouble() / larger.toDouble()).toFloat()
                 MIN_FRUIT + (MAX_FRUIT - MIN_FRUIT) * root
             }
         }
