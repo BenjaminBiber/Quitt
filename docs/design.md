@@ -20,6 +20,8 @@ Definiert in `ui/theme/Color.kt`, nirgends sonst Hex-Werte.
 | Quitte als Text | `balanceColors.incomingText` | Beträge, die du bekommst (im hellen Design dunkler, wegen Kontrast) |
 | Pflaume | `balanceColors.outgoing`, `outgoingText` | Beträge, die du schuldest |
 | Blatt | `balanceColors.leaf` | Blätter der Früchte, sparsam |
+| Frucht | `balanceColors.stem`, `furrow`, `incomingPale`, `outgoingStrong` | Stiel, Furche der Pflaume; blasse Quitte und kräftige Pflaume für die Waage auf Gelb („Quitt!“) |
+| Initialen | `AvatarPalette`, `AvatarInk` in `Color.kt` | Acht ruhige Hintergründe für Personen ohne Foto, stabil aus dem Namen gewählt; Schrift darauf mit mindestens 4,5 : 1 Kontrast |
 | Hintergrund / Flächen | `background`, `surfaceContainer`, `surfaceContainerHigh` | Grünschwarz bzw. Grünweiß, zwei Stufen darüber |
 
 Gelb und Violett sind auch bei Rot-Grün-Schwäche gut zu unterscheiden. Zusätzlich steht immer ein Wort oder Vorzeichen dabei („bekommst du“, „schuldest du“, `+`, `−`).
@@ -37,7 +39,9 @@ Seitenrand 20 dp, Listenzeilen 24 dp. Ecken aus `MaterialTheme.shapes`: 12 (Chip
 
 - Neigung aus `(bekommst − schuldest) / (bekommst + schuldest)`, höchstens 14°. Beide null: waagrecht, leere Schalen.
 - Die Schalen hängen immer senkrecht an den Balkenenden, nur der Balken dreht sich.
-- Fruchtgröße nach Wurzel des Betrags zwischen 0,7 und 1,35, bezogen auf die größere Seite; bei 0 € liegt keine Frucht auf der Schale.
+- Fruchtgröße nach Wurzel des Betrags zwischen 0,7 und 1,35, bezogen auf die größere Seite: Die größere Seite bekommt 1,35, die kleinere `0,7 + 0,65 × √(klein / groß)`. Bei 0 € liegt keine Frucht auf der Schale.
+- Maße auf der Zeichenfläche 352 × 212: Drehpunkt 176 / 34 (Radius 11, Loch 4), Arm 112, Balken 7 breit; Fäden ±46 / 92 tief; Schale 108 breit, 21 tief; Standpunkt der Frucht 93 unter dem Balkenende. Umsetzung: `ui/components/BalanceScaleGeometry.kt`.
+- Farbumkehr für „Quitt!“: `BalanceScaleDefaults.onIncomingColors()`.
 - Bewegung: gedämpfte Feder (`dampingRatio` 0,45, `stiffness` 60). Beim ersten Anzeigen startet sie waagrecht und pendelt sich ein, bei jeder Änderung schwingt sie nach.
 - Formen (Zeichenfläche 108 × 108, Standpunkt unten Mitte 54 / 77,5):
   - Quitte: `M54,37C58,34 64,34.5 67,39C69.5,42.75 73.5,46.5 75,52C76.3,56.8 74.5,68 69,73C65.5,76.2 59,77.5 54,77.5C49,77.5 42.5,76.2 39,73C33.5,68 31.7,56.8 33,52C34.5,46.5 38.5,42.75 41,39C44,34.5 50,34 54,37Z`
