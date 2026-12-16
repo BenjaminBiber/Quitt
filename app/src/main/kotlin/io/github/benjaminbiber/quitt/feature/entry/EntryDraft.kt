@@ -22,12 +22,14 @@ import java.time.LocalDate
  *
  * Bezahlt habe ich oder, bei [paidByOther], die eine gewählte Person. [payerShare] sagt, ob der Zahlende
  * selbst einen Teil trägt; `null` ist der Standard: bei einer Person nein, bei mehreren ja.
+ * Mit [amountEach] gilt der Betrag für jede der gewählten Personen, geteilt wird dann nichts.
  */
 data class EntryDraft(
     val date: LocalDate,
     val persons: List<PersonId> = emptyList(),
     val paidByOther: Boolean = false,
     val amount: AmountInput = AmountInput(),
+    val amountEach: Boolean = false,
     val payerShare: Boolean? = null,
     val splitKind: SplitKind = SplitKind.EQUAL,
     val shares: Map<Party, Int> = emptyMap(),
@@ -36,6 +38,9 @@ data class EntryDraft(
     val category: Category? = null,
     val repeat: RecurrenceInput? = null,
 ) {
+    /** [amountEach] zählt erst ab zwei Personen; bei einer ist es dasselbe wie der Gesamtbetrag. */
+    val isEach: Boolean get() = amountEach && persons.size > 1
+
     val payerIncluded: Boolean get() = payerShare ?: (persons.size > 1)
 
     /** Ich zuerst, dann die Auswahl: In dieser Reihenfolge werden Restcents verteilt. */
@@ -44,18 +49,21 @@ data class EntryDraft(
             val others = persons.map(Party::Other)
             return when {
                 others.isEmpty() -> emptyList()
+                isEach -> others
                 payerIncluded -> listOf(Party.Me) + others
                 paidByOther -> listOf(Party.Me)
                 else -> others
             }
         }
 
-    val isShared: Boolean get() = parties.size > 1
+    val isShared: Boolean get() = !isEach && parties.size > 1
 
     /** Teile in der Reihenfolge von [parties]; leer, solange sich der Betrag nicht aufteilen lässt. */
     val parts: List<Money>
         get() = if (parties.isEmpty() || !amount.money.isPositive || splitProblem != null) {
             emptyList()
+        } else if (isEach) {
+            parties.map { amount.money }
         } else {
             SplitCalculator.split(amount.money, parties.size, split)
         }

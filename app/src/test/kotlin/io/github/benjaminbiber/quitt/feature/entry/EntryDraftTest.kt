@@ -95,6 +95,43 @@ class EntryDraftTest {
     }
 
     @Test
+    fun `16,50 pro Person bucht jedem 16,50, ohne Gruppe und ohne mich`() {
+        val draft = draft("16,50", lena, jonas).copy(amountEach = true)
+
+        assertThat(draft.problem).isNull()
+        assertThat(draft.partOf(Party.Me)).isNull()
+        val entries = draft.entries()
+        assertThat(entries.map { it.personId }).containsExactly(lena, jonas).inOrder()
+        assertThat(entries.map { it.amount }).containsExactly(Money(16_50), Money(16_50))
+        assertThat(entries.map { it.split }.distinct()).containsExactly(null)
+    }
+
+    @Test
+    fun `pro Person übergeht eine begonnene Aufteilung und vergisst sie nicht`() {
+        val open = draft("40", lena, jonas).copy(splitKind = SplitKind.EXACT).withExact(Party.Me, "5")
+
+        assertThat(open.problem).isEqualTo(EntryProblem.Unbalanced(Money(35_00)))
+        assertThat(open.copy(amountEach = true).problem).isNull()
+        assertThat(open.copy(amountEach = true).copy(amountEach = false).problem).isEqualTo(open.problem)
+    }
+
+    @Test
+    fun `pro Person mit nur noch einer Person ist der volle Betrag`() {
+        val draft = draft("16,50", lena, jonas).copy(amountEach = true).removePerson(jonas)
+
+        assertThat(draft.isEach).isFalse()
+        assertThat(draft.entries().single().amount).isEqualTo(Money(16_50))
+    }
+
+    @Test
+    fun `pro Person wiederholt bekommt jeder einen Auftrag über den vollen Betrag`() {
+        val orders = draft("16,50", lena, jonas).copy(amountEach = true, repeat = RecurrenceInput(today))
+            .toStandingOrders { it.name }
+
+        assertThat(orders.map { it.amount }).containsExactly(Money(16_50), Money(16_50))
+    }
+
+    @Test
     fun `mehrere Personen ohne mich teilen alles unter sich`() {
         val entries = draft("10", lena, jonas).copy(payerShare = false).entries()
 
@@ -215,6 +252,7 @@ class EntryDraftTest {
     fun `Sichern und Wiederherstellen verliert nichts`() {
         val draft = draft("62,", lena, jonas)
             .copy(title = "Hütte", category = Category.HOME, splitKind = SplitKind.EXACT, payerShare = true)
+            .copy(amountEach = true)
             .withShares(Party.Other(jonas), 2)
             .withExact(Party.Me, "20,")
 

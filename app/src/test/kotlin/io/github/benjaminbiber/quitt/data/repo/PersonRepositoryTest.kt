@@ -138,6 +138,19 @@ class PersonRepositoryTest {
     }
 
     @Test
+    fun `erneutes Auswählen des Kontakts lässt einen selbst vergebenen Namen stehen`() = runTest {
+        val id = persons.upsertFromContact(DeviceContact("key-lena", "Lena Maurer", null, null))
+        persons.update(persons.observe(id).first()!!.person.copy(name = "Leni", nameEdited = true, archived = true))
+
+        persons.upsertFromContact(DeviceContact("key-lena", "Lena Maurer", null, "+49 170 0000002"))
+
+        val lena = persons.observe(id).first()!!.person
+        assertThat(lena.name).isEqualTo("Leni")
+        assertThat(lena.nameEdited).isTrue()
+        assertThat(lena.archived).isFalse()
+    }
+
+    @Test
     fun `verschiedene Lookup-Keys und Personen ohne Kontakt sind verschiedene Personen`() = runTest {
         val lena = persons.upsertFromContact(DeviceContact("key-lena", "Lena Maurer", null, null))
         val jonas = persons.upsertFromContact(DeviceContact("key-jonas", "Jonas Seidl", null, null))

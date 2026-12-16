@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.person
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.contacts.DeviceContact
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.data.Fixtures
@@ -120,6 +121,20 @@ class PersonDetailViewModelTest {
         vm.loaded { it.person.person.archived }
         vm.toggleArchived()
         vm.loaded { !it.person.person.archived }
+    }
+
+    @Test
+    fun `Umbenennen merkt sich den eigenen Namen, derselbe Name ändert nichts`() = runTest {
+        val lena = persons.upsertFromContact(DeviceContact("lena", "Lena Maurer", null, null))
+        val vm = viewModel(lena)
+        vm.loaded()
+
+        vm.rename("Lena Maurer")
+        vm.toggleArchived()
+        assertThat(vm.loaded { it.person.person.archived }.person.person.nameEdited).isFalse()
+
+        vm.rename("Leni")
+        assertThat(vm.loaded { it.person.person.name == "Leni" }.person.person.nameEdited).isTrue()
     }
 
     @Test

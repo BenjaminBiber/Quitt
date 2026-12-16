@@ -26,7 +26,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.money.AmountKey
+import io.github.benjaminbiber.quitt.data.settings.NumberPad
 import io.github.benjaminbiber.quitt.ui.components.AmountKeypad
+import io.github.benjaminbiber.quitt.ui.components.LocalNumberPad
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
 import io.github.benjaminbiber.quitt.ui.components.SegmentedChoice
@@ -48,13 +50,14 @@ fun EntryEditorContent(state: EntryEditorState, actions: EntryEditorActions) {
 
 /**
  * Hochkant scrollt der obere Teil, Ziffernblock und Knopf bleiben stehen. Quer reicht die Höhe dafür nicht,
- * dann steht der Ziffernblock rechts daneben.
+ * dann steht der Ziffernblock rechts daneben. Mit der Tastatur von Android entfällt er.
  */
 @Composable
 private fun Editor(state: EntryEditorState, actions: EntryEditorActions) {
     var editTitle by rememberSaveable { mutableStateOf(false) }
     var showSplit by rememberSaveable { mutableStateOf(false) }
     val onKey: (AmountKey) -> Unit = { key -> actions.onChange { press(key) } }
+    val showKeypad = !editTitle && LocalNumberPad.current == NumberPad.QUITT
     val form: @Composable (Modifier) -> Unit = { modifier ->
         EntryForm(
             state = state,
@@ -73,7 +76,7 @@ private fun Editor(state: EntryEditorState, actions: EntryEditorActions) {
                     form(Modifier.weight(1f))
                     SaveButton(state, actions.onSave)
                 }
-                if (!editTitle) {
+                if (showKeypad) {
                     AmountKeypad(
                         onKey = onKey,
                         modifier = Modifier
@@ -87,7 +90,7 @@ private fun Editor(state: EntryEditorState, actions: EntryEditorActions) {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(Modifier.weight(1f)) {
                     form(Modifier.weight(1f, fill = false))
-                    if (!editTitle) AmountKeypad(onKey, Modifier.padding(horizontal = 20.dp))
+                    if (showKeypad) AmountKeypad(onKey, Modifier.padding(horizontal = 20.dp))
                 }
                 SaveButton(state, actions.onSave)
             }
@@ -111,12 +114,12 @@ private fun EntryForm(
 ) {
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         PersonChips(state, actions)
-        if (!state.editing && state.draft.persons.size <= 1) {
+        if (!state.editing) {
             Spacer(Modifier.height(8.dp))
-            PayerChoice(state, actions)
+            if (state.draft.persons.size > 1) AmountChoice(state, actions) else PayerChoice(state, actions)
         }
         Spacer(Modifier.height(18.dp))
-        AmountHeader(state, onSplit)
+        AmountHeader(state, onAmount = { actions.onChange { copy(amount = it) } }, onSplit = onSplit)
         Spacer(Modifier.height(8.dp))
         CategoryGrid(state.draft.category, onSelect = { actions.onChange { toggleCategory(it) } })
         if (editTitle) {
@@ -147,6 +150,17 @@ private fun PayerChoice(state: EntryEditorState, actions: EntryEditorActions) {
         ),
         selected = if (state.draft.paidByOther) 1 else 0,
         onSelect = { index -> actions.onChange { withPayer(other = index == 1) } },
+        modifier = Modifier.padding(horizontal = 20.dp),
+    )
+}
+
+/** Ob der Betrag geteilt wird oder für jede Person gilt (FR-15). Bei einer Person wäre es dasselbe. */
+@Composable
+private fun AmountChoice(state: EntryEditorState, actions: EntryEditorActions) {
+    SegmentedChoice(
+        options = listOf(stringResource(R.string.entry_amount_total), stringResource(R.string.entry_amount_each)),
+        selected = if (state.draft.amountEach) 1 else 0,
+        onSelect = { index -> actions.onChange { copy(amountEach = index == 1) } },
         modifier = Modifier.padding(horizontal = 20.dp),
     )
 }

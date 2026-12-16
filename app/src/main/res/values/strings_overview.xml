@@ -11,8 +11,10 @@
     <string name="overview_sort_recent">Nach letzter Buchung</string>
     <string name="overview_sort_description">Sortierung ändern</string>
     <string name="overview_settled">Quitt (%1$d)</string>
-    <string name="overview_settled_expand">Aufklappen</string>
-    <string name="overview_settled_collapse">Zuklappen</string>
+    <string name="overview_archived">Archiviert (%1$d)</string>
+    <string name="overview_archived_hint">Was hier offen ist, zählt oben nicht mit.</string>
+    <string name="overview_group_expand">Aufklappen</string>
+    <string name="overview_group_collapse">Zuklappen</string>
     <string name="overview_add">Anschreiben</string>
     <string name="overview_empty">Noch nichts angeschrieben. Wer hat zuletzt für wen bezahlt?</string>
 </resources>

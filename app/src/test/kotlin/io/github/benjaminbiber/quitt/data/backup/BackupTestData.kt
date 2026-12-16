@@ -42,7 +42,9 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
     suspend fun insertEverything(): StandingOrderId {
         val people = Fixtures.insertMockup(data.persons, data.entries)
         val lena = requireNotNull(db.personDao().getById(people.lena.value))
-        db.personDao().update(lena.copy(contactLookupKey = "key-lena", photoUri = "content://foto/1", phone = "0170 1"))
+        db.personDao().update(
+            lena.copy(contactLookupKey = "key-lena", photoUri = "content://foto/1", nameEdited = true),
+        )
         val tom = requireNotNull(db.personDao().getById(people.tom.value))
         db.personDao().update(tom.copy(archived = true))
         val fuel = data.addFuel(people.tom, LocalDate.of(2026, 10, 15))

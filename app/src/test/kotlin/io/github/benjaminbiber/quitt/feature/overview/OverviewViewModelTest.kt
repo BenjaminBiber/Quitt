@@ -154,7 +154,7 @@ class OverviewViewModelTest {
     }
 
     @Test
-    fun `archivierte Personen erscheinen nicht`() = runTest {
+    fun `archivierte Personen stehen getrennt und zählen nicht mit`() = runTest {
         val people = Fixtures.insertMockup(persons, entries)
         val tom = persons.observe(people.tom).first()!!.person
         persons.update(tom.copy(archived = true))
@@ -163,6 +163,20 @@ class OverviewViewModelTest {
 
         assertThat(content.names()).doesNotContain("Tom Kern")
         assertThat(content.settled.map { it.person.name }).doesNotContain("Tom Kern")
+        assertThat(content.archived.map { it.person.name }).containsExactly("Tom Kern")
+        assertThat(content.outgoing).isEqualTo(Money.ZERO)
+        assertThat(content.total).isEqualTo(Money.of(187, 70))
+    }
+
+    @Test
+    fun `sind alle archiviert, bleiben sie erreichbar`() = runTest {
+        val tom = persons.observe(persons.create("Tom Kern")).first()!!.person
+        persons.update(tom.copy(archived = true))
+
+        val content = viewModel().content()
+
+        assertThat(content.open).isEmpty()
+        assertThat(content.archived.map { it.person.name }).containsExactly("Tom Kern")
     }
 
     private fun balance(id: Long, name: String, cents: Long, date: LocalDate? = Fixtures.today) = PersonBalance(

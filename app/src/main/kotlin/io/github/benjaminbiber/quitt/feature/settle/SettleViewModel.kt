@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.ledger.EntryKind
 import io.github.benjaminbiber.quitt.core.ledger.Settlement
+import io.github.benjaminbiber.quitt.core.money.AmountInput
 import io.github.benjaminbiber.quitt.core.money.AmountKey
 import io.github.benjaminbiber.quitt.data.model.NewEntry
 import io.github.benjaminbiber.quitt.data.model.PersonBalance
@@ -49,6 +50,8 @@ class SettleViewModel @Inject constructor(
     fun selectPartial(partial: Boolean) = edit { it.copy(partial = partial) }
 
     fun press(key: AmountKey) = edit { it.copy(amount = it.amount.press(key)) }
+
+    fun type(amount: AmountInput) = edit { it.copy(amount = amount) }
 
     /** Wählt die Zahlungsart; noch einmal antippen nimmt sie wieder weg. */
     fun toggleMethod(method: SettleMethod) = edit { it.copy(method = if (it.method == method) null else method) }

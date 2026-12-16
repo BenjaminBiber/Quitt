@@ -73,6 +73,7 @@ class SettingsRepositoryTest {
         val file = File(folder.root, "settings.preferences_pb")
         val firstJob = Job()
         val first = DataStoreSettingsRepository(dataStoreIn(CoroutineScope(coroutineContext + firstJob), file))
+        first.update { it.copy(numberPad = NumberPad.ANDROID) }
         first.update { it.copy(theme = ThemeMode.LIGHT, payment = PaymentDetails("Max Beispiel", "", "")) }
         firstJob.cancelAndJoin()
 
@@ -80,6 +81,7 @@ class SettingsRepositoryTest {
 
         val settings = second.settings.first()
         assertThat(settings.theme).isEqualTo(ThemeMode.LIGHT)
+        assertThat(settings.numberPad).isEqualTo(NumberPad.ANDROID)
         assertThat(settings.payment.holder).isEqualTo("Max Beispiel")
     }
 

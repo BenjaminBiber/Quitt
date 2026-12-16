@@ -10,4 +10,6 @@ data class Person(
     val phone: String?,
     val archived: Boolean,
     val createdAt: Instant,
+    /** Der Name ist selbst vergeben und wird nicht aus dem Kontakt aufgefrischt. */
+    val nameEdited: Boolean = false,
 )

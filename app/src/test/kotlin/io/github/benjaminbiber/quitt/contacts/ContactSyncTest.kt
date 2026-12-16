@@ -58,6 +58,31 @@ class ContactSyncTest {
     }
 
     @Test
+    fun `ein selbst vergebener Name bleibt, das Foto wird trotzdem aufgefrischt`() = runTest {
+        persons.upsertFromContact(DeviceContact("lena", "Lena Maurer", null, null))
+        persons.update(all().single().copy(name = "Leni", nameEdited = true))
+        source.contacts = listOf(DeviceContact("lena", "Lena Maurer", "content://fotos/lena", null))
+
+        ContactSync(source, persons).refresh()
+
+        assertThat(all().single().name).isEqualTo("Leni")
+        assertThat(all().single().photoUri).isEqualTo("content://fotos/lena")
+    }
+
+    @Test
+    fun `heißt der Kontakt wieder wie die Person, folgt sie ihm von da an`() = runTest {
+        persons.upsertFromContact(DeviceContact("lena", "Lena Maurer", null, null))
+        persons.update(all().single().copy(name = "Leni", nameEdited = true))
+        source.contacts = listOf(DeviceContact("lena", "Leni", null, null))
+        ContactSync(source, persons).refresh()
+        source.contacts = listOf(DeviceContact("lena", "Lena Seidl", null, null))
+
+        ContactSync(source, persons).refresh()
+
+        assertThat(all().single().name).isEqualTo("Lena Seidl")
+    }
+
+    @Test
     fun `ohne Berechtigung ändert sich nichts`() = runTest {
         persons.upsertFromContact(DeviceContact("lena", "Lena M.", null, null))
         source.contacts = listOf(DeviceContact("lena", "Lena Maurer", null, null))

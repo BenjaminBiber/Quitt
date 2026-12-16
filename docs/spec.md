@@ -18,11 +18,11 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 ## Anforderungen
 
 ### Personen und Kontakte
-- **FR-01** Personen lassen sich aus den Handy-Kontakten wählen, mit Suche und Foto, auch mehrere auf einmal.
+- **FR-01** Personen lassen sich aus den Handy-Kontakten wählen, mit Suche und Foto, auch mehrere auf einmal. Wer ausgewählt ist, leert die Suche für den Nächsten.
 - **FR-02** Nach der Berechtigung `READ_CONTACTS` fragt die App erst, wenn jemand Kontakte auswählen will, und sagt in einem Satz, wofür.
 - **FR-03** Ohne Berechtigung bleibt alles nutzbar: einzelner Kontakt über die Auswahl des Systems oder Person nur mit Namen.
-- **FR-04** Name, Foto und Nummer werden beim Verknüpfen kopiert. Verschwindet der Kontakt, bleiben Person und Buchungen erhalten. Beim App-Start werden Name und Foto verknüpfter Personen aufgefrischt, wenn die Berechtigung besteht.
-- **FR-05** Personen lassen sich umbenennen, archivieren und löschen. Löschen nennt die Zahl der Buchungen, die mit verschwinden.
+- **FR-04** Name, Foto und Nummer werden beim Verknüpfen kopiert, das Foto in den privaten Speicher der App. Verschwindet der Kontakt, bleiben Person, Foto und Buchungen erhalten. Beim App-Start werden Name und Foto verknüpfter Personen aufgefrischt, wenn die Berechtigung besteht; ein selbst vergebener Name bleibt stehen.
+- **FR-05** Personen lassen sich umbenennen, archivieren und löschen. Archivierte stehen eingeklappt am Ende der Übersicht, zählen in deren Summen nicht mit und lassen sich auf ihrer Seite wiederherstellen. Löschen nennt die Zahl der Buchungen, die mit verschwinden.
 
 ### Buchungen
 - **FR-10** Anschreiben: Betrag, eine oder mehrere Personen, wer bezahlt hat, Kategorie, Titel, Datum. Nur Betrag und Person sind Pflicht; ohne Titel gilt der Name der Kategorie.
@@ -30,6 +30,7 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 - **FR-12** Hat die andere Person bezahlt, ist genau eine Person ausgewählt; gebucht wird mein Anteil.
 - **FR-13** Buchungen lassen sich ändern und löschen. Löschen lässt sich über eine Snackbar rückgängig machen.
 - **FR-14** Quitt machen: voller Saldo oder Teilbetrag. Ist der Saldo danach null, erscheint der Bildschirm „Quitt!“.
+- **FR-15** Ab zwei Personen gilt der Betrag wahlweise als Gesamtbetrag (FR-11) oder pro Person. Pro Person bekommt jede gewählte Person genau diesen Betrag gebucht, unabhängig voneinander und ohne mich.
 
 ### Übersicht und Auswertung
 - **FR-20** Die Übersicht zeigt Gesamtsaldo, beide Teilsummen, die Waage und alle Personen mit offenem Saldo, sortierbar nach Betrag, Name oder letzter Buchung. Personen ohne offenen Saldo stehen eingeklappt darunter.
@@ -51,6 +52,7 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 - **FR-51** Optionale App-Sperre mit Fingerabdruck, Gesicht oder Geräte-PIN. Gesperrt zeigt auch die App-Übersicht des Systems keine Beträge.
 - **FR-52** Sicherung als JSON-Datei an einen selbst gewählten Ort, Wiederherstellen daraus, dazu Export als CSV.
 - **FR-53** Widget für den Startbildschirm mit Gesamtsaldo und den größten offenen Posten.
+- **FR-54** Beträge tippt man wahlweise mit dem Zahlenfeld in Quitt (Standard) oder mit der Zifferntastatur von Android. Die Wahl gilt überall: Anschreiben, Daueraufträge, Quitt machen.
 
 ## Was Quitt bewusst nicht kann
 Kein Konto, keine Cloud, keine gemeinsamen Gruppen über mehrere Handys, keine Bankanbindung, keine Fremdwährungen.

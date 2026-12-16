@@ -10,6 +10,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.benjaminbiber.quitt.contacts.ContactPhotos
 import io.github.benjaminbiber.quitt.data.db.EntryDao
 import io.github.benjaminbiber.quitt.data.db.PersonDao
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
@@ -41,8 +42,8 @@ object DataModule {
 
     @Provides
     @Singleton
-    fun personRepository(database: QuittDatabase, clock: Clock): PersonRepository =
-        RoomPersonRepository(database, clock)
+    fun personRepository(database: QuittDatabase, clock: Clock, photos: ContactPhotos): PersonRepository =
+        RoomPersonRepository(database, clock, photos)
 
     @Provides
     @Singleton

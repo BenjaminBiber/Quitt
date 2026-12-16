@@ -115,6 +115,22 @@ class PersonPickerViewModelTest {
     }
 
     @Test
+    fun `Auswählen leert die Suche, Abwählen nicht`() = runTest {
+        val vm = viewModel()
+        vm.onQueryChange("zoe")
+        val zoe = vm.settled { it.query == "zoe" }.items.single()
+
+        vm.onItemClick(zoe, multiple = true)
+        val picked = vm.settled { it.query.isEmpty() }
+        assertThat(picked.selected).containsExactly(zoe)
+        assertThat(picked.items).hasSize(3)
+
+        vm.onQueryChange("anna")
+        vm.onItemClick(zoe, multiple = true)
+        assertThat(vm.settled { it.selected.isEmpty() }.query).isEqualTo("anna")
+    }
+
+    @Test
     fun `ohne Mehrfachauswahl schließt der erste Tipp`() = runTest {
         val vm = viewModel()
         val lena = vm.settled().items.first { it.name == "Lena Maurer" }

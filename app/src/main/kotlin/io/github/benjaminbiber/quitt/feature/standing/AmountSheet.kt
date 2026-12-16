@@ -2,6 +2,7 @@ package io.github.benjaminbiber.quitt.feature.standing
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -31,7 +32,10 @@ import androidx.compose.ui.unit.sp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.money.AmountInput
 import io.github.benjaminbiber.quitt.core.money.AmountKey
+import io.github.benjaminbiber.quitt.data.settings.NumberPad
+import io.github.benjaminbiber.quitt.ui.components.AmountKeyboard
 import io.github.benjaminbiber.quitt.ui.components.AmountKeypad
+import io.github.benjaminbiber.quitt.ui.components.LocalNumberPad
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
 import io.github.benjaminbiber.quitt.ui.components.spokenAmount
 import kotlinx.coroutines.launch
@@ -83,10 +87,15 @@ private fun AmountDisplay(amount: AmountInput) {
     )
 }
 
-/** Blatt mit Betrag und Ziffernblock; Eingaben gelten sofort, „Fertig“ schließt nur. */
+/** Blatt mit Betrag und Ziffernblock oder der Tastatur von Android; Eingaben gelten sofort, „Fertig“ schließt nur. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AmountSheet(amount: AmountInput, onKey: (AmountKey) -> Unit, onDismiss: () -> Unit) {
+internal fun AmountSheet(
+    amount: AmountInput,
+    onKey: (AmountKey) -> Unit,
+    onAmount: (AmountInput) -> Unit,
+    onDismiss: () -> Unit,
+) {
     val sheet = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
     ModalBottomSheet(
@@ -101,8 +110,15 @@ internal fun AmountSheet(amount: AmountInput, onKey: (AmountKey) -> Unit, onDism
                 .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AmountDisplay(amount)
-            AmountKeypad(onKey = onKey)
+            if (LocalNumberPad.current == NumberPad.ANDROID) {
+                Box {
+                    AmountDisplay(amount)
+                    AmountKeyboard(amount, onAmount, Modifier.matchParentSize())
+                }
+            } else {
+                AmountDisplay(amount)
+                AmountKeypad(onKey = onKey)
+            }
             QuittButton(
                 text = stringResource(R.string.standing_editor_amount_done),
                 onClick = { scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } },

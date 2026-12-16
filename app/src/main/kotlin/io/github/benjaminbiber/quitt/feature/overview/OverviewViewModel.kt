@@ -25,7 +25,7 @@ class OverviewViewModel(
     private val clock: Clock,
 ) : ViewModel() {
     val state: StateFlow<OverviewState> = combine(
-        persons.observeAll(),
+        persons.observeAll(includeArchived = true),
         settings.settings.map { it.overviewSort }.distinctUntilChanged(),
     ) { people, sort -> buildState(people, sort, LocalDate.now(clock)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), OverviewState.Loading)
@@ -39,15 +39,17 @@ class OverviewViewModel(
 
         internal fun buildState(people: List<PersonBalance>, sort: OverviewSort, today: LocalDate): OverviewState {
             if (people.isEmpty()) return OverviewState.Empty
-            val incoming = people.map { it.balance }.filter { it.isPositive }.sum()
-            val outgoing = -people.map { it.balance }.filter { it.isNegative }.sum()
-            val (settled, open) = people.partition { it.balance.isZero }
+            val (archived, active) = people.partition { it.person.archived }
+            val incoming = active.map { it.balance }.filter { it.isPositive }.sum()
+            val outgoing = -active.map { it.balance }.filter { it.isNegative }.sum()
+            val (settled, open) = active.partition { it.balance.isZero }
             return OverviewState.Content(
                 total = incoming - outgoing,
                 incoming = incoming,
                 outgoing = outgoing,
                 open = open.sortedWith(comparator(sort)),
                 settled = settled.sortedWith(byName()),
+                archived = archived.sortedWith(byName()),
                 sort = sort,
                 today = today,
             )

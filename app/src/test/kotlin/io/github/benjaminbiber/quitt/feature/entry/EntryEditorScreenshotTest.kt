@@ -52,6 +52,9 @@ class EntryEditorScreenshotTest(private val theme: String) {
     fun leer() = page("empty", EntrySamples.empty)
 
     @Test
+    fun proPerson() = page("each", EntrySamples.each)
+
+    @Test
     fun einePerson() = page("single", EntrySamples.single)
 
     @Test

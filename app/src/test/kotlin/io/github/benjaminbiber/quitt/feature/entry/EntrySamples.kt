@@ -28,6 +28,8 @@ internal object EntrySamples {
         ),
     )
 
+    val each = state(mockup.draft.copy(amount = AmountInput("16,5"), amountEach = true))
+
     val single = state(mockup.draft.removePerson(jonas))
 
     val unbalanced = state(

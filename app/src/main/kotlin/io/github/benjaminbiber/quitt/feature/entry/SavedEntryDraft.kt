@@ -23,6 +23,7 @@ internal data class SavedEntryDraft(
     val title: String,
     val category: Category?,
     val repeat: SavedRepeat? = null,
+    val amountEach: Boolean = false,
 ) {
     /** Wiederholung ohne Start: Der Start ist immer das Datum der Buchung. */
     @Serializable
@@ -60,6 +61,7 @@ internal data class SavedEntryDraft(
         title = title,
         category = category,
         repeat = repeat?.toInput(LocalDate.ofEpochDay(epochDay)),
+        amountEach = amountEach,
     )
 
     companion object {
@@ -75,6 +77,7 @@ internal data class SavedEntryDraft(
             title = draft.title,
             category = draft.category,
             repeat = draft.repeat?.let(SavedRepeat::of),
+            amountEach = draft.amountEach,
         )
 
         private fun Party.personId(): Long? = (this as? Party.Other)?.id?.value

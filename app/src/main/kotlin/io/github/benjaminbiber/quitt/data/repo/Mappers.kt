@@ -29,6 +29,7 @@ internal fun PersonEntity.toModel(): Person = Person(
     phone = phone,
     archived = archived,
     createdAt = Instant.ofEpochMilli(createdAt),
+    nameEdited = nameEdited,
 )
 
 internal fun Person.toEntity(): PersonEntity = PersonEntity(
@@ -39,6 +40,7 @@ internal fun Person.toEntity(): PersonEntity = PersonEntity(
     phone = phone,
     archived = archived,
     createdAt = createdAt.toEpochMilli(),
+    nameEdited = nameEdited,
 )
 
 internal fun PersonBalanceRow.toModel(): PersonBalance = PersonBalance(

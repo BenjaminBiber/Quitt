@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -34,6 +35,7 @@ import io.github.benjaminbiber.quitt.lock.AppLockGate
 import io.github.benjaminbiber.quitt.lock.BiometricAuthenticator
 import io.github.benjaminbiber.quitt.lock.DeviceLockMissingDialog
 import io.github.benjaminbiber.quitt.lock.LockState
+import io.github.benjaminbiber.quitt.ui.components.LocalNumberPad
 import io.github.benjaminbiber.quitt.ui.navigation.QuittApp
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import javax.inject.Inject
@@ -130,7 +132,9 @@ class MainActivity : FragmentActivity() {
                 onUnlocked = lock::unlock,
                 onNotUnlocked = { lifecycleScope.launch { lock.releaseIfDeviceLockMissing() } },
             ) {
-                QuittApp(navController = navController)
+                CompositionLocalProvider(LocalNumberPad provides settings.numberPad) {
+                    QuittApp(navController = navController)
+                }
                 LaunchedEffect(pendingDeepLink) {
                     val intent = pendingDeepLink ?: return@LaunchedEffect
                     // Der erste Eintrag heißt: Der Graph steht.

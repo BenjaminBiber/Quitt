@@ -25,6 +25,7 @@ fun SettleScreen(navigator: QuittNavigator, @Suppress("UNUSED_PARAMETER") person
             back = navigator::back,
             selectPartial = viewModel::selectPartial,
             press = viewModel::press,
+            type = viewModel::type,
             toggleMethod = viewModel::toggleMethod,
             selectDate = viewModel::selectDate,
             book = viewModel::book,

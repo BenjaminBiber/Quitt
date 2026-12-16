@@ -2,6 +2,7 @@ package io.github.benjaminbiber.quitt.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.benjaminbiber.quitt.data.settings.NumberPad
 import io.github.benjaminbiber.quitt.data.settings.SettingsRepository
 import io.github.benjaminbiber.quitt.data.settings.ThemeMode
 import io.github.benjaminbiber.quitt.lock.AppLockController
@@ -32,6 +33,10 @@ class SettingsViewModel(
 
     fun selectTheme(theme: ThemeMode) {
         viewModelScope.launch { settings.update { it.copy(theme = theme) } }
+    }
+
+    fun selectNumberPad(numberPad: NumberPad) {
+        viewModelScope.launch { settings.update { it.copy(numberPad = numberPad) } }
     }
 
     /**

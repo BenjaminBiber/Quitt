@@ -25,7 +25,7 @@ app/…data/db            QuittDatabase, Entities, DAOs, Converters
 app/…data/repo          Repository-Interfaces und Room-Umsetzung
 app/…data/settings      SettingsRepository (DataStore)
 app/…data/backup        BackupFile, BackupService, CsvExporter
-app/…contacts           DeviceContact, ContactsSource, ContactSync
+app/…contacts           DeviceContact, ContactsSource, ContactSync, ContactPhotos
 app/…standing           StandingOrderProcessor, Worker, Benachrichtigungen
 app/…ui/theme           Farben, Schrift, Theme
 app/…ui/components      Bausteine aus dem Abschnitt „Bausteine“
@@ -126,7 +126,8 @@ object InsightsCalculator {
 @JvmInline value class PersonId(val value: Long)          // ebenso EntryId, StandingOrderId
 
 data class Person(val id: PersonId, val name: String, val contactLookupKey: String?, val photoUri: String?,
-    val phone: String?, val archived: Boolean, val createdAt: Instant)
+    val phone: String?, val archived: Boolean, val createdAt: Instant,
+    val nameEdited: Boolean)                              // selbst vergebener Name, folgt dem Kontakt nicht
 data class PersonBalance(val person: Person, val balance: Money, val entryCount: Int,
     val lastEntryTitle: String?, val lastEntryDate: LocalDate?)
 
@@ -147,8 +148,10 @@ interface PersonRepository {
     fun observe(id: PersonId): Flow<PersonBalance?>
     suspend fun create(name: String): PersonId
     suspend fun upsertFromContact(contact: DeviceContact): PersonId   // gleicher Lookup-Key = gleiche Person
+    suspend fun refreshFromContact(contact: DeviceContact): Boolean   // Name (außer selbst vergeben) und Foto
     suspend fun update(person: Person)
     suspend fun delete(id: PersonId)
+    suspend fun deleteUnusedPhotos()
 }
 interface EntryRepository {
     fun observeForPerson(id: PersonId): Flow<List<Entry>>              // neueste zuerst
@@ -175,15 +178,17 @@ interface StandingOrderRepository {
 }
 ```
 
-### Tabellen (Room, Version 1, Schema exportiert nach `app/schemas`)
+### Tabellen (Room, Version 2, Schema exportiert nach `app/schemas`)
 
 | Tabelle | Spalten | Schlüssel |
 |---|---|---|
-| `persons` | id, name, contactLookupKey?, photoUri?, phone?, archived, createdAt (ms) | UNIQUE(contactLookupKey) |
+| `persons` | id, name, contactLookupKey?, photoUri?, phone?, archived, createdAt (ms), nameEdited (seit 2) | UNIQUE(contactLookupKey) |
 | `entries` | id, personId, kind, amountCents, title, category, dateEpochDay, splitGroupId?, splitTotalCents?, splitPartyCount?, standingOrderId?, occurrenceEpochDay?, createdAt | FK person CASCADE, FK standingOrder SET NULL, INDEX(personId, dateEpochDay), UNIQUE(standingOrderId, occurrenceEpochDay) |
 | `standing_orders` | id, personId, amountCents, title, category, frequency, interval, startEpochDay, endKind, endEpochDay?, endCount?, mode, paused, processedUntilEpochDay?, createdAt | FK person CASCADE |
 
 Enums stehen als Name in der Datenbank. Der Saldo wird immer aus den Buchungen berechnet und nirgends gespeichert.
+
+`photoUri` zeigt auf eine Kopie unter `files/contact-photos`, benannt nach dem Hash des Bildes (`ContactPhotos`, `FileContactPhotos`). Angelegt wird sie beim Verknüpfen und beim Auffrischen, gelöscht mit der Person oder beim nächsten Start. Die Sicherung enthält nur die Adresse, nicht das Bild; auf einem neuen Handy holt das Auffrischen das Foto aus dem Kontakt.
 
 ### Fällige Termine
 
@@ -227,9 +232,10 @@ Format: `{"format":"quitt-backup","version":1,"createdAt":…,"persons":[…],"e
 
 ```kotlin
 data class Settings(val theme: ThemeMode, val appLock: Boolean, val overviewSort: OverviewSort,
-    val payment: PaymentDetails)                           // SYSTEM, false, AMOUNT, leer
+    val payment: PaymentDetails, val numberPad: NumberPad) // SYSTEM, false, AMOUNT, leer, QUITT
 data class PaymentDetails(val holder: String, val iban: String, val payPalName: String)
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class NumberPad { QUITT, ANDROID }                    // als LocalNumberPad in der Oberfläche
 enum class OverviewSort { AMOUNT, NAME, RECENT }              // FR-20: Betrag, Name, letzte Buchung
 interface SettingsRepository { val settings: Flow<Settings>; suspend fun update(transform: (Settings) -> Settings) }
 ```
@@ -361,7 +367,7 @@ object RelativeDate {
 - Texte liegen je Bereich in einer eigenen Datei: `res/values/strings_<bereich>.xml`, Schlüssel mit Präfix `<bereich>_`.
 - Ausnahme: Die Sätze der Erinnerung stehen in `:core` (`ReminderText`), weil sie eine Nachricht an andere sind und dort ohne Android getestet werden.
 - Hilt-Module liegen im Paket ihres Bereichs, kein gemeinsames Sammelmodul. `DatabaseModule` steht für sich, damit Tests nur die Datenbank austauschen können.
-- Das Datenbankschema Version 1 ist mit dem Datenbank-Ticket fertig. Spätere Änderungen brauchen Version 2 samt Migration und Migrationstest.
+- Das Datenbankschema Version 1 ist mit 0.1.0 ausgeliefert, Version 2 kommt mit 0.1.2. Jede Änderung braucht eine neue Version samt Migration und Migrationstest (`QuittDatabaseMigrationTest`).
 
 ## Tests
 

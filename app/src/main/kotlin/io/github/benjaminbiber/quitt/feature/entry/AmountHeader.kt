@@ -26,35 +26,52 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.benjaminbiber.quitt.R
+import io.github.benjaminbiber.quitt.core.money.AmountInput
+import io.github.benjaminbiber.quitt.data.settings.NumberPad
+import io.github.benjaminbiber.quitt.ui.components.AmountKeyboard
+import io.github.benjaminbiber.quitt.ui.components.LocalNumberPad
 import io.github.benjaminbiber.quitt.ui.components.spokenAmount
 
 private const val NBSP = ' '
 
 /** Der Betrag beim Tippen, groß, darunter die Aufteilung zum Antippen. Beim Ändern steht dort die Richtung. */
 @Composable
-internal fun AmountHeader(state: EntryEditorState, onSplit: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AmountHeader(
+    state: EntryEditorState,
+    onAmount: (AmountInput) -> Unit,
+    onSplit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TypedAmount(state)
+        if (LocalNumberPad.current == NumberPad.ANDROID) {
+            Box {
+                TypedAmount(state)
+                AmountKeyboard(state.draft.amount, onAmount, Modifier.matchParentSize())
+            }
+        } else {
+            val focus = LocalFocusManager.current
+            // Antippen holt den Ziffernblock zurück, wenn gerade der Titel getippt wird.
+            val closeTitle = Modifier
+                .clickable(remember { MutableInteractionSource() }, indication = null) { focus.clearFocus() }
+            TypedAmount(state, closeTitle)
+        }
         if (state.editing) EditSummary(state) else SplitLine(state, onSplit)
     }
 }
 
 @Composable
-private fun TypedAmount(state: EntryEditorState) {
+private fun TypedAmount(state: EntryEditorState, modifier: Modifier = Modifier) {
     val amount = state.draft.amount
     val spoken = spokenAmount(amount.money, signed = false)
-    val focus = LocalFocusManager.current
     val scheme = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.displayLarge
     Text(
         text = "${amount.display}$NBSP${stringResource(R.string.entry_currency)}",
-        // Antippen holt den Ziffernblock zurück, wenn gerade der Titel getippt wird.
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clickable(remember { MutableInteractionSource() }, indication = null) { focus.clearFocus() }
             .semantics {
                 contentDescription = spoken
                 liveRegion = LiveRegionMode.Polite
@@ -77,7 +94,8 @@ private fun SplitLine(state: EntryEditorState, onSplit: () -> Unit) {
             .heightIn(min = 48.dp)
             .clip(MaterialTheme.shapes.small)
             .clickable(
-                enabled = draft.persons.isNotEmpty(),
+                // Gilt der Betrag pro Person, gibt es nichts aufzuteilen.
+                enabled = draft.persons.isNotEmpty() && !draft.isEach,
                 onClickLabel = stringResource(R.string.entry_split_change),
                 role = Role.Button,
                 onClick = onSplit,

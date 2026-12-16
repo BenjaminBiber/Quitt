@@ -108,6 +108,39 @@ class OverviewScreenTest {
         compose.onNodeWithText("Anna Weber").assertExists()
     }
 
+    /** Tom mit offenem Betrag im Archiv. */
+    private val withArchive = OverviewViewModel.buildState(
+        GalleryPeople.balances(Fixtures.today).map {
+            if (it.person.name == "Tom Kern") it.copy(person = it.person.copy(archived = true)) else it
+        },
+        OverviewSort.AMOUNT,
+        Fixtures.today,
+    )
+
+    @Test
+    fun `Archivierte sind eingeklappt erreichbar und der Hinweis nennt die fehlenden Beträge`() {
+        show(withArchive)
+        compose.onNodeWithText("Tom Kern").assertDoesNotExist()
+        compose.onNodeWithText("Archiviert (1)").performClick()
+        compose.onNodeWithText("Was hier offen ist, zählt oben nicht mit.").assertExists()
+        compose.onNodeWithText("Tom Kern").performClick()
+        compose.runOnIdle { assertThat(opened).containsExactly(PersonId(3)) }
+    }
+
+    @Test
+    fun `Bild mit Archiv dunkel`() {
+        show(withArchive)
+        compose.onNodeWithText("Archiviert (1)").performClick()
+        capture("overview_archived_dark")
+    }
+
+    @Test
+    fun `Bild mit Archiv hell`() {
+        show(withArchive, dark = false)
+        compose.onNodeWithText("Archiviert (1)").performClick()
+        capture("overview_archived_light")
+    }
+
     @Test
     fun `Sortierung über das Wort neben Offen`() {
         show(mockup)

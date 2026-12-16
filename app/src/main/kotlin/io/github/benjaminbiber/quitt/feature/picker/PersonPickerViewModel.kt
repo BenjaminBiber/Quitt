@@ -50,14 +50,16 @@ class PersonPickerViewModel @Inject constructor(
         query.value = text
     }
 
-    /** Bei [multiple] an- oder abwählen, sonst sofort übernehmen. */
+    /** Bei [multiple] an- oder abwählen, sonst sofort übernehmen. Wer dazukommt, leert die Suche für den Nächsten. */
     fun onItemClick(item: PickerItem, multiple: Boolean) {
         if (!multiple) {
             finish(listOf(item))
             return
         }
-        selected.update { current ->
-            if (current.any { it.key == item.key }) current.filterNot { it.key == item.key } else current + item
+        if (selected.value.any { it.key == item.key }) {
+            selected.update { current -> current.filterNot { it.key == item.key } }
+        } else {
+            select(item)
         }
     }
 
@@ -87,11 +89,15 @@ class PersonPickerViewModel @Inject constructor(
 
     private fun addOrFinish(item: PickerItem.Existing, multiple: Boolean) {
         if (multiple) {
-            selected.update { current -> if (current.any { it.key == item.key }) current else current + item }
-            query.value = ""
+            select(item)
         } else {
             finishedIds.value = listOf(item.id)
         }
+    }
+
+    private fun select(item: PickerItem) {
+        selected.update { current -> if (current.any { it.key == item.key }) current else current + item }
+        query.value = ""
     }
 
     private fun finish(items: List<PickerItem>) {

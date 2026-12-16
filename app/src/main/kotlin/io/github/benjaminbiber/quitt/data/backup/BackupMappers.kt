@@ -15,6 +15,7 @@ internal fun PersonEntity.toBackup(): BackupPerson = BackupPerson(
     phone = phone,
     archived = archived,
     createdAt = Instant.ofEpochMilli(createdAt),
+    nameEdited = nameEdited,
 )
 
 internal fun BackupPerson.toEntity(): PersonEntity = PersonEntity(
@@ -25,6 +26,7 @@ internal fun BackupPerson.toEntity(): PersonEntity = PersonEntity(
     phone = phone,
     archived = archived,
     createdAt = createdAt.toEpochMilli(),
+    nameEdited = nameEdited,
 )
 
 internal fun EntryEntity.toBackup(): BackupEntry = BackupEntry(

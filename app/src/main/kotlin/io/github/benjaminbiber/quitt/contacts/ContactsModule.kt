@@ -16,4 +16,8 @@ object ContactsModule {
     @Singleton
     fun contactsSource(@ApplicationContext context: Context): ContactsSource =
         AndroidContactsSource(context, Dispatchers.IO)
+
+    @Provides
+    @Singleton
+    fun contactPhotos(@ApplicationContext context: Context): ContactPhotos = FileContactPhotos(context, Dispatchers.IO)
 }

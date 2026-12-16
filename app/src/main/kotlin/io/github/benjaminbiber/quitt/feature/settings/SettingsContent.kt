@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
+import io.github.benjaminbiber.quitt.data.settings.NumberPad
 import io.github.benjaminbiber.quitt.data.settings.PaymentDetails
 import io.github.benjaminbiber.quitt.data.settings.ThemeMode
 import io.github.benjaminbiber.quitt.lock.AuthAvailability
@@ -38,6 +39,13 @@ internal fun SettingsContent(state: SettingsState?, lockError: String?, version:
             Column(Modifier.selectableGroup()) {
                 ThemeMode.entries.forEach { mode ->
                     ChoiceRow(themeLabel(mode), mode == state.settings.theme) { actions.onTheme(mode) }
+                }
+            }
+
+            SectionLabel(stringResource(R.string.settings_number_pad))
+            Column(Modifier.selectableGroup()) {
+                NumberPad.entries.forEach { pad ->
+                    ChoiceRow(numberPadLabel(pad), pad == state.settings.numberPad) { actions.onNumberPad(pad) }
                 }
             }
 
@@ -77,6 +85,14 @@ private fun themeLabel(mode: ThemeMode): String = stringResource(
         ThemeMode.SYSTEM -> R.string.settings_theme_system
         ThemeMode.LIGHT -> R.string.settings_theme_light
         ThemeMode.DARK -> R.string.settings_theme_dark
+    },
+)
+
+@Composable
+private fun numberPadLabel(numberPad: NumberPad): String = stringResource(
+    when (numberPad) {
+        NumberPad.QUITT -> R.string.settings_number_pad_quitt
+        NumberPad.ANDROID -> R.string.settings_number_pad_android
     },
 )
 

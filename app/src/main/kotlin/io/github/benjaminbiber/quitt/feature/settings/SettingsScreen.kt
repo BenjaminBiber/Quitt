@@ -65,6 +65,7 @@ fun SettingsScreen(navigator: QuittNavigator) {
         actions = SettingsActions(
             onBack = navigator::back,
             onTheme = viewModel::selectTheme,
+            onNumberPad = viewModel::selectNumberPad,
             onLock = { enable ->
                 lockError = null
                 if (!enable) {

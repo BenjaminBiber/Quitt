@@ -13,4 +13,6 @@ data class BackupPerson(
     val phone: String? = null,
     val archived: Boolean = false,
     @Serializable(with = InstantSerializer::class) val createdAt: Instant,
+    /** Fehlt in Sicherungen aus 0.1.0 und 0.1.1. */
+    val nameEdited: Boolean = false,
 )

@@ -74,12 +74,13 @@ class PersonDetailViewModel @Inject constructor(
         _lastDeleted.value = null
     }
 
+    /** Ab jetzt gilt dieser Name, auch wenn die Person mit einem Kontakt verknüpft ist. */
     fun rename(name: String) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
         viewModelScope.launch {
             val person = persons.observe(personId).first()?.person ?: return@launch
-            persons.update(person.copy(name = trimmed))
+            if (trimmed != person.name) persons.update(person.copy(name = trimmed, nameEdited = true))
         }
     }
 

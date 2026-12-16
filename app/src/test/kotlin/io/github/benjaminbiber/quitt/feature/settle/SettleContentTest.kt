@@ -14,12 +14,17 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.core.view.WindowCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.core.money.AmountInput
 import io.github.benjaminbiber.quitt.core.money.AmountKey
+import io.github.benjaminbiber.quitt.data.settings.NumberPad
+import io.github.benjaminbiber.quitt.ui.components.LocalNumberPad
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import org.junit.Rule
 import org.junit.Test
@@ -77,6 +82,22 @@ class SettleContentTest {
         compose.onNodeWithText("20,00 € buchen").assertIsEnabled()
         compose.onNodeWithText("7").performClick()
         assertThat(keys).containsExactly(AmountKey.Digit(7))
+    }
+
+    @Test
+    fun `mit der Tastatur von Android meldet das Feld die ganze Eingabe`() {
+        val typed = mutableListOf<AmountInput>()
+        state = SettleSamples.input(partial = "2")
+        compose.setContent {
+            CompositionLocalProvider(LocalNumberPad provides NumberPad.ANDROID) {
+                QuittTheme(darkTheme = true) { SettleContent(state, SettleActions(type = { typed += it })) }
+            }
+        }
+
+        compose.onNodeWithText("7").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Betrag eintippen").performTextInput("0")
+
+        compose.runOnIdle { assertThat(typed.last()).isEqualTo(AmountInput("20")) }
     }
 
     @Test

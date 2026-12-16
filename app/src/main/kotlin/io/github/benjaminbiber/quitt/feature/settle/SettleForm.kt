@@ -1,6 +1,7 @@
 package io.github.benjaminbiber.quitt.feature.settle
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,9 +40,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.benjaminbiber.quitt.R
+import io.github.benjaminbiber.quitt.data.settings.NumberPad
 import io.github.benjaminbiber.quitt.feature.person.firstName
+import io.github.benjaminbiber.quitt.ui.components.AmountKeyboard
 import io.github.benjaminbiber.quitt.ui.components.AmountKeypad
 import io.github.benjaminbiber.quitt.ui.components.DateDialog
+import io.github.benjaminbiber.quitt.ui.components.LocalNumberPad
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
 import io.github.benjaminbiber.quitt.ui.components.QuittChip
@@ -55,6 +60,7 @@ internal fun SettleForm(
     actions: SettleActions,
     onButtonPositioned: (LayoutCoordinates) -> Unit,
 ) {
+    val androidKeyboard = LocalNumberPad.current == NumberPad.ANDROID
     val title = if (input.balance.isPositive) R.string.settle_title_incoming else R.string.settle_title_outgoing
     PageScaffold(
         title = stringResource(title, firstName(input.name)),
@@ -70,7 +76,12 @@ internal fun SettleForm(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(24.dp))
-            Amount(input)
+            Box {
+                Amount(input)
+                if (input.partial && androidKeyboard) {
+                    AmountKeyboard(input.amount, actions.type, Modifier.matchParentSize())
+                }
+            }
             Hint(input)
             if (input.balanceChanged) BalanceChanged(input)
             Spacer(Modifier.height(24.dp))
@@ -81,7 +92,7 @@ internal fun SettleForm(
             )
             Spacer(Modifier.height(12.dp))
             Details(input, actions)
-            if (input.partial) {
+            if (input.partial && !androidKeyboard) {
                 Spacer(Modifier.height(12.dp))
                 AmountKeypad(onKey = actions.press)
             }
@@ -184,6 +195,7 @@ private fun BookButton(input: SettleState.Input, onBook: (String) -> Unit, onPos
         enabled = input.canBook,
         modifier = Modifier
             .navigationBarsPadding()
+            .imePadding()
             .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp)
             .fillMaxWidth()
             .heightIn(min = 58.dp)

@@ -1,5 +1,6 @@
 package io.github.benjaminbiber.quitt.feature.entry
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -30,7 +31,9 @@ import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomStandingOrderRepository
+import io.github.benjaminbiber.quitt.data.settings.NumberPad
 import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
+import io.github.benjaminbiber.quitt.ui.components.LocalNumberPad
 import io.github.benjaminbiber.quitt.ui.navigation.Route
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import kotlinx.coroutines.flow.first
@@ -81,9 +84,13 @@ class EntryEditorScreenTest {
         )
     }
 
-    private fun start(person: PersonId? = null, entry: EntryId? = null) {
+    private fun start(person: PersonId? = null, entry: EntryId? = null, numberPad: NumberPad = NumberPad.QUITT) {
         create(person, entry)
-        compose.setContent { QuittTheme(darkTheme = true) { EntryEditorPage(viewModel, navigator) } }
+        compose.setContent {
+            CompositionLocalProvider(LocalNumberPad provides numberPad) {
+                QuittTheme(darkTheme = true) { EntryEditorPage(viewModel, navigator) }
+            }
+        }
         await { viewModel.state.people.isNotEmpty() && viewModel.state.status == EditorStatus.READY }
     }
 
@@ -158,6 +165,34 @@ class EntryEditorScreenTest {
         compose.onNodeWithText("geteilt durch 3, je 20,80 €").assertIsDisplayed()
         compose.onNodeWithText("Ich hab bezahlt").assertDoesNotExist()
         assertThat(navigator.pickedPersons.value).isNull()
+    }
+
+    @Test
+    fun `Betrag pro Person bucht jedem den vollen Betrag`() {
+        start()
+        compose.onNodeWithText("Pro Person").assertDoesNotExist()
+        compose.onNodeWithText("Person").performClick()
+        navigator.pickedPersons.value = listOf(people.lena, people.jonas)
+        compose.onNodeWithText("Pro Person").performClick()
+        compose.onNodeWithText("für jede der 2 Personen").assertIsDisplayed()
+        type("16,5")
+        compose.onNodeWithText("je Person, zusammen 33,00\u00A0€").assertIsDisplayed()
+        save()
+
+        assertThat(entriesOf(people.lena).first().amount).isEqualTo(Money(16_50))
+        assertThat(entriesOf(people.jonas).first().amount).isEqualTo(Money(16_50))
+    }
+
+    @Test
+    fun `mit der Tastatur von Android fehlt der Ziffernblock und der getippte Betrag zählt`() {
+        start(person = people.lena, numberPad = NumberPad.ANDROID)
+        compose.onNodeWithContentDescription("Komma").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Betrag eintippen").performTextInput("16.5")
+        compose.onNodeWithText("16,5\u00A0€").assertIsDisplayed()
+        save()
+
+        assertThat(entriesOf(people.lena).first().amount).isEqualTo(Money(16_50))
     }
 
     @Test

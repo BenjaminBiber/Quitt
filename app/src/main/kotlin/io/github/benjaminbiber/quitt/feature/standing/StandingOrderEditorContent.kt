@@ -99,6 +99,7 @@ private fun Editor(state: StandingOrderEditorState, actions: StandingOrderEditor
         AmountSheet(
             amount = draft.amount,
             onKey = { key -> actions.onChange { copy(amount = amount.press(key)) } },
+            onAmount = { actions.onChange { copy(amount = it) } },
             onDismiss = { editAmount = false },
         )
     }

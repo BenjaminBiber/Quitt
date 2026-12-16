@@ -1,14 +1,19 @@
 package io.github.benjaminbiber.quitt.data.db
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
-/** Version 1 ist mit dem Datenbank-Ticket fertig. Jede Änderung braucht Version 2 samt Migration und Test. */
+/**
+ * Version 1 steckt in Quitt 0.1.0 und 0.1.1, Version 2 ergänzt `persons.nameEdited`.
+ * Jede weitere Änderung braucht eine neue Version samt Migration und Test.
+ */
 @Database(
     entities = [PersonEntity::class, EntryEntity::class, StandingOrderEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class QuittDatabase : RoomDatabase() {

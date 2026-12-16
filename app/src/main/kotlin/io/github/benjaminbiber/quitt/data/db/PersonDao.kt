@@ -43,6 +43,9 @@ interface PersonDao {
     @Query("SELECT * FROM persons WHERE contactLookupKey = :lookupKey")
     suspend fun getByLookupKey(lookupKey: String): PersonEntity?
 
+    @Query("SELECT photoUri FROM persons WHERE photoUri IS NOT NULL")
+    suspend fun photoUris(): List<String>
+
     @Insert
     suspend fun insert(person: PersonEntity): Long
 

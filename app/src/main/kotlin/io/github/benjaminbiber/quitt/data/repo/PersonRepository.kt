@@ -16,12 +16,21 @@ interface PersonRepository {
 
     /**
      * Gleicher Lookup-Key = gleiche Person: Name, Foto und Nummer werden aufgefrischt,
-     * eine archivierte Person wird wieder aktiv.
+     * eine archivierte Person wird wieder aktiv. Ein selbst vergebener Name bleibt.
      */
     suspend fun upsertFromContact(contact: DeviceContact): PersonId
 
+    /**
+     * Frischt Name und Foto der verknüpften Person auf; ein selbst vergebener Name bleibt.
+     * `true`, wenn sich etwas geändert hat.
+     */
+    suspend fun refreshFromContact(contact: DeviceContact): Boolean
+
     suspend fun update(person: Person)
 
-    /** Löscht die Person samt ihren Buchungen und Daueraufträgen. */
+    /** Löscht die Person samt ihren Buchungen, Daueraufträgen und der Kopie ihres Fotos. */
     suspend fun delete(id: PersonId)
+
+    /** Löscht Fotokopien, die zu keiner Person mehr gehören. */
+    suspend fun deleteUnusedPhotos()
 }

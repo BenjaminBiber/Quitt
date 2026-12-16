@@ -35,6 +35,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
                 iban = this[PAYMENT_IBAN] ?: default.payment.iban,
                 payPalName = this[PAYMENT_PAYPAL] ?: default.payment.payPalName,
             ),
+            numberPad = enumOrDefault(this[NUMBER_PAD], default.numberPad),
         )
     }
 
@@ -45,6 +46,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         this[PAYMENT_HOLDER] = settings.payment.holder
         this[PAYMENT_IBAN] = settings.payment.iban
         this[PAYMENT_PAYPAL] = settings.payment.payPalName
+        this[NUMBER_PAD] = settings.numberPad.name
     }
 
     private inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =
@@ -58,5 +60,6 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         val PAYMENT_HOLDER = stringPreferencesKey("payment_holder")
         val PAYMENT_IBAN = stringPreferencesKey("payment_iban")
         val PAYMENT_PAYPAL = stringPreferencesKey("payment_paypal")
+        val NUMBER_PAD = stringPreferencesKey("number_pad")
     }
 }

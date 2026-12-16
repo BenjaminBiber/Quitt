@@ -7,6 +7,10 @@
     <string name="settings_theme_light">Hell</string>
     <string name="settings_theme_dark">Dunkel</string>
 
+    <string name="settings_number_pad">Beträge eintippen</string>
+    <string name="settings_number_pad_quitt">Mit dem Zahlenfeld in Quitt</string>
+    <string name="settings_number_pad_android">Mit der Tastatur von Android</string>
+
     <string name="settings_protection">Schutz</string>
     <string name="settings_lock">App sperren</string>
     <string name="settings_lock_detail">Öffnen nur mit Fingerabdruck, Gesicht oder Geräte-PIN</string>

@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -26,8 +28,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,6 +66,8 @@ fun PersonPickerContent(
     modifier: Modifier = Modifier,
 ) {
     var nameDialog by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    ScrollUpAfterSearch(state.query, listState)
     PageScaffold(
         title = stringResource(if (multiple) R.string.picker_title_multiple else R.string.picker_title_single),
         onBack = actions.onBack,
@@ -80,7 +86,7 @@ fun PersonPickerContent(
             }
         },
     ) { padding ->
-        LazyColumn(modifier = Modifier.padding(padding)) {
+        LazyColumn(modifier = Modifier.padding(padding), state = listState) {
             item(key = "search") { SearchField(state.query, actions.onQueryChange) }
             if (multiple && state.selected.isNotEmpty()) {
                 item(key = "chips") { SelectedChips(state.selected, actions.onItemClick) }
@@ -103,6 +109,16 @@ fun PersonPickerContent(
                 actions.onCreate(it)
             },
         )
+    }
+}
+
+/** Ist die Suche wieder leer, stehen Suchfeld und Auswahl oben, auch wenn die Treffer gescrollt waren. */
+@Composable
+private fun ScrollUpAfterSearch(query: String, listState: LazyListState) {
+    var searching by remember { mutableStateOf(false) }
+    LaunchedEffect(query) {
+        if (searching && query.isEmpty()) listState.scrollToItem(0)
+        searching = query.isNotEmpty()
     }
 }
 

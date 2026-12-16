@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.entry
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.benjaminbiber.quitt.R
+import io.github.benjaminbiber.quitt.core.money.sum
 
 /** Die Aufteilung in einem Satz: „geteilt durch 3, je 20,80 €“, „nur Lena“, „Noch 3,20 € zu verteilen“. */
 @Composable
@@ -10,6 +11,7 @@ internal fun splitSummary(state: EntryEditorState): String {
     val draft = state.draft
     if (draft.persons.isEmpty()) return stringResource(R.string.entry_split_no_person)
     splitHint(draft)?.let { return it }
+    if (draft.isEach) return eachSummary(draft)
     val mine = draft.partOf(Party.Me)?.format()
     return when {
         !draft.isShared && draft.paidByOther -> stringResource(R.string.entry_split_only_me)
@@ -24,6 +26,14 @@ internal fun splitSummary(state: EntryEditorState): String {
         mine == null -> stringResource(R.string.entry_split_exact)
         else -> stringResource(R.string.entry_split_exact_mine, mine)
     }
+}
+
+/** „für jede der 5 Personen“, mit Betrag „je Person, zusammen 82,50 €“. */
+@Composable
+private fun eachSummary(draft: EntryDraft): String = if (draft.parts.isEmpty()) {
+    stringResource(R.string.entry_each, draft.persons.size)
+} else {
+    stringResource(R.string.entry_each_sum, draft.parts.sum().format())
 }
 
 /** Was an der Aufteilung nicht stimmt; `null`, wenn sie aufgeht. */

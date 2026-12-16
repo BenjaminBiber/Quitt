@@ -4,6 +4,20 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unveröffentlicht]
 
+## [0.1.2]
+
+### Neu
+- Wählst du mehrere Personen, kannst du den Betrag auch pro Person eingeben: „Pro Person“ antippen, 16,50 € eintippen, und jeder bekommt 16,50 € angeschrieben. Mit „Wiederholen“ geht das auch monatlich.
+- In den Einstellungen wählst du, womit du Beträge tippst: mit dem Zahlenfeld in Quitt wie bisher oder mit der Tastatur von Android.
+
+### Geändert
+- Suchst du in der Personenauswahl jemanden und tippst ihn an, leert sich die Suche gleich für den Nächsten.
+
+### Behoben
+- Archivierte Personen stehen jetzt eingeklappt am Ende der Übersicht, samt offenem Betrag, und lassen sich von dort wieder hervorholen. In den Summen oben zählen sie nicht mit.
+- Das Foto einer Person bleibt, auch wenn du den Kontakt im Handy löschst.
+- Benennst du eine Person aus deinen Kontakten um, bleibt dein Name nach dem nächsten Start stehen.
+
 ## [0.1.1]
 
 ### Geändert

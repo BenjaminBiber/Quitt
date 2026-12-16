@@ -49,6 +49,7 @@ internal fun OverviewList(
     onSort: (OverviewSort) -> Unit,
 ) {
     var settledExpanded by rememberSaveable { mutableStateOf(false) }
+    var archivedExpanded by rememberSaveable { mutableStateOf(false) }
     LazyColumn(state = listState, contentPadding = PaddingValues(bottom = LIST_END_PADDING)) {
         item(key = "header") { OverviewHeader(state.total, state.incoming, state.outgoing) }
         if (state.open.isNotEmpty()) {
@@ -64,10 +65,25 @@ internal fun OverviewList(
         }
         if (state.settled.isNotEmpty()) {
             item(key = "settled") {
-                SettledToggle(state.settled.size, settledExpanded) { settledExpanded = !settledExpanded }
+                GroupToggle(stringResource(R.string.overview_settled, state.settled.size), settledExpanded) {
+                    settledExpanded = !settledExpanded
+                }
             }
             if (settledExpanded) {
                 items(state.settled, key = { it.person.id.value }) { person ->
+                    PersonBalanceRow(person, state.today, onClick = { onPerson(person.person.id) })
+                }
+            }
+        }
+        if (state.archived.isNotEmpty()) {
+            item(key = "archived") {
+                GroupToggle(stringResource(R.string.overview_archived, state.archived.size), archivedExpanded) {
+                    archivedExpanded = !archivedExpanded
+                }
+            }
+            if (archivedExpanded) {
+                if (state.archived.any { !it.balance.isZero }) item(key = "archived_hint") { ArchivedHint() }
+                items(state.archived, key = { it.person.id.value }) { person ->
                     PersonBalanceRow(person, state.today, onClick = { onPerson(person.person.id) })
                 }
             }
@@ -108,10 +124,21 @@ private val OverviewSort.label: Int
         OverviewSort.RECENT -> R.string.overview_sort_recent
     }
 
-/** „Quitt (3)“, klappt die ausgeglichenen Personen auf und zu. */
+/** Offene Beträge im Archiv fehlen in den Summen; das steht hier, damit es nicht still passiert. */
 @Composable
-private fun SettledToggle(count: Int, expanded: Boolean, onToggle: () -> Unit) {
-    val action = stringResource(if (expanded) R.string.overview_settled_collapse else R.string.overview_settled_expand)
+private fun ArchivedHint() {
+    Text(
+        text = stringResource(R.string.overview_archived_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp),
+    )
+}
+
+/** „Quitt (3)“ oder „Archiviert (1)“, klappt die Gruppe auf und zu. */
+@Composable
+private fun GroupToggle(text: String, expanded: Boolean, onToggle: () -> Unit) {
+    val action = stringResource(if (expanded) R.string.overview_group_collapse else R.string.overview_group_expand)
     Row(
         modifier = Modifier
             .padding(top = 10.dp)
@@ -122,7 +149,7 @@ private fun SettledToggle(count: Int, expanded: Boolean, onToggle: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.overview_settled, count),
+            text = text,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),

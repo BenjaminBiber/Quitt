@@ -14,6 +14,12 @@
     <string name="entry_paid_by_other">%1$s hat bezahlt</string>
     <string name="entry_paid_by_someone">Jemand anders</string>
 
+    <!-- Ab zwei Personen: Betrag teilen oder für jede buchen -->
+    <string name="entry_amount_total">Gesamtbetrag</string>
+    <string name="entry_amount_each">Pro Person</string>
+    <string name="entry_each">für jede der %1$d Personen</string>
+    <string name="entry_each_sum">je Person, zusammen %1$s</string>
+
     <!-- Zeile unter dem Betrag -->
     <string name="entry_split_no_person">Wer war dabei?</string>
     <string name="entry_split_only">nur %1$s</string>

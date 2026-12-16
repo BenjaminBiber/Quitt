@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.data.settings.NumberPad
 import io.github.benjaminbiber.quitt.data.settings.PaymentDetails
 import io.github.benjaminbiber.quitt.data.settings.Settings
 import io.github.benjaminbiber.quitt.data.settings.ThemeMode
@@ -38,6 +39,7 @@ class SettingsContentTest {
     private val lockSwitch = isToggleable() and hasText("App sperren")
     private var theme: ThemeMode? = null
     private var lock: Boolean? = null
+    private var numberPad: NumberPad? = null
 
     private fun show(
         settings: Settings = Settings(theme = ThemeMode.DARK, appLock = true, payment = payment),
@@ -49,7 +51,11 @@ class SettingsContentTest {
                 state = SettingsState(settings, availability),
                 lockError = null,
                 version = "1.2.3",
-                actions = SettingsActions(onTheme = { theme = it }, onLock = { lock = it }),
+                actions = SettingsActions(
+                    onTheme = { theme = it },
+                    onNumberPad = { numberPad = it },
+                    onLock = { lock = it },
+                ),
             )
         }
     }
@@ -113,6 +119,16 @@ class SettingsContentTest {
             assertThat(theme).isEqualTo(ThemeMode.LIGHT)
             assertThat(lock).isTrue()
         }
+    }
+
+    @Test
+    fun `Zahlenfeld zeigt die Wahl und meldet die neue`() {
+        show(Settings.DEFAULT)
+
+        compose.onNodeWithText("Mit dem Zahlenfeld in Quitt").assertIsSelected()
+        compose.onNodeWithText("Mit der Tastatur von Android").performClick()
+
+        compose.runOnIdle { assertThat(numberPad).isEqualTo(NumberPad.ANDROID) }
     }
 
     @Test
