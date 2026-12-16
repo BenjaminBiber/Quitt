@@ -155,6 +155,25 @@ Enums stehen als Name in der Datenbank. Der Saldo wird immer aus den Buchungen b
 
 `processedUntil` ist die Wassermarke: Alles bis zu diesem Tag ist gebucht oder übersprungen. Fällig ist `recurrence.dueBetween(processedUntil, heute)`. Wird eine automatische Buchung von Hand gelöscht, kommt sie deshalb nicht wieder. Im Modus `ASK` lässt sich immer nur der älteste offene Termin beantworten.
 
+```kotlin
+// app/…standing
+data class PendingOccurrence(val order: StandingOrder, val person: Person, val date: LocalDate, val moreWaiting: Int)
+@Singleton class StandingOrderProcessor {
+    /** Bucht alle fälligen AUTOMATIC-Termine und liefert die offenen ASK-Termine (je Auftrag den ältesten). */
+    suspend fun run(): List<PendingOccurrence>
+    fun observePending(): Flow<List<PendingOccurrence>>   // rechnet auch um Mitternacht neu
+}
+class StandingOrderActionHandler {
+    /** Bucht oder überspringt genau diesen Termin, nimmt die Benachrichtigung weg und fragt ggf. nach dem nächsten. */
+    suspend fun answer(id: StandingOrderId, occurrence: LocalDate, book: Boolean)
+}
+class StandingOrderNotifier { fun show(pending: List<PendingOccurrence>); fun cancel(id: StandingOrderId) }
+class StandingOrderScheduler { fun schedule(workManager: WorkManager); fun onAppStart(workManager: WorkManager, scope: CoroutineScope): Job }
+// StandingOrderWorker (täglich gegen 8 Uhr), StandingOrderActionReceiver (nicht exportiert)
+```
+
+Antworten aus der App heraus (Ticket „Daueraufträge anlegen und verwalten“) laufen ebenfalls über `StandingOrderActionHandler.answer`, damit eine offene Benachrichtigung verschwindet.
+
 ### Einstellungen (DataStore)
 
 ```kotlin

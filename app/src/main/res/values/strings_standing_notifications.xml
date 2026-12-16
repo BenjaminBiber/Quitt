@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="standing_notifications_channel_name">Daueraufträge</string>
+    <string name="standing_notifications_channel_description">Fragt nach, bevor ein Dauerauftrag bucht, der „vorher fragen“ soll.</string>
+    <string name="standing_notifications_title">%1$s fällig</string>
+    <string name="standing_notifications_text_owes_me">%1$s schuldet dir %2$s. Buchen?</string>
+    <string name="standing_notifications_text_i_owe">Du schuldest %1$s %2$s. Buchen?</string>
+    <string name="standing_notifications_public_title">Dauerauftrag fällig</string>
+    <string name="standing_notifications_public_text">Öffne Quitt, um zu buchen oder zu überspringen.</string>
+    <string name="standing_notifications_action_book">Buchen</string>
+    <string name="standing_notifications_action_skip">Überspringen</string>
+</resources>
