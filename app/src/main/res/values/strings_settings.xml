@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Einstellungen</string>
+
+    <string name="settings_appearance">Aussehen</string>
+    <string name="settings_theme_system">Wie das System</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Dunkel</string>
+
+    <string name="settings_protection">Schutz</string>
+    <string name="settings_lock">App sperren</string>
+    <string name="settings_lock_detail">Öffnen nur mit Fingerabdruck, Gesicht oder Geräte-PIN</string>
+    <string name="settings_lock_no_device_lock">Dein Gerät hat keine Bildschirmsperre. Richte in den Android-Einstellungen eine PIN ein, dann kannst du Quitt sperren.</string>
+    <string name="settings_lock_unavailable">Die Anmeldung ist gerade nicht verfügbar. Versuch es später noch einmal.</string>
+    <string name="settings_lock_prompt_enable">App-Sperre einschalten</string>
+    <string name="settings_lock_prompt_unlock">Quitt entsperren</string>
+
+    <string name="settings_lock_screen_title">Quitt ist gesperrt</string>
+    <string name="settings_lock_screen_unlock">Entsperren</string>
+    <string name="settings_lock_missing_title">App-Sperre ist aus</string>
+    <string name="settings_lock_missing_text">Dein Gerät hat keine Bildschirmsperre mehr, deshalb kann Quitt nicht mehr sperren. Richte wieder eine PIN ein und schalte die Sperre dann in den Einstellungen ein.</string>
+    <string name="settings_lock_missing_confirm">Verstanden</string>
+
+    <string name="settings_receive">Geld bekommen</string>
+    <string name="settings_payment">Zahlungsdaten</string>
+    <string name="settings_payment_paypal">PayPal.me/%1$s</string>
+    <string name="settings_payment_empty">Noch nichts hinterlegt</string>
+
+    <string name="settings_data">Daten</string>
+    <string name="settings_backup">Sicherung</string>
+
+    <string name="settings_about">Über Quitt</string>
+    <string name="settings_about_version">Version</string>
+    <string name="settings_about_source">Quelltext auf GitHub</string>
+    <string name="settings_about_licenses">Lizenzen</string>
+    <string name="settings_about_offline">Quitt hat keinen Zugriff aufs Internet.</string>
+</resources>

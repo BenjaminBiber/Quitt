@@ -1,0 +1,14 @@
+package io.github.benjaminbiber.quitt.feature.settings
+
+import io.github.benjaminbiber.quitt.data.settings.ThemeMode
+
+/** Was sich auf der Einstellungsseite antippen lässt. */
+internal class SettingsActions(
+    val onBack: () -> Unit = {},
+    val onTheme: (ThemeMode) -> Unit = {},
+    val onLock: (Boolean) -> Unit = {},
+    val onPayment: () -> Unit = {},
+    val onBackup: () -> Unit = {},
+    val onSource: () -> Unit = {},
+    val onLicenses: () -> Unit = {},
+)
