@@ -15,6 +15,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Die Seite einer Person zeigt Saldo, Daueraufträge und alle Buchungen nach Monaten; Buchungen löschst du mit einem Wisch (samt „Rückgängig“), die Person selbst kannst du umbenennen, archivieren oder löschen.
 - Die Übersicht zeigt, was unterm Strich bleibt, wiegt Bekommen gegen Schulden ab und listet alle offenen Salden, sortierbar nach Betrag, Name oder letzter Buchung.
 - Ausgaben schreibst du in drei Handgriffen an: Betrag, Person, fertig; wer will, teilt gleichmäßig, nach Anteilen oder mit festen Beträgen, notiert wofür und ändert die Buchung später.
+- In den Einstellungen wählst du helles oder dunkles Design und sperrst Quitt auf Wunsch mit Fingerabdruck, Gesicht oder Geräte-PIN; dann zeigt auch die App-Übersicht des Handys keine Beträge.
 - Mit „Quitt machen“ buchst du eine Rückzahlung ganz oder in Teilen, und wenn alles ausgeglichen ist, pendelt die Waage auf quittengelbem Grund ins Lot.
 - Ein Widget zeigt auf dem Startbildschirm, was unterm Strich bleibt und wo am meisten offen ist; über sein Plus oder einen langen Druck auf das App-Symbol schreibst du sofort etwas an.
 - Die Auswertung zeigt, wie viel du in welchem Monat und wofür ausgelegt hast, was davon zurückkam und wer die größten offenen Posten hat.

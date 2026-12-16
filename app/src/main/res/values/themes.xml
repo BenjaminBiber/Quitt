@@ -10,5 +10,7 @@
         <item name="android:windowBackground">@color/window_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- Bis Android 8.1 zeigt BiometricPrompt einen AppCompat-Dialog, der ohne dieses Theme abstürzt. -->
+        <item name="alertDialogTheme">@style/Theme.AppCompat.DayNight.Dialog.Alert</item>
     </style>
 </resources>
