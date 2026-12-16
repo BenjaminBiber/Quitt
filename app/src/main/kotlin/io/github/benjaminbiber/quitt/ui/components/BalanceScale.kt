@@ -47,29 +47,40 @@ fun BalanceScale(
     val tilt = remember { Animatable(if (animate) 0f else target) }
     LaunchedEffect(target, animate) {
         if (animate) {
-            tilt.animateTo(target, spring(dampingRatio = SPRING_DAMPING, stiffness = SPRING_STIFFNESS))
+            tilt.animateTo(target, BalanceScaleSpring)
         } else {
             tilt.snapTo(target)
         }
     }
-    val fruits = G.fruitScales(incoming, outgoing)
-    val paths = remember { ScalePaths() }
     val description = stringResource(
         R.string.components_scale_description,
         incoming.abs().format(),
         outgoing.abs().format(),
     )
-    Canvas(
-        modifier
-            .aspectRatio(G.WIDTH / G.HEIGHT)
-            .clearAndSetSemantics { contentDescription = description },
-    ) {
-        drawScale(tilt.value, fruits, paths, colors)
+    BalanceScaleDrawing(
+        tilt = { tilt.value },
+        fruits = G.fruitScales(incoming, outgoing),
+        colors = colors,
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+    )
+}
+
+/** Nur die Zeichnung der Waage; Neigung in Grad und Bewegung bestimmt der Aufrufer („Quitt!“). */
+@Composable
+internal fun BalanceScaleDrawing(
+    tilt: () -> Float,
+    fruits: FruitScales,
+    colors: BalanceScaleColors,
+    modifier: Modifier = Modifier,
+) {
+    val paths = remember { ScalePaths() }
+    Canvas(modifier.aspectRatio(G.WIDTH / G.HEIGHT)) {
+        drawScale(tilt(), fruits, paths, colors)
     }
 }
 
-private const val SPRING_DAMPING = 0.45f
-private const val SPRING_STIFFNESS = 60f
+/** Feder der Waage. Unter 0,1° ist keine Bewegung mehr zu sehen, dann gilt sie als eingerastet. */
+internal val BalanceScaleSpring = spring(dampingRatio = 0.45f, stiffness = 60f, visibilityThreshold = 0.1f)
 
 /** Einmal eingelesene Pfade; beim Zeichnen werden sie nur verschoben und skaliert. */
 private class ScalePaths {
