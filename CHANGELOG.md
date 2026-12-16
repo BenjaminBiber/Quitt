@@ -14,4 +14,5 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Eine Marktwaage mit Quitte und Pflaume zeigt auf einen Blick, ob du mehr bekommst oder schuldest; Beträge, Tastatur und Knöpfe sehen überall gleich aus und lassen sich mit TalkBack und großer Schrift bedienen.
 - Die Seite einer Person zeigt Saldo, Daueraufträge und alle Buchungen nach Monaten; Buchungen löschst du mit einem Wisch (samt „Rückgängig“), die Person selbst kannst du umbenennen, archivieren oder löschen.
 - Die Übersicht zeigt, was unterm Strich bleibt, wiegt Bekommen gegen Schulden ab und listet alle offenen Salden, sortierbar nach Betrag, Name oder letzter Buchung.
+- Ein Widget zeigt auf dem Startbildschirm, was unterm Strich bleibt und wo am meisten offen ist; über sein Plus oder einen langen Druck auf das App-Symbol schreibst du sofort etwas an.
 - Die Auswertung zeigt, wie viel du in welchem Monat und wofür ausgelegt hast, was davon zurückkam und wer die größten offenen Posten hat.
