@@ -1,0 +1,19 @@
+package io.github.benjaminbiber.quitt.data.model
+
+import io.github.benjaminbiber.quitt.core.ledger.Category
+import io.github.benjaminbiber.quitt.core.ledger.EntryKind
+import io.github.benjaminbiber.quitt.core.money.Money
+import java.time.LocalDate
+
+/** Buchung vor dem Speichern, ohne id und createdAt. */
+data class NewEntry(
+    val personId: PersonId,
+    val kind: EntryKind,
+    val amount: Money,
+    val title: String,
+    val category: Category,
+    val date: LocalDate,
+    val split: SplitInfo?,
+    val standingOrderId: StandingOrderId?,
+    val occurrenceDate: LocalDate?,
+)
