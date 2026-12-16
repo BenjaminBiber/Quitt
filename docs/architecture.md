@@ -18,16 +18,21 @@ core/…core/split        Split, SplitCalculator
 core/…core/recurrence   Recurrence, Frequency, RecurrenceEnd
 core/…core/payment      Iban, GiroCode, PayPalLink
 core/…core/reminder     ReminderText
+core/…core/insights     InsightsCalculator
 app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, IDs
 app/…data/db            QuittDatabase, Entities, DAOs, Converters
 app/…data/repo          Repository-Interfaces und Room-Umsetzung
 app/…data/settings      SettingsRepository (DataStore)
+app/…data/backup        BackupFile, BackupService, CsvExporter
 app/…contacts           DeviceContact, ContactsSource, ContactSync
 app/…standing           StandingOrderProcessor, Worker, Benachrichtigungen
 app/…ui/theme           Farben, Schrift, Theme
 app/…ui/components      Bausteine aus dem Abschnitt „Bausteine“
+app/…ui/format          RelativeDate („gestern“), RecurrenceText („Jeden Monat am 15.“)
 app/…ui/navigation      Routes, QuittNavigator, QuittNavHost, QuittApp
 app/…feature/<name>     <Name>Screen.kt, <Name>ViewModel.kt, Hilfsdateien
+app/…lock               AppLockController, Sperrbildschirm
+app/…time               Clock für Hilt
 app/…widget             Glance-Widget
 ```
 
@@ -201,7 +206,7 @@ Jede Seite ist `@Composable fun <Name>Screen(navigator: QuittNavigator, …Argum
 @Composable fun RollingAmount(amount: Money, modifier: Modifier = Modifier, style: TextStyle = …, color: Color = …)
 @Composable fun AmountText(amount: Money, modifier: Modifier = Modifier, style: TextStyle = …, signed: Boolean = false, neutral: Boolean = false)
 @Composable fun PersonAvatar(name: String, photoUri: String?, modifier: Modifier = Modifier, size: Dp = 46.dp)
-@Composable fun PersonBalanceRow(person: PersonBalance, onClick: () -> Unit, modifier: Modifier = Modifier)
+@Composable fun PersonBalanceRow(person: PersonBalance, today: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier)
 @Composable fun AmountKeypad(onKey: (AmountKey) -> Unit, modifier: Modifier = Modifier)
 @Composable fun QuittButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, style: QuittButtonStyle = Primary, enabled: Boolean = true)
 @Composable fun QuittChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null)
