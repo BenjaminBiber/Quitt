@@ -22,3 +22,4 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Ein Widget zeigt auf dem Startbildschirm, was unterm Strich bleibt und wo am meisten offen ist; über sein Plus oder einen langen Druck auf das App-Symbol schreibst du sofort etwas an.
 - Die Auswertung zeigt, wie viel du in welchem Monat und wofür ausgelegt hast, was davon zurückkam und wer die größten offenen Posten hat.
 - Unter „Sicherung“ speicherst du alle Daten in einer Datei an einem Ort deiner Wahl, stellst sie von dort nach einer Vorschau wieder her und gibst deine Buchungen als CSV für Excel aus.
+- Deine IBAN musst du nicht abtippen: In der Banking-App kopieren, in den Zahlungsdaten auf „Einfügen“ tippen, und Quitt findet sie auch mitten im Text. Den Namen trägt auf Wunsch Google oder dein Passwort-Manager ein.

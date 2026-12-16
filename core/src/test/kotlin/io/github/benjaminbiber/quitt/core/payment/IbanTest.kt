@@ -37,6 +37,27 @@ class IbanTest {
     }
 
     @Test
+    fun `findet die IBAN in kopiertem Text`() {
+        val expected = Iban.parse("DE89370400440532013000")
+        listOf(
+            "DE89 3704 0044 0532 0130 00",
+            "de89370400440532013000",
+            "IBAN:DE89370400440532013000",
+            "Max Muster\nIBAN: DE89 3704 0044 0532 0130 00\nBIC: COBADEFFXXX",
+            "Meine IBAN ist DE89 3704 0044 0532 0130 00, danke!",
+            "DE89\u00A03704\u00A00044\u00A00532\u00A00130\u00A000 BIC COBADEFFXXX",
+            "Alt: DE88 3704 0044 0532 0130 00, neu: DE89 3704 0044 0532 0130 00",
+        ).forEach { assertThat(Iban.find(it)).isEqualTo(expected) }
+        assertThat(Iban.find("NL91 ABNA 0417 1643 00 BIC ABNANL2A")?.value).isEqualTo("NL91ABNA0417164300")
+    }
+
+    @Test
+    fun `findet in Text ohne gültige IBAN nichts`() {
+        listOf("", "Hallo Max", "DE89 3704", "DE88 3704 0044 0532 0130 00", "XDE89370400440532013000")
+            .forEach { assertThat(Iban.find(it)).isNull() }
+    }
+
+    @Test
     fun `zeigt Vierergruppen`() {
         assertThat(Iban.parse("DE89370400440532013000")?.formatted).isEqualTo("DE89 3704 0044 0532 0130 00")
     }

@@ -25,8 +25,9 @@ class PaymentDetailsViewModel @Inject constructor(private val settings: Settings
         viewModelScope.launch { form = PaymentForm.of(settings.settings.first().payment) }
     }
 
-    fun edit(value: PaymentForm) {
-        form = value
+    /** Ändert den neuesten Stand: Automatisches Ausfüllen setzt mehrere Felder, bevor neu gezeichnet wird. */
+    fun edit(change: (PaymentForm) -> PaymentForm) {
+        form = form?.let(change)
     }
 
     /** Speichert gültige Angaben und meldet [saved], sonst zeigt das Formular die Fehler. */

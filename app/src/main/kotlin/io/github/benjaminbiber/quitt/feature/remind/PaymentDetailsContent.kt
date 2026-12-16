@@ -16,7 +16,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -30,7 +33,7 @@ import io.github.benjaminbiber.quitt.ui.components.QuittButton
 @Composable
 fun PaymentDetailsContent(
     form: PaymentForm?,
-    onEdit: (PaymentForm) -> Unit,
+    onEdit: ((PaymentForm) -> PaymentForm) -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -68,9 +71,10 @@ fun PaymentDetailsContent(
             )
             Field(
                 value = form.holder,
-                onChange = { onEdit(form.copy(holder = it)) },
+                onChange = { text -> onEdit { it.copy(holder = text) } },
                 label = R.string.remind_payment_holder,
                 error = R.string.remind_payment_holder_missing.takeIf { form.holderError },
+                autofill = ContentType.PersonFullName,
                 keyboard = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Words,
                     imeAction = ImeAction.Next,
@@ -78,9 +82,16 @@ fun PaymentDetailsContent(
             )
             Field(
                 value = form.iban,
-                onChange = { onEdit(form.copy(iban = it)) },
+                onChange = { text -> onEdit { it.withIban(text) } },
                 label = R.string.remind_payment_iban,
-                error = R.string.remind_payment_iban_invalid.takeIf { form.ibanError },
+                hint = R.string.remind_payment_iban_hint,
+                error = when {
+                    form.pasteFailed -> R.string.remind_payment_iban_paste_failed
+                    form.ibanError -> R.string.remind_payment_iban_invalid
+                    else -> null
+                },
+                // Für IBANs kennt Android kein automatisches Ausfüllen.
+                trailing = { PasteButton { text -> onEdit { it.withPastedIban(text) } } },
                 keyboard = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Characters,
                     autoCorrectEnabled = false,
@@ -89,7 +100,7 @@ fun PaymentDetailsContent(
             )
             Field(
                 value = form.payPal,
-                onChange = { onEdit(form.copy(payPal = it)) },
+                onChange = { text -> onEdit { it.copy(payPal = text) } },
                 label = R.string.remind_payment_paypal,
                 hint = R.string.remind_payment_paypal_hint,
                 error = R.string.remind_payment_paypal_invalid.takeIf { form.payPalError },
@@ -111,17 +122,22 @@ private fun Field(
     @StringRes error: Int?,
     keyboard: KeyboardOptions,
     @StringRes hint: Int? = null,
+    autofill: ContentType? = null,
+    trailing: @Composable (() -> Unit)? = null,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = { onChange(it.replace("\n", "")) },
         label = { Text(stringResource(label)) },
         supportingText = (error ?: hint)?.let { { Text(stringResource(it)) } },
+        trailingIcon = trailing,
         isError = error != null,
         keyboardOptions = keyboard,
         // Bei großer Schrift passt eine IBAN nicht in eine Zeile.
         singleLine = !isLargeFont(),
         shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { if (autofill != null) contentType = autofill },
     )
 }

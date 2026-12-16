@@ -91,7 +91,10 @@ data class Recurrence(
 
 @JvmInline value class Iban private constructor(val value: String) {     // ohne Leerzeichen, geprüft
     val formatted: String                                // Vierergruppen
-    companion object { fun parse(text: String): Iban? }  // null bei falscher Länge oder Prüfziffer
+    companion object {
+        fun parse(text: String): Iban?                   // null bei falscher Länge oder Prüfziffer
+        fun find(text: String): Iban?                    // erste gültige IBAN in kopiertem Text
+    }
 }
 object GiroCode {                                        // EPC069-12, Version 002, höchstens 331 Byte
     fun content(holder: String, iban: Iban, amount: Money, purpose: String): String?
