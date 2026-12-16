@@ -4,6 +4,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unveröffentlicht]
 
+## [0.1.3]
+
 ### Behoben
 - Im Widget stehen die Namen jetzt beieinander, statt über die ganze Höhe verteilt zu schweben. Auf großen Widgets ist die Schrift größer, und es passen bis zu fünf Personen hinein. Drei Spalten breit zeigt es nicht mehr nur zwei.
 
