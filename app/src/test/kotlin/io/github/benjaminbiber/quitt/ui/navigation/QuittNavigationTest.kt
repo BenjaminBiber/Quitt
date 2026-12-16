@@ -74,13 +74,12 @@ class QuittNavigationTest {
 
     @Test
     fun `jede Seite öffnet ihren Platzhalter und zurück führt zur vorigen Seite`() {
-        // Fertige Seiten mit Hilt-ViewModel (Person) fehlen hier: Dieser Test läuft ohne Hilt.
+        // Fertige Seiten mit Hilt-ViewModel (Person, Quitt machen) fehlen hier: Dieser Test läuft ohne Hilt.
         val pages = listOf(
             Route.EntryEditor() to "Anschreiben",
             Route.EntryEditor(personId = 1, entryId = 2) to "Anschreiben",
             Route.StandingOrderEditor() to "Dauerauftrag",
             Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag",
-            Route.Settle(personId = 1) to "Quitt machen",
             Route.Remind(personId = 1) to "Erinnern",
             Route.PaymentDetailsEditor to "Zahlungsdaten",
             Route.BackupPage to "Sicherung",
