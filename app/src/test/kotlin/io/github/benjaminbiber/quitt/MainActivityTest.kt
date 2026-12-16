@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
@@ -229,6 +230,20 @@ class MainActivityTest {
 
         compose.waitUntil(10_000) { hasDarkStatusBarIcons() }
         assertThat(runBlocking { repository.settings.first() }.theme).isEqualTo(ThemeMode.LIGHT)
+    }
+
+    @Test
+    fun `die Einstellungen führen zu den Zahlungsdaten und zurück`() {
+        start(Settings.DEFAULT)
+        waitFor("Lena Maurer")
+        compose.onNodeWithContentDescription("Einstellungen").performClick()
+        waitFor("Zahlungsdaten")
+
+        compose.onNodeWithText("Zahlungsdaten").performScrollTo().performClick()
+        waitFor("Bleibt auf deinem Handy und landet nur in Nachrichten, die du selbst teilst.")
+
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        waitFor("Aussehen")
     }
 
     private fun hasDarkStatusBarIcons() = onActivity {

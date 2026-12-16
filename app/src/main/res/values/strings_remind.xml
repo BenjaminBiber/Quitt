@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte unter feature/remind. Die Nachricht selbst entsteht in :core (ReminderText). %1$s ist meist der Vorname. -->
+<resources>
+    <string name="remind_title">Erinnern</string>
+    <string name="remind_tone_casual">Locker</string>
+    <string name="remind_tone_short">Kurz</string>
+    <string name="remind_tone_formal">Förmlich</string>
+    <string name="remind_message">Nachricht an %1$s</string>
+    <string name="remind_reset">Änderungen verwerfen</string>
+    <string name="remind_attach">GiroCode mitschicken</string>
+    <string name="remind_attach_hint">%1$s scannt ihn mit der Banking-App.</string>
+    <!-- TalkBack: „GiroCode über 96,40 € an Max Muster“ -->
+    <string name="remind_qr_description">GiroCode über %1$s an %2$s</string>
+    <string name="remind_missing">IBAN hinterlegen, dann kann %1$s einfach scannen</string>
+    <string name="remind_edit_payment">Zahlungsdaten ändern</string>
+    <string name="remind_share">Teilen</string>
+
+    <string name="remind_payment_title">Zahlungsdaten</string>
+    <string name="remind_payment_privacy">Bleibt auf deinem Handy und landet nur in Nachrichten, die du selbst teilst.</string>
+    <string name="remind_payment_holder">Kontoinhaber</string>
+    <string name="remind_payment_holder_missing">Trag den Namen ein, auf den das Konto läuft.</string>
+    <string name="remind_payment_iban">IBAN</string>
+    <string name="remind_payment_iban_invalid">Diese IBAN stimmt nicht. Schau noch mal auf deine Karte.</string>
+    <string name="remind_payment_paypal">PayPal.me-Name</string>
+    <string name="remind_payment_paypal_hint">Name oder ganze PayPal.me-Adresse</string>
+    <string name="remind_payment_paypal_invalid">Nimm nur Buchstaben und Ziffern, höchstens 20 Zeichen.</string>
+    <string name="remind_payment_save">Speichern</string>
+</resources>

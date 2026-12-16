@@ -17,7 +17,7 @@ core/…core/ledger       Category, EntryKind, Settlement
 core/…core/split        Split, SplitCalculator
 core/…core/recurrence   Recurrence, Frequency, RecurrenceEnd
 core/…core/payment      Iban, GiroCode, PayPalLink
-core/…core/reminder     ReminderText
+core/…core/reminder     ReminderText, ReminderTone
 core/…core/insights     InsightsCalculator, InsightsPeriod, InsightsEntry, Insights
 app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, IDs
 app/…data/db            QuittDatabase, Entities, DAOs, Converters
@@ -89,6 +89,23 @@ data class Recurrence(
     fun monthlyAmount(amount: Money): Money               // Woche: × 52 / 12, Jahr: / 12, kaufmännisch gerundet
 }
 
+@JvmInline value class Iban private constructor(val value: String) {     // ohne Leerzeichen, geprüft
+    val formatted: String                                // Vierergruppen
+    companion object { fun parse(text: String): Iban? }  // null bei falscher Länge oder Prüfziffer
+}
+object GiroCode {                                        // EPC069-12, Version 002, höchstens 331 Byte
+    fun content(holder: String, iban: Iban, amount: Money, purpose: String): String?
+}
+object PayPalLink {
+    fun parseName(text: String): String?                 // Name oder ganze PayPal.me-Adresse
+    fun url(name: String, amount: Money): String
+}
+enum class ReminderTone { CASUAL, SHORT, FORMAL }
+data class ReminderText(val name: String, val amount: Money, val titles: List<String> = emptyList(),
+    val payPalUrl: String? = null, val iban: Iban? = null, val holder: String = "") {
+    val items: String                                    // höchstens drei verschiedene Titel
+    fun compose(tone: ReminderTone): String
+}
 enum class InsightsPeriod { SIX_MONTHS, TWELVE_MONTHS, THIS_YEAR; fun months(current: YearMonth): List<YearMonth> }
 data class InsightsEntry(val kind: EntryKind, val amount: Money, val category: Category, val date: LocalDate)
 data class Insights(val spent: Money, val repaid: Money, val months: List<MonthTotal>, val categories: List<CategoryTotal>)
@@ -314,6 +331,7 @@ object RelativeDate {
 
 - Bibliotheken stehen schon im Versionskatalog und in `app/build.gradle.kts`. Eine neue nur mit Begründung im Ticket.
 - Texte liegen je Bereich in einer eigenen Datei: `res/values/strings_<bereich>.xml`, Schlüssel mit Präfix `<bereich>_`.
+- Ausnahme: Die Sätze der Erinnerung stehen in `:core` (`ReminderText`), weil sie eine Nachricht an andere sind und dort ohne Android getestet werden.
 - Hilt-Module liegen im Paket ihres Bereichs, kein gemeinsames Sammelmodul.
 - Das Datenbankschema Version 1 ist mit dem Datenbank-Ticket fertig. Spätere Änderungen brauchen Version 2 samt Migration und Migrationstest.
 
