@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte der Seite „Sicherung“ unter feature/backup und Spalten des CSV-Exports. -->
+<resources>
+    <string name="backup_title">Sicherung</string>
+
+    <string name="backup_save_section">Sichern</string>
+    <string name="backup_save_text">Speichert Personen, Buchungen und Daueraufträge in einer Datei an einem Ort deiner Wahl. Einstellungen und Zahlungsdaten sind nicht enthalten.</string>
+    <string name="backup_save_warning">Die Datei ist nicht verschlüsselt. Leg sie an einen Ort, dem du vertraust.</string>
+    <string name="backup_save">Sicherung speichern</string>
+
+    <string name="backup_restore_section">Wiederherstellen</string>
+    <string name="backup_restore_text">Holt alles aus einer Sicherung zurück. Bevor etwas ersetzt wird, siehst du, was in der Datei steckt.</string>
+    <string name="backup_restore">Sicherung auswählen</string>
+
+    <string name="backup_csv_section">Tabelle</string>
+    <string name="backup_csv_text">Schreibt alle Buchungen in eine CSV-Datei, etwa für Excel. Wiederherstellen lässt sie sich nicht.</string>
+    <string name="backup_csv">Als CSV speichern</string>
+
+    <!-- Vorschau: „12 Personen, 248 Buchungen vom 16. Dezember. Das ersetzt alles, …“ -->
+    <string name="backup_preview_title">Alles ersetzen?</string>
+    <string name="backup_preview_text">%1$s, %2$s vom %3$s. Das ersetzt alles, was jetzt in Quitt steht.</string>
+    <plurals name="backup_preview_persons">
+        <item quantity="one">%1$d Person</item>
+        <item quantity="other">%1$d Personen</item>
+    </plurals>
+    <plurals name="backup_preview_entries">
+        <item quantity="one">%1$d Buchung</item>
+        <item quantity="other">%1$d Buchungen</item>
+    </plurals>
+    <string name="backup_preview_confirm">Ersetzen</string>
+    <string name="backup_preview_cancel">Abbrechen</string>
+
+    <!-- Meldungen -->
+    <string name="backup_saved">Sicherung gespeichert</string>
+    <string name="backup_csv_saved">CSV-Datei gespeichert</string>
+    <string name="backup_restored">Alles wiederhergestellt</string>
+    <string name="backup_write_failed">Die Datei ließ sich nicht vollständig schreiben. Versuch es noch einmal oder wähl einen anderen Ort.</string>
+    <string name="backup_restore_failed">Das Wiederherstellen hat nicht geklappt. Deine bisherigen Daten sind unverändert.</string>
+    <string name="backup_no_file_app">Auf diesem Gerät fehlt eine App, mit der sich Dateien auswählen lassen.</string>
+    <string name="backup_unreadable">Die Datei ließ sich nicht öffnen. Versuch es noch einmal oder wähl eine andere.</string>
+    <string name="backup_too_large">Die Datei ist größer als 20 MB und damit keine Sicherung von Quitt. Wähl eine andere.</string>
+    <string name="backup_not_a_backup">Das ist keine Sicherung von Quitt. Wähl eine andere Datei.</string>
+    <string name="backup_damaged">Die Datei ist beschädigt oder keine Sicherung von Quitt. Wähl eine andere.</string>
+    <string name="backup_newer_version">Diese Sicherung stammt aus einer neueren Version von Quitt. Bitte zuerst die App aktualisieren.</string>
+
+    <!-- CSV -->
+    <string name="backup_csv_date">Datum</string>
+    <string name="backup_csv_person">Person</string>
+    <string name="backup_csv_title">Titel</string>
+    <string name="backup_csv_category">Kategorie</string>
+    <string name="backup_csv_kind">Art</string>
+    <string name="backup_csv_amount">Betrag</string>
+    <string name="backup_csv_expense">Ausgabe</string>
+    <string name="backup_csv_repayment">Rückzahlung</string>
+</resources>

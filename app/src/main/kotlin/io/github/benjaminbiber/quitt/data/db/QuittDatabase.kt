@@ -18,6 +18,8 @@ abstract class QuittDatabase : RoomDatabase() {
 
     abstract fun standingOrderDao(): StandingOrderDao
 
+    abstract fun backupDao(): BackupDao
+
     companion object {
         const val FILE_NAME = "quitt.db"
     }

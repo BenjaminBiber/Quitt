@@ -34,8 +34,14 @@ class StandingOrderProcessor @Inject constructor(
 ) {
     private val mutex = Mutex()
 
-    /** Bucht alle fälligen AUTOMATIC-Termine und liefert die offenen ASK-Termine (je Auftrag den ältesten). */
-    suspend fun run(): List<PendingOccurrence> = mutex.withLock {
+    /**
+     * Bucht alle fälligen AUTOMATIC-Termine und liefert die offenen ASK-Termine (je Auftrag den ältesten).
+     *
+     * [before] läuft vorher unter derselben Sperre. Das Wiederherstellen tauscht darin alle Daten aus, sonst könnte
+     * ein laufender Durchgang Termine eines alten Auftrags auf einen neuen mit gleicher ID buchen.
+     */
+    suspend fun run(before: suspend () -> Unit = {}): List<PendingOccurrence> = mutex.withLock {
+        before()
         val today = LocalDate.now(clock)
         val pending = mutableListOf<PendingOccurrence>()
         for (order in orders.observeAll().first()) {

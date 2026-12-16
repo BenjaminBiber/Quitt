@@ -110,7 +110,7 @@ class QuittNavigationTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Sicherung").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Sicherung").performScrollTo().performClick()
         assertCurrent(Route.BackupPage::class)
-        compose.onNodeWithText("Zurück").performClick()
+        compose.onNodeWithContentDescription("Zurück").performClick()
         assertCurrent(Route.SettingsPage::class)
 
         compose.onNodeWithContentDescription("Zurück").performClick()

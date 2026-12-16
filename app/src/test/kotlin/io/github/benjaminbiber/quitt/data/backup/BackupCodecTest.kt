@@ -1,0 +1,100 @@
+package io.github.benjaminbiber.quitt.data.backup
+
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.backup
+import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.entry
+import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.order
+import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.person
+import java.time.LocalDate
+import org.junit.Test
+
+class BackupCodecTest {
+    private val day = LocalDate.of(2026, 12, 1)
+    private val valid = BackupCodec.encode(backup()).decodeToString()
+
+    private fun problem(text: String) =
+        (BackupCodec.decode(text.encodeToByteArray()) as? BackupReading.Rejected)?.problem
+
+    @Test
+    fun `die Datei trägt Format, Version und lesbare Werte`() {
+        assertThat(valid).contains("\"format\": \"quitt-backup\"")
+        assertThat(valid).contains("\"version\": 1")
+        assertThat(valid).contains("\"createdAt\": \"2026-12-16T09:00:00Z\"")
+        assertThat(valid).contains("\"amountCents\": 1200")
+        assertThat(valid).contains("\"date\": \"2026-12-01\"")
+        assertThat(BackupCodec.decode(valid.encodeToByteArray())).isEqualTo(BackupReading.Valid(backup()))
+    }
+
+    @Test
+    fun `unbekannte Felder und ein BOM stören nicht`() {
+        val extended = "\uFEFF" + valid.replaceFirst("{", "{ \"farbe\": {\"a\": [1, 2]}, ")
+
+        assertThat(BackupCodec.decode(extended.encodeToByteArray())).isEqualTo(BackupReading.Valid(backup()))
+    }
+
+    @Test
+    fun `eine neuere Version wird erkannt, auch wenn ihr Inhalt anders aussieht`() {
+        assertThat(problem(valid.replace("\"version\": 1", "\"version\": 2"))).isEqualTo(BackupProblem.NEWER_VERSION)
+        assertThat(problem("{\"format\":\"quitt-backup\",\"version\":7,\"persons\":\"anders\"}"))
+            .isEqualTo(BackupProblem.NEWER_VERSION)
+    }
+
+    @Test
+    fun `fremdes JSON ist keine Sicherung`() {
+        assertThat(problem("{}")).isEqualTo(BackupProblem.NOT_A_BACKUP)
+        assertThat(problem("{\"format\":\"andere-app\",\"version\":9}")).isEqualTo(BackupProblem.NOT_A_BACKUP)
+    }
+
+    @Test
+    fun `abgeschnittene und unlesbare Dateien gelten als beschädigt`() {
+        listOf(
+            "",
+            "Einkaufsliste",
+            "[]",
+            valid.dropLast(1),
+            valid.take(valid.length / 2),
+            valid + "Rest",
+            valid.replace("\"version\": 1", "\"version\": 0"),
+            valid.replace("2026-12-01", "2026-02-30"),
+            valid.replace("2026-12-16T09:00:00Z", "gestern"),
+            valid.replace("\"FOOD\"", "\"MOND\""),
+            valid.replace("\"processedUntil\"", "\"umbenannt\""),
+        ).forEach { assertWithMessage(it.take(80)).that(problem(it)).isEqualTo(BackupProblem.DAMAGED) }
+        val brokenUtf8 = valid.replace("Lena", "L#na").encodeToByteArray()
+        brokenUtf8[brokenUtf8.indexOf('#'.code.toByte())] = 0xC3.toByte()
+        assertThat(BackupCodec.decode(brokenUtf8)).isEqualTo(BackupReading.Rejected(BackupProblem.DAMAGED))
+    }
+
+    @Test
+    fun `falsche Verweise, doppelte IDs und unmögliche Werte werden abgelehnt`() {
+        val booked = entry(orderId = 1, occurrence = day)
+        mapOf(
+            "Buchung ohne Person" to backup(entries = listOf(entry(personId = 9))),
+            "Buchung ohne Auftrag" to backup(entries = listOf(entry(orderId = 9))),
+            "Auftrag ohne Person" to backup(orders = listOf(order(personId = 9))),
+            "doppelte Person" to backup(persons = listOf(person(), person())),
+            "doppelter Kontakt" to backup(persons = listOf(person(1, "k"), person(2, "k"))),
+            "doppelte Buchung" to backup(entries = listOf(entry(), entry())),
+            "doppelter Auftrag" to backup(orders = listOf(order(), order())),
+            "doppelter Termin" to backup(entries = listOf(booked, booked.copy(id = 2))),
+            "ID null" to backup(entries = listOf(entry(id = 0))),
+            "Betrag zu groß" to backup(entries = listOf(entry(cents = Long.MIN_VALUE))),
+            "Jahr zu groß" to backup(entries = listOf(entry(date = LocalDate.MAX))),
+            "Intervall null" to backup(orders = listOf(order(interval = 0))),
+            "Anzahl null" to backup(orders = listOf(order(endCount = 0))),
+            "zwei Enden" to backup(orders = listOf(order(endCount = 1, end = day))),
+        ).forEach { (name, file) ->
+            assertWithMessage(name).that(BackupCodec.decode(BackupCodec.encode(file)))
+                .isEqualTo(BackupReading.Rejected(BackupProblem.DAMAGED))
+        }
+    }
+
+    @Test
+    fun `mehrere Personen ohne Kontakt und eine leere Sicherung sind gültig`() {
+        listOf(
+            backup(persons = listOf(person(1), person(2))),
+            backup(persons = emptyList(), entries = emptyList(), orders = emptyList()),
+        ).forEach { assertThat(BackupCodec.decode(BackupCodec.encode(it))).isEqualTo(BackupReading.Valid(it)) }
+    }
+}
