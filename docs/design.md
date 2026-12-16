@@ -12,7 +12,7 @@ Die Waage ist das eine auffällige Element. Alles andere bleibt ruhig: keine Ver
 
 ## Farben
 
-Definiert in `ui/theme/Color.kt`, nirgends sonst Hex-Werte.
+Definiert in `ui/theme/Color.kt`, nirgends sonst Hex-Werte. Ausnahme sind Ressourcen, die das System ohne die App lädt: Startbildschirm-Symbol, Fensterhintergrund und Kurzbefehl (`colors.xml`, `colors_widget.xml`).
 
 | Rolle | Zugriff | Verwendung |
 |---|---|---|

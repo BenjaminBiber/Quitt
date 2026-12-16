@@ -191,6 +191,20 @@ Zeit kommt immer aus einer injizierten `java.time.Clock`, nie aus `LocalDate.now
 
 Tests holen sich die Datenbank über `inMemoryDatabase()` aus `app/src/test/…/data/TestDatabase.kt` und die erfundenen Daten der Bildvorlage über `Fixtures` (heute = 16.12.2026).
 
+### Widget
+
+```kotlin
+// app/…widget
+sealed interface WidgetState { data object Locked; data class Content(val total: Money, val people: List<WidgetPerson>) }
+class WidgetStateSource { val states: Flow<WidgetState> }      // bei aktiver App-Sperre Locked, ohne Namen und Beträge
+@Singleton class WidgetUpdater {
+    fun start(scope: CoroutineScope): Job                      // beobachtet, solange der Prozess läuft, gebündelt (500 ms)
+    suspend fun update()                                       // sofort; nach Arbeit im Hintergrund aufrufen
+}
+```
+
+Das Widget zeigt höchstens drei Personen; bei wenig Höhe oder großer Schrift so viele, wie ganz hineinpassen. Wer im Hintergrund bucht, ruft danach `WidgetUpdater.update()` auf.
+
 ## Navigation
 
 ```kotlin
