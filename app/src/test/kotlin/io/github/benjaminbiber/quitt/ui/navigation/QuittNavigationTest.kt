@@ -5,8 +5,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -82,7 +84,6 @@ class QuittNavigationTest {
             Route.Settle(personId = 1) to "Quitt machen",
             Route.Remind(personId = 1) to "Erinnern",
             Route.PaymentDetailsEditor to "Zahlungsdaten",
-            Route.SettingsPage to "Einstellungen",
             Route.BackupPage to "Sicherung",
         )
         startApp()
@@ -97,6 +98,27 @@ class QuittNavigationTest {
             compose.onNodeWithText("Zurück").performClick()
             assertCurrent(Route.StandingOrders::class)
         }
+    }
+
+    @Test
+    fun `die Einstellungen führen zu Zahlungsdaten und Sicherung und zurück`() {
+        startApp()
+        compose.onNodeWithContentDescription("Einstellungen").performClick()
+        assertCurrent(Route.SettingsPage::class)
+
+        listOf(
+            "Zahlungsdaten" to Route.PaymentDetailsEditor::class,
+            "Sicherung" to Route.BackupPage::class,
+        ).forEach { (row, route) ->
+            compose.waitUntil(10_000) { compose.onAllNodesWithText(row).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText(row).performScrollTo().performClick()
+            assertCurrent(route)
+            compose.onNodeWithText("Zurück").performClick()
+            assertCurrent(Route.SettingsPage::class)
+        }
+
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        assertCurrent(Route.Overview::class)
     }
 
     @Test
