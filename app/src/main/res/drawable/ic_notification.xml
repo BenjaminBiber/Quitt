@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einfarbige Quitte aus ic_quince_mono, auf die Fläche eines Statusleisten-Symbols zugeschnitten. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group
+        android:translateX="-26"
+        android:translateY="-23.25">
+        <path android:fillType="evenOdd" android:fillColor="#FFFFFF" android:pathData="M54,37C58,34 64,34.5 67,39C69.5,42.75 73.5,46.5 75,52C76.3,56.8 74.5,68 69,73C65.5,76.2 59,77.5 54,77.5C49,77.5 42.5,76.2 39,73C33.5,68 31.7,56.8 33,52C34.5,46.5 38.5,42.75 41,39C44,34.5 50,34 54,37ZM47,51.5L61,51.5A2.3,2.3 0,0 1,61 56.1L47,56.1A2.3,2.3 0,0 1,47 51.5ZM47,60.4L61,60.4A2.3,2.3 0,0 1,61 65L47,65A2.3,2.3 0,0 1,47 60.4Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M55.5,36.5C57,28 65.5,23.5 74.5,25.5C72.5,33.5 64,38.5 55.5,36.5Z" />
+    </group>
+</vector>

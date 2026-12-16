@@ -29,6 +29,11 @@
             </intent-filter>
         </activity>
 
+        <!-- „Buchen“ und „Überspringen“ aus der Benachrichtigung; nur die eigene App darf ihn auslösen. -->
+        <receiver
+            android:name=".standing.StandingOrderActionReceiver"
+            android:exported="false" />
+
         <!-- WorkManager startet über QuittApplication (Configuration.Provider mit HiltWorkerFactory). -->
         <provider
             android:name="androidx.startup.InitializationProvider"

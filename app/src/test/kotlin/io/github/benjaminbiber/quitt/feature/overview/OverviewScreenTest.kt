@@ -1,0 +1,118 @@
+package io.github.benjaminbiber.quitt.feature.overview
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.data.Fixtures
+import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.settings.OverviewSort
+import io.github.benjaminbiber.quitt.ui.components.GalleryPeople
+import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w411dp-h891dp-420dpi")
+class OverviewScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val opened = mutableListOf<PersonId>()
+    private var added = 0
+    private var sort: OverviewSort? = null
+
+    /** Lena, Jonas, Tom wie in der Bildvorlage, dazu Anna mit Saldo null. */
+    private val mockup = OverviewViewModel.buildState(
+        GalleryPeople.balances(Fixtures.today),
+        OverviewSort.AMOUNT,
+        Fixtures.today,
+    )
+
+    private fun show(state: OverviewState, dark: Boolean = true) {
+        compose.setContent {
+            QuittTheme(darkTheme = dark) {
+                OverviewContent(
+                    state = state,
+                    onPerson = { opened += it },
+                    onAdd = { added++ },
+                    onSettings = {},
+                    onSort = { sort = it },
+                )
+            }
+        }
+    }
+
+    private fun capture(name: String) = compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+
+    @Test
+    fun `Bild dunkel`() {
+        show(mockup)
+        capture("overview_dark")
+    }
+
+    @Test
+    fun `Bild hell`() {
+        show(mockup, dark = false)
+        capture("overview_light")
+    }
+
+    @Test
+    fun `Bild leer`() {
+        show(OverviewState.Empty)
+        compose.onNodeWithText("Noch nichts angeschrieben. Wer hat zuletzt für wen bezahlt?").assertIsDisplayed()
+        capture("overview_empty")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-420dpi", fontScale = 2f)
+    fun `Bild mit Schriftgröße 200 Prozent`() {
+        show(mockup)
+        capture("overview_font200")
+    }
+
+    @Test
+    fun `zeigt Überschrift und Summen der Bildvorlage`() {
+        show(mockup)
+        compose.onNodeWithText("Unterm Strich bekommst du").assertIsDisplayed()
+        compose.onNodeWithText("187,70", substring = true).assertExists()
+        compose.onAllNodesWithText("39,50", substring = true).assertCountEquals(2)
+    }
+
+    @Test
+    fun `Antippen öffnet die Person, Anschreiben den Editor`() {
+        show(mockup)
+        compose.onNodeWithText("Lena Maurer").performClick()
+        compose.onNodeWithText("Anschreiben", useUnmergedTree = true).performClick()
+        compose.runOnIdle {
+            assertThat(opened).containsExactly(PersonId(1))
+            assertThat(added).isEqualTo(1)
+        }
+    }
+
+    @Test
+    fun `Ausgeglichene sind unter Quitt eingeklappt`() {
+        show(mockup)
+        compose.onNodeWithText("Anna Weber").assertDoesNotExist()
+        compose.onNodeWithText("Quitt (1)").performClick()
+        compose.onNodeWithText("Anna Weber").assertExists()
+    }
+
+    @Test
+    fun `Sortierung über das Wort neben Offen`() {
+        show(mockup)
+        compose.onNodeWithText("Nach Betrag").performClick()
+        compose.onNodeWithText("Nach Name").performClick()
+        compose.runOnIdle { assertThat(sort).isEqualTo(OverviewSort.NAME) }
+    }
+}

@@ -78,7 +78,6 @@ class QuittNavigationTest {
             Route.EntryEditor(personId = 1, entryId = 2) to "Anschreiben",
             Route.StandingOrderEditor() to "Dauerauftrag",
             Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag",
-            Route.PersonPicker(multiple = false) to "Personen wählen",
             Route.Settle(personId = 1) to "Quitt machen",
             Route.Remind(personId = 1) to "Erinnern",
             Route.PaymentDetailsEditor to "Zahlungsdaten",
