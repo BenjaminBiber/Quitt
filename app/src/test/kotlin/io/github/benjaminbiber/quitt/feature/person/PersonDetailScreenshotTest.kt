@@ -44,6 +44,10 @@ class PersonDetailScreenshotTest(private val theme: String) {
     fun quitt() = capture("settled", PersonSamples.state(balanceCents = 0))
 
     @Test
+    fun langerNameUndHoherBetrag() =
+        capture("long", PersonSamples.state(balanceCents = 12_345_67, name = "Maximiliane Oberhausen-Lindenthal"))
+
+    @Test
     fun grosseSchrift() = capture("incoming_font200", PersonSamples.state(), fontScale = 2f)
 
     companion object {

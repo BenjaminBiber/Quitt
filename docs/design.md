@@ -40,6 +40,8 @@ Seitenrand 20 dp, Listenzeilen 24 dp. Ecken aus `MaterialTheme.shapes`: 12 (Chip
 
 Bei großer Schrift brechen Knöpfe, Umschalter und Chips um, Beträge rücken unter den Namen. Die Kategorien stehen als Raster mit vier Kacheln je Zeile, bei großer Schrift mit zwei. Titel, Datum und „Wiederholen“ darunter haben keine Fläche. Die Namen der Reiter unten wachsen höchstens auf 140 %, sonst passt „Daueraufträge“ nicht in sein Drittel.
 
+Abweichung von der Bildvorlage: Auf der Seite einer Person steht das Bild links, Name und Betrag rechts daneben, damit mehr Buchungen zu sehen sind. Ab 150 % Schriftgröße steht das Bild über dem Namen.
+
 ## Die Waage
 
 - Neigung aus `(bekommst − schuldest) / (bekommst + schuldest)`, höchstens 14°. Beide null: waagrecht, leere Schalen.

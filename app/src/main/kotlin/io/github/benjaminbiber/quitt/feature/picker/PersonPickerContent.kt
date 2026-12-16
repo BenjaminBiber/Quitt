@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,7 +72,8 @@ fun PersonPickerContent(
     PageScaffold(
         title = stringResource(if (multiple) R.string.picker_title_multiple else R.string.picker_title_single),
         onBack = actions.onBack,
-        modifier = modifier,
+        // Nach einer Suche ist die Tastatur noch offen; der Knopf muss darüber stehen.
+        modifier = modifier.imePadding(),
         bottomBar = {
             if (multiple && state.selected.isNotEmpty()) {
                 QuittButton(

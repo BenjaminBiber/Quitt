@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.data.model.PersonBalance
@@ -27,7 +26,7 @@ import io.github.benjaminbiber.quitt.ui.components.QuittButtonStyle
 import io.github.benjaminbiber.quitt.ui.components.RollingAmount
 import io.github.benjaminbiber.quitt.ui.theme.balanceColors
 
-/** Avatar, Name, Saldo mit Richtung und die Knöpfe „Quitt machen“ und „Erinnern“. */
+/** Links das Bild, rechts daneben Name und Saldo mit Richtung, darunter die Knöpfe „Quitt machen“ und „Erinnern“. */
 @Composable
 internal fun PersonHeader(
     person: PersonBalance,
@@ -35,6 +34,23 @@ internal fun PersonHeader(
     onRemind: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        if (isLargeFont()) {
+            // Neben dem Bild bliebe bei großer Schrift zu wenig Platz für Name und Betrag.
+            PersonAvatar(person.person.name, person.person.photoUri, size = AvatarSize)
+            NameAndBalance(person, Modifier.padding(top = 12.dp))
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PersonAvatar(person.person.name, person.person.photoUri, size = AvatarSize)
+                NameAndBalance(person, Modifier.weight(1f).padding(start = 16.dp))
+            }
+        }
+        if (!person.balance.isZero) HeaderButtons(canRemind = person.balance.isPositive, onSettle, onRemind)
+    }
+}
+
+@Composable
+private fun NameAndBalance(person: PersonBalance, modifier: Modifier = Modifier) {
     val balance = person.balance
     val firstName = firstName(person.person.name)
     val color = when {
@@ -47,16 +63,11 @@ internal fun PersonHeader(
         balance.isNegative -> stringResource(R.string.person_outgoing, firstName)
         else -> stringResource(R.string.person_settled)
     }
-    Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        PersonAvatar(person.person.name, person.person.photoUri, size = 84.dp)
+    Column(modifier) {
         Text(
             text = person.person.name,
             style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 12.dp).semantics { heading() },
+            modifier = Modifier.semantics { heading() },
         )
         if (person.person.archived) {
             Text(
@@ -70,39 +81,40 @@ internal fun PersonHeader(
             text = direction,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
         )
-        if (!balance.isZero) {
-            val settle = @Composable { m: Modifier ->
-                QuittButton(stringResource(R.string.person_settle), onSettle, m, icon = Icons.Rounded.Check)
-            }
-            val remind = @Composable { m: Modifier ->
-                QuittButton(
-                    text = stringResource(R.string.person_remind),
-                    onClick = onRemind,
-                    modifier = m,
-                    icon = Icons.Rounded.NotificationsNone,
-                    style = QuittButtonStyle.Secondary,
-                )
-            }
-            if (isLargeFont()) {
-                // Ab 150 % Schrift untereinander, damit kein Wort bricht.
-                Column(
-                    Modifier.fillMaxWidth().padding(top = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    settle(Modifier.fillMaxWidth())
-                    if (balance.isPositive) remind(Modifier.fillMaxWidth())
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    settle(Modifier.weight(1f))
-                    if (balance.isPositive) remind(Modifier.weight(1f))
-                }
-            }
+    }
+}
+
+@Composable
+private fun HeaderButtons(canRemind: Boolean, onSettle: () -> Unit, onRemind: () -> Unit) {
+    val settle = @Composable { m: Modifier ->
+        QuittButton(stringResource(R.string.person_settle), onSettle, m, icon = Icons.Rounded.Check)
+    }
+    val remind = @Composable { m: Modifier ->
+        QuittButton(
+            text = stringResource(R.string.person_remind),
+            onClick = onRemind,
+            modifier = m,
+            icon = Icons.Rounded.NotificationsNone,
+            style = QuittButtonStyle.Secondary,
+        )
+    }
+    if (isLargeFont()) {
+        // Ab 150 % Schrift untereinander, damit kein Wort bricht.
+        Column(
+            Modifier.fillMaxWidth().padding(top = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            settle(Modifier.fillMaxWidth())
+            if (canRemind) remind(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            settle(Modifier.weight(1f))
+            if (canRemind) remind(Modifier.weight(1f))
         }
     }
 }
@@ -112,6 +124,7 @@ internal fun PersonHeader(
 internal fun isLargeFont(): Boolean = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
 
 private const val LARGE_FONT_SCALE = 1.5f
+private val AvatarSize = 84.dp
 
 /** Erstes Wort des Namens. */
 internal fun firstName(name: String): String = name.trim().split(Regex("\\s+")).first()

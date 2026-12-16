@@ -11,7 +11,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - In den Einstellungen wählst du, womit du Beträge tippst: mit dem Zahlenfeld in Quitt wie bisher oder mit der Tastatur von Android.
 
 ### Geändert
-- Suchst du in der Personenauswahl jemanden und tippst ihn an, leert sich die Suche gleich für den Nächsten.
+- Suchst du in der Personenauswahl jemanden und tippst ihn an, leert sich die Suche gleich für den Nächsten. Der Knopf zum Übernehmen steht jetzt über der Tastatur statt dahinter.
+- Auf der Seite einer Person steht das Bild links, Name und Betrag rechts daneben. So passen mehr Buchungen auf den Bildschirm.
 
 ### Behoben
 - Archivierte Personen stehen jetzt eingeklappt am Ende der Übersicht, samt offenem Betrag, und lassen sich von dort wieder hervorholen. In den Summen oben zählen sie nicht mit.
