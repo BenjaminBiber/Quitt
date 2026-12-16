@@ -130,6 +130,7 @@ interface StandingOrderRepository {
     fun observeForPerson(id: PersonId): Flow<List<StandingOrder>>
     suspend fun get(id: StandingOrderId): StandingOrder?
     suspend fun add(order: NewStandingOrder): StandingOrderId
+    /** Nur Person, Betrag, Titel, Kategorie, Wiederholung, Modus; paused und processedUntil bleiben. */
     suspend fun update(order: StandingOrder)
     suspend fun delete(id: StandingOrderId)
     suspend fun pause(id: StandingOrderId)
@@ -160,10 +161,16 @@ Enums stehen als Name in der Datenbank. Der Saldo wird immer aus den Buchungen b
 data class Settings(val theme: ThemeMode, val appLock: Boolean, val overviewSort: OverviewSort,
     val payment: PaymentDetails)                           // SYSTEM, false, AMOUNT, leer
 data class PaymentDetails(val holder: String, val iban: String, val payPalName: String)
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class OverviewSort { AMOUNT, NAME, RECENT }              // FR-20: Betrag, Name, letzte Buchung
 interface SettingsRepository { val settings: Flow<Settings>; suspend fun update(transform: (Settings) -> Settings) }
 ```
 
+Enums stehen als Name in DataStore; fehlende, leere oder unbekannte Werte ergeben den Standard.
+
 Zeit kommt immer aus einer injizierten `java.time.Clock`, nie aus `LocalDate.now()` ohne Uhr.
+
+Tests holen sich die Datenbank über `inMemoryDatabase()` aus `app/src/test/…/data/TestDatabase.kt` und die erfundenen Daten der Bildvorlage über `Fixtures` (heute = 16.12.2026).
 
 ## Navigation
 
