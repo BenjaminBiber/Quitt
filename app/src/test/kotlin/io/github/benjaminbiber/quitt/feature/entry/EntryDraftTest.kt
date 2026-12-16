@@ -5,12 +5,15 @@ import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.ledger.EntryKind
 import io.github.benjaminbiber.quitt.core.money.AmountInput
 import io.github.benjaminbiber.quitt.core.money.Money
+import io.github.benjaminbiber.quitt.data.model.BookingMode
 import io.github.benjaminbiber.quitt.data.model.Entry
 import io.github.benjaminbiber.quitt.data.model.EntryId
 import io.github.benjaminbiber.quitt.data.model.NewEntry
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.model.SplitInfo
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
+import io.github.benjaminbiber.quitt.feature.standing.RecurrenceEndKind
+import io.github.benjaminbiber.quitt.feature.standing.RecurrenceInput
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.serialization.json.Json
@@ -37,6 +40,40 @@ class EntryDraftTest {
         assertThat(entry.category).isEqualTo(Category.OTHER)
         assertThat(entry.date).isEqualTo(today)
         assertThat(entry.split).isNull()
+    }
+
+    @Test
+    fun `Wiederholen macht je Person einen automatischen Auftrag mit ihrem Anteil ab dem Buchungsdatum`() {
+        val repeated = draft("30", lena, jonas).copy(
+            date = today.minusDays(2),
+            repeat = RecurrenceInput(start = today, interval = 2),
+        )
+
+        val orders = repeated.toStandingOrders { it.name }
+
+        assertThat(orders.map { it.personId }).containsExactly(lena, jonas)
+        assertThat(orders.map { it.amount }).containsExactly(Money(10_00), Money(10_00))
+        assertThat(orders.map { it.recurrence.start }.distinct()).containsExactly(today.minusDays(2))
+        assertThat(orders.map { it.recurrence.interval }.distinct()).containsExactly(2)
+        assertThat(orders.map { it.mode }.distinct()).containsExactly(BookingMode.AUTOMATIC)
+    }
+
+    @Test
+    fun `hat Lena bezahlt, schulde ich ihr den Auftrag`() {
+        val order = draft("12", lena).withPayer(other = true).copy(payerShare = true, repeat = RecurrenceInput(today))
+            .toStandingOrders { it.name }
+            .single()
+
+        assertThat(order.amount).isEqualTo(Money(-6_00))
+    }
+
+    @Test
+    fun `Wiederholung mit Ende vor dem Buchungsdatum lässt sich nicht speichern`() {
+        val repeated = draft("5", lena).copy(
+            repeat = RecurrenceInput(start = today, end = RecurrenceEndKind.ON, endDate = today.minusDays(1)),
+        )
+
+        assertThat(repeated.problem).isEqualTo(EntryProblem.RepeatEndsBeforeStart)
     }
 
     @Test

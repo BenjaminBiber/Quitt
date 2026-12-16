@@ -81,8 +81,8 @@ class QuittNavigationTest {
         val pages = listOf(
             Route.EntryEditor() to "Anschreiben",
             Route.EntryEditor(personId = 1, entryId = 2) to "Buchung ändern",
-            Route.StandingOrderEditor() to "Dauerauftrag",
-            Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag",
+            Route.StandingOrderEditor() to "Neuer Dauerauftrag",
+            Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag ändern",
             Route.BackupPage to "Sicherung",
         )
         startApp()

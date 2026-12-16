@@ -26,6 +26,7 @@ import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.ui.components.QuittChip
 import io.github.benjaminbiber.quitt.ui.components.icon
 import io.github.benjaminbiber.quitt.ui.components.label
+import io.github.benjaminbiber.quitt.ui.format.recurrenceText
 import io.github.benjaminbiber.quitt.ui.format.relativeDate
 import java.util.Locale
 
@@ -66,9 +67,10 @@ internal fun DetailChips(state: EntryEditorState, actions: EntryEditorActions, o
             leading = { ChipIcon(Icons.Rounded.CalendarToday) },
         )
         actions.onRepeat?.let { onRepeat ->
+            val rhythm = draft.repeatInput?.recurrence
             QuittChip(
-                text = stringResource(R.string.entry_repeat),
-                selected = false,
+                text = if (rhythm == null) stringResource(R.string.entry_repeat) else recurrenceText(rhythm),
+                selected = draft.repeat != null,
                 onClick = onRepeat,
                 leading = { ChipIcon(Icons.Rounded.Autorenew) },
             )

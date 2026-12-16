@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte des Reiters „Daueraufträge“ und des Editors unter feature/standing. -->
+<resources>
+    <string name="standing_title">Daueraufträge</string>
+    <string name="standing_add">Dauerauftrag</string>
+    <string name="standing_empty">Geteiltes Abo, Garage, Vereinsbeitrag: Was regelmäßig anfällt, bucht Quitt von selbst.</string>
+
+    <!-- Kopf -->
+    <string name="standing_monthly_incoming">kommt jeden Monat von selbst dazu</string>
+    <string name="standing_monthly_outgoing">geht jeden Monat von selbst ab</string>
+    <string name="standing_monthly_zero">bucht gerade nichts von selbst</string>
+
+    <!-- Abschnitte -->
+    <string name="standing_section_pending">Wartet auf dich</string>
+    <string name="standing_section_automatic">Läuft automatisch</string>
+    <string name="standing_section_ask">Läuft mit Nachfrage</string>
+    <string name="standing_section_paused">Pausiert</string>
+    <string name="standing_section_ended">Beendet</string>
+
+    <!-- Wartet auf dich. %1$s Name, %2$s „heute“ bzw. „am Samstag“, %3$s Betrag -->
+    <string name="standing_pending_owes_me">%1$s schuldet dir %2$s %3$s</string>
+    <string name="standing_pending_i_owe">Du schuldest %1$s %2$s %3$s</string>
+    <plurals name="standing_pending_more">
+        <item quantity="one">und %d weiterer</item>
+        <item quantity="other">und %d weitere</item>
+    </plurals>
+    <string name="standing_book">Buchen</string>
+    <string name="standing_skip">Überspringen</string>
+
+    <!-- Zeile: „Jonas, jeden Monat am 1.“ -->
+    <string name="standing_row_line">%1$s, %2$s</string>
+
+    <!-- Editor -->
+    <string name="standing_editor_title_new">Neuer Dauerauftrag</string>
+    <string name="standing_editor_title_edit">Dauerauftrag ändern</string>
+    <string name="standing_editor_save_new">Dauerauftrag anlegen</string>
+    <string name="standing_editor_save_edit">Speichern</string>
+    <string name="standing_editor_missing">Diesen Dauerauftrag gibt es nicht mehr.</string>
+    <string name="standing_editor_back">Zurück</string>
+    <string name="standing_editor_person">Person</string>
+    <string name="standing_editor_owes_me">%1$s schuldet mir</string>
+    <string name="standing_editor_i_owe">Ich schulde %1$s</string>
+    <string name="standing_editor_owes_me_nobody">Schuldet mir</string>
+    <string name="standing_editor_i_owe_nobody">Ich schulde</string>
+    <string name="standing_editor_amount">Betrag</string>
+    <string name="standing_editor_amount_change">Betrag ändern</string>
+    <string name="standing_editor_amount_done">Fertig</string>
+    <string name="standing_editor_currency">€</string>
+    <string name="standing_editor_title_label">Titel</string>
+    <string name="standing_editor_title_hint">Wofür ist das?</string>
+    <string name="standing_editor_rhythm">Rhythmus</string>
+    <string name="standing_editor_booking">Buchen</string>
+    <string name="standing_editor_mode_automatic">Automatisch buchen</string>
+    <string name="standing_editor_mode_automatic_text">Quitt bucht jeden Termin von selbst.</string>
+    <string name="standing_editor_mode_ask">Vorher fragen</string>
+    <string name="standing_editor_mode_ask_text">Quitt fragt per Benachrichtigung, ob du buchen oder überspringen willst.</string>
+    <string name="standing_editor_future_only">Änderungen gelten ab dem nächsten Termin.</string>
+    <string name="standing_editor_pause">Pausieren</string>
+    <string name="standing_editor_resume">Fortsetzen</string>
+    <string name="standing_editor_paused_hint">Pausiert. Termine während der Pause verfallen.</string>
+    <string name="standing_editor_delete">Löschen</string>
+    <string name="standing_editor_delete_title">Dauerauftrag löschen?</string>
+    <string name="standing_editor_delete_text">Schon gebuchte Einträge bleiben erhalten.</string>
+    <string name="standing_editor_delete_confirm">Löschen</string>
+    <string name="standing_editor_delete_cancel">Abbrechen</string>
+    <string name="standing_editor_no_occurrence">Das Ende liegt vor dem Start. So gibt es keinen Termin.</string>
+
+    <!-- Rhythmus -->
+    <string name="standing_frequency_weekly">Jede Woche</string>
+    <string name="standing_frequency_monthly">Jeden Monat</string>
+    <string name="standing_frequency_yearly">Jedes Jahr</string>
+    <plurals name="standing_interval_weeks">
+        <item quantity="one">alle %d Woche</item>
+        <item quantity="other">alle %d Wochen</item>
+    </plurals>
+    <plurals name="standing_interval_months">
+        <item quantity="one">alle %d Monat</item>
+        <item quantity="other">alle %d Monate</item>
+    </plurals>
+    <plurals name="standing_interval_years">
+        <item quantity="one">alle %d Jahr</item>
+        <item quantity="other">alle %d Jahre</item>
+    </plurals>
+    <string name="standing_interval_change">Abstand ändern</string>
+    <string name="standing_start">Start</string>
+    <string name="standing_end">Ende</string>
+    <string name="standing_end_never">Nie</string>
+    <string name="standing_end_on">Am …</string>
+    <string name="standing_end_after">Nach … Mal</string>
+    <string name="standing_end_on_date">Letzter Termin spätestens</string>
+    <plurals name="standing_end_count">
+        <item quantity="one">%d Mal</item>
+        <item quantity="other">%d Mal</item>
+    </plurals>
+    <string name="standing_end_count_less">Ein Mal weniger</string>
+    <string name="standing_end_count_more">Ein Mal mehr</string>
+
+    <!-- Vorschau -->
+    <string name="standing_preview">Nächste Termine: %1$s</string>
+    <string name="standing_preview_none">Keine weiteren Termine.</string>
+    <plurals name="standing_past_book">
+        <item quantity="one">%d vergangener Termin wird sofort gebucht.</item>
+        <item quantity="other">%d vergangene Termine werden sofort gebucht.</item>
+    </plurals>
+    <plurals name="standing_past_ask">
+        <item quantity="one">%d vergangener Termin wartet dann auf dich.</item>
+        <item quantity="other">%d vergangene Termine warten dann auf dich.</item>
+    </plurals>
+
+    <!-- Wiederholen beim Anschreiben -->
+    <string name="standing_repeat_title">Wiederholen</string>
+    <string name="standing_repeat_starts">Erster Termin ist das Datum der Buchung.</string>
+    <string name="standing_repeat_apply">Wiederholen</string>
+    <string name="standing_repeat_remove">Nicht wiederholen</string>
+</resources>

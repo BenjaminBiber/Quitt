@@ -2,7 +2,10 @@ package io.github.benjaminbiber.quitt.feature.entry
 
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.money.AmountInput
+import io.github.benjaminbiber.quitt.core.recurrence.Frequency
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.feature.standing.RecurrenceEndKind
+import io.github.benjaminbiber.quitt.feature.standing.RecurrenceInput
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 
@@ -19,7 +22,26 @@ internal data class SavedEntryDraft(
     val exact: List<SavedPart<String>>,
     val title: String,
     val category: Category?,
+    val repeat: SavedRepeat? = null,
 ) {
+    /** Wiederholung ohne Start: Der Start ist immer das Datum der Buchung. */
+    @Serializable
+    data class SavedRepeat(
+        val frequency: Frequency,
+        val interval: Int,
+        val end: RecurrenceEndKind,
+        val endEpochDay: Long,
+        val endCount: Int,
+    ) {
+        fun toInput(start: LocalDate): RecurrenceInput =
+            RecurrenceInput(start, frequency, interval, end, LocalDate.ofEpochDay(endEpochDay), endCount)
+
+        companion object {
+            fun of(input: RecurrenceInput): SavedRepeat =
+                SavedRepeat(input.frequency, input.interval, input.end, input.endDate.toEpochDay(), input.endCount)
+        }
+    }
+
     /** [personId] `null` = ich. */
     @Serializable
     data class SavedPart<T>(val personId: Long?, val value: T) {
@@ -37,6 +59,7 @@ internal data class SavedEntryDraft(
         exact = exact.associate { it.party() to AmountInput(it.value) },
         title = title,
         category = category,
+        repeat = repeat?.toInput(LocalDate.ofEpochDay(epochDay)),
     )
 
     companion object {
@@ -51,6 +74,7 @@ internal data class SavedEntryDraft(
             exact = draft.exact.map { (party, input) -> SavedPart(party.personId(), input.digits) },
             title = draft.title,
             category = draft.category,
+            repeat = draft.repeat?.let(SavedRepeat::of),
         )
 
         private fun Party.personId(): Long? = (this as? Party.Other)?.id?.value

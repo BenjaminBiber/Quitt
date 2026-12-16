@@ -16,4 +16,7 @@ sealed interface EntryProblem {
 
     /** Der ganze Betrag bleibt bei dem, der bezahlt hat. */
     data object NobodyOwes : EntryProblem
+
+    /** Das Ende der Wiederholung liegt vor dem Datum der Buchung. */
+    data object RepeatEndsBeforeStart : EntryProblem
 }

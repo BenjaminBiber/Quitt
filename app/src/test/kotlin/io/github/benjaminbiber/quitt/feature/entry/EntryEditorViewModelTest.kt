@@ -16,6 +16,11 @@ import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomStandingOrderRepository
+import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
+import io.github.benjaminbiber.quitt.feature.standing.RecurrenceEndKind
+import io.github.benjaminbiber.quitt.feature.standing.RecurrenceInput
+import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -36,6 +41,8 @@ class EntryEditorViewModelTest {
     private lateinit var db: QuittDatabase
     private lateinit var persons: PersonRepository
     private lateinit var entries: EntryRepository
+    private lateinit var orders: StandingOrderRepository
+    private lateinit var processor: StandingOrderProcessor
     private lateinit var people: Fixtures.People
 
     @Before
@@ -44,6 +51,8 @@ class EntryEditorViewModelTest {
         db = inMemoryDatabase()
         persons = RoomPersonRepository(db, Fixtures.clock)
         entries = RoomEntryRepository(db, Fixtures.clock)
+        orders = RoomStandingOrderRepository(db, Fixtures.clock)
+        processor = StandingOrderProcessor(orders, persons, Fixtures.clock)
         people = runBlocking { Fixtures.insertMockup(persons, entries) }
     }
 
@@ -57,7 +66,7 @@ class EntryEditorViewModelTest {
         person: PersonId? = null,
         entry: EntryId? = null,
         handle: SavedStateHandle = SavedStateHandle(),
-    ) = EntryEditorViewModel(persons, entries, Fixtures.clock, handle, person, entry) { it.name }
+    ) = EntryEditorViewModel(persons, entries, orders, processor, Fixtures.clock, handle, person, entry) { it.name }
 
     private suspend fun EntryEditorViewModel.await(check: (EntryEditorState) -> Boolean) = withTimeout(5_000) {
         while (!check(state)) delay(5)
@@ -168,6 +177,50 @@ class EntryEditorViewModelTest {
         vm.change { addPersons(listOf(people.lena)) }
         assertThat(vm.state.suggestions).isEmpty()
         assertThat(vm.state.selected.map { it.name }).containsExactly("Lena Maurer")
+    }
+
+    @Test
+    fun `Wiederholen legt je Person einen Dauerauftrag an und bucht heute genau einmal`() = runBlocking<Unit> {
+        val vm = viewModel()
+        vm.change {
+            addPersons(listOf(people.lena, people.jonas)).copy(
+                amount = AmountInput("30"),
+                title = "Streaming",
+                category = Category.SUBSCRIPTION,
+                repeat = RecurrenceInput(start = Fixtures.today),
+            )
+        }
+        val lenaBefore = entriesOf(people.lena).size
+
+        vm.save()
+        vm.save()
+        vm.await { it.status == EditorStatus.SAVED }
+        // Ein weiterer Lauf, wie beim nächsten App-Start, bucht nichts doppelt.
+        processor.run()
+
+        val all = orders.observeAll().first()
+        assertThat(all.map { it.personId }).containsExactly(people.lena, people.jonas)
+        assertThat(all.map { it.amount }).containsExactly(Money(10_00), Money(10_00))
+        assertThat(all.map { it.recurrence.start }.distinct()).containsExactly(Fixtures.today)
+        val streaming = entriesOf(people.lena).filter { it.title == "Streaming" }
+        assertThat(streaming).hasSize(1)
+        assertThat(streaming.single().standingOrderId).isNotNull()
+        assertThat(streaming.single().date).isEqualTo(Fixtures.today)
+        assertThat(entriesOf(people.lena)).hasSize(lenaBefore + 1)
+        assertThat(entriesOf(people.jonas).count { it.title == "Streaming" }).isEqualTo(1)
+    }
+
+    @Test
+    fun `Wiederholung überlebt den Prozesstod`() {
+        val handle = SavedStateHandle()
+        val vm = viewModel(person = people.lena, handle = handle)
+        vm.change {
+            copy(repeat = RecurrenceInput(start = date, interval = 2, end = RecurrenceEndKind.AFTER, endCount = 5))
+        }
+
+        val restored = viewModel(person = people.lena, handle = handle.afterProcessDeath())
+
+        assertThat(restored.state.draft.repeat).isEqualTo(vm.state.draft.repeat)
     }
 
     @Test
