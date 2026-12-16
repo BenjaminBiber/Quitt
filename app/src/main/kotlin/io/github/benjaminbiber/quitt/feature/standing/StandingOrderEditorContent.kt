@@ -30,7 +30,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
-import io.github.benjaminbiber.quitt.feature.entry.CategoryChips
+import io.github.benjaminbiber.quitt.feature.entry.CategoryGrid
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
 import io.github.benjaminbiber.quitt.ui.components.PersonAvatar
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
@@ -68,7 +68,7 @@ private fun Editor(state: StandingOrderEditorState, actions: StandingOrderEditor
             DirectionChoice(state, actions)
             AmountField(draft.amount, onClick = { editAmount = true })
             OrderTitleField(draft.title, onTitle = { actions.onChange { copy(title = it) } })
-            CategoryChips(draft.category, onSelect = { actions.onChange { copy(category = it) } })
+            CategoryGrid(draft.category, onSelect = { actions.onChange { copy(category = it) } })
             Heading(R.string.standing_editor_rhythm)
             RecurrencePicker(
                 value = draft.recurrence,

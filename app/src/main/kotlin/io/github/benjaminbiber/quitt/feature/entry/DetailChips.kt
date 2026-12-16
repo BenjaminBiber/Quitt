@@ -1,83 +1,72 @@
 package io.github.benjaminbiber.quitt.feature.entry
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
-import io.github.benjaminbiber.quitt.core.ledger.Category
+import io.github.benjaminbiber.quitt.feature.person.isLargeFont
 import io.github.benjaminbiber.quitt.ui.components.DateDialog
-import io.github.benjaminbiber.quitt.ui.components.QuittChip
-import io.github.benjaminbiber.quitt.ui.components.icon
-import io.github.benjaminbiber.quitt.ui.components.label
 import io.github.benjaminbiber.quitt.ui.format.recurrenceText
 import io.github.benjaminbiber.quitt.ui.format.relativeDate
+import io.github.benjaminbiber.quitt.ui.theme.balanceColors
 import java.util.Locale
 
-/** Kategorien in einer Reihe zum Wischen. */
-@Composable
-internal fun CategoryChips(selected: Category?, onSelect: (Category) -> Unit) {
-    ChipRow {
-        Category.entries.forEach { category ->
-            QuittChip(
-                text = stringResource(category.label),
-                selected = category == selected,
-                onClick = { onSelect(category) },
-                leading = { ChipIcon(category.icon, size = 20) },
-            )
-        }
-    }
-}
-
 /**
- * Titel, Datum und „Wiederholen“, bei großer Schrift in mehreren Zeilen.
+ * Titel, Datum und „Wiederholen“, je ein Drittel breit, bei großer Schrift untereinander.
+ * Bewusst ohne Fläche, damit sie sich von den Kategorien abheben.
  * Antippen des Titels ruft [onEditTitle], das Textfeld dazu ist [TitleField].
  */
 @Composable
 internal fun DetailChips(state: EntryEditorState, actions: EntryEditorActions, onEditTitle: () -> Unit) {
     val draft = state.draft
     var pickDate by rememberSaveable { mutableStateOf(false) }
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        QuittChip(
-            text = draft.title.trim().shortened().ifEmpty { stringResource(R.string.entry_name) },
+    DetailRow { modifier ->
+        DetailButton(
+            text = draft.title.trim().ifEmpty { stringResource(R.string.entry_name) },
             selected = draft.title.isNotBlank(),
             onClick = onEditTitle,
-            leading = { ChipIcon(Icons.Rounded.Edit) },
+            icon = Icons.Rounded.Edit,
+            modifier = modifier,
         )
-        QuittChip(
+        DetailButton(
             text = relativeDate(draft.date, state.today).replaceFirstChar { it.titlecase(Locale.GERMANY) },
             selected = draft.date != state.today,
             onClick = { pickDate = true },
-            leading = { ChipIcon(Icons.Rounded.CalendarToday) },
+            icon = Icons.Rounded.CalendarToday,
+            modifier = modifier,
         )
         actions.onRepeat?.let { onRepeat ->
             val rhythm = draft.repeatInput?.recurrence
-            QuittChip(
+            DetailButton(
                 text = if (rhythm == null) stringResource(R.string.entry_repeat) else recurrenceText(rhythm),
                 selected = draft.repeat != null,
                 onClick = onRepeat,
-                leading = { ChipIcon(Icons.Rounded.Autorenew) },
+                icon = Icons.Rounded.Autorenew,
+                modifier = modifier,
             )
         }
     }
@@ -93,24 +82,52 @@ internal fun DetailChips(state: EntryEditorState, actions: EntryEditorActions, o
     }
 }
 
-private const val MAX_CHIP_CHARS = 24
-
-/** Damit das Datum neben einem langen Titel sichtbar bleibt. */
-private fun String.shortened(): String =
-    if (length <= MAX_CHIP_CHARS) this else take(MAX_CHIP_CHARS - 1).trimEnd() + "…"
-
 @Composable
-private fun ChipIcon(icon: ImageVector, size: Int = 18) {
-    Icon(icon, contentDescription = null, modifier = Modifier.size(size.dp))
+private fun DetailRow(content: @Composable (Modifier) -> Unit) {
+    val outer = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+    if (isLargeFont()) {
+        Column(outer) { content(Modifier.fillMaxWidth()) }
+    } else {
+        Row(outer, horizontalArrangement = Arrangement.spacedBy(8.dp)) { content(Modifier.weight(1f)) }
+    }
 }
 
 @Composable
-private fun ChipRow(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) { content() }
+private fun DetailButton(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        color = Color.Transparent,
+        contentColor = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = if (selected) MaterialTheme.balanceColors.incomingText else scheme.onSurfaceVariant,
+            )
+            // Ein Rhythmus wie „Jeden Monat am 16.“ braucht zwei Zeilen.
+            Text(
+                text = text,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }

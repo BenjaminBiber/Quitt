@@ -118,7 +118,7 @@ private fun EntryForm(
         Spacer(Modifier.height(18.dp))
         AmountHeader(state, onSplit)
         Spacer(Modifier.height(8.dp))
-        CategoryChips(state.draft.category, onSelect = { actions.onChange { toggleCategory(it) } })
+        CategoryGrid(state.draft.category, onSelect = { actions.onChange { toggleCategory(it) } })
         if (editTitle) {
             TitleField(
                 title = state.draft.title,

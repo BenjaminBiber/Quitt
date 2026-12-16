@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unveröffentlicht]
 
+## [0.1.1]
+
+### Geändert
+- Beim Anschreiben und bei Daueraufträgen siehst du alle acht Kategorien auf einen Blick, statt durch eine abgeschnittene Reihe zu wischen. Titel, Datum und „Wiederholen“ stehen schlicht darunter.
+
 ## [0.1.0]
 
 Die erste Version.

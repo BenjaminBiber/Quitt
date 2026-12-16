@@ -38,7 +38,7 @@ Gelb und Violett sind auch bei Rot-Grün-Schwäche gut zu unterscheiden. Zusätz
 
 Seitenrand 20 dp, Listenzeilen 24 dp. Ecken aus `MaterialTheme.shapes`: 12 (Chip), 18 (Knopf, Taste), 26 (Fläche), 34 (Bottom Sheet). Knöpfe 52 dp hoch, Hauptaktion am unteren Rand 58 dp. Berührungsflächen mindestens 48 dp. Der Knopf unten rechts über Listen (`AddButton`) sieht aus wie jeder Hauptknopf, also Ecken 18 und kein Schatten.
 
-Bei großer Schrift brechen Knöpfe, Umschalter und Chips um, Beträge rücken unter den Namen. Nur die Kategorien bleiben eine Reihe zum Wischen. Die Namen der Reiter unten wachsen höchstens auf 140 %, sonst passt „Daueraufträge“ nicht in sein Drittel.
+Bei großer Schrift brechen Knöpfe, Umschalter und Chips um, Beträge rücken unter den Namen. Die Kategorien stehen als Raster mit vier Kacheln je Zeile, bei großer Schrift mit zwei. Titel, Datum und „Wiederholen“ darunter haben keine Fläche. Die Namen der Reiter unten wachsen höchstens auf 140 %, sonst passt „Daueraufträge“ nicht in sein Drittel.
 
 ## Die Waage
 
