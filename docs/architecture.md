@@ -377,5 +377,7 @@ object RelativeDate {
 - `FullJourneyTest` führt mit echter Datenbank und verstellbarer Uhr durch die ganze App, von der ersten Person bis „Quitt!“.
 - `AccessibilityTest` prüft alle Seiten bei 100 % und 200 % Schrift auf stumme Bedienelemente und Berührungsflächen, die sich überdecken; `ContrastTest` rechnet die Farbpaare aus `Color.kt` nach.
 - Auf Datenbank und ViewModel warten Tests mit `await` aus `app/src/test/…/Await.kt`. ViewModels, die ihren Zustand in `mutableStateOf` halten, laufen dabei auf der Hauptschleife, nicht auf `UnconfinedTestDispatcher`: Dort überschreiben sich gleichzeitige Antworten der Datenbank.
+- Tests mit Datenbank geben jedes ViewModel an `ViewModels.keep` (`app/src/test/…/ViewModels.kt`) und rufen vor `db.close()` `finish()` auf. Sonst arbeitet es auf der geschlossenen Datenbank weiter, und die Ausnahme lässt einen späteren, unbeteiligten Test scheitern.
+- Arbeit beim App-Start (`onAppStart`) fängt ihre Ausnahmen selbst ab und schreibt sie ins Log. Ein Fehler dort darf die App nicht beenden.
 - `pwsh scripts/make-boards.ps1` setzt die Bilder zu den Tafeln unter `docs/images` zusammen.
 - CI vergleicht die Bilder nicht pixelgenau, weil Windows und Linux Schrift verschieden glätten. Sie dienen der Sichtprüfung.

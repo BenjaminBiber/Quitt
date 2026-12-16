@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.ViewModels
 import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.data.Fixtures
@@ -54,6 +55,7 @@ class EntryEditorScreenTest {
 
     private val navigator = FakeNavigator()
     private lateinit var db: QuittDatabase
+    private val viewModels = ViewModels()
     private lateinit var entries: EntryRepository
     private lateinit var people: Fixtures.People
     private lateinit var viewModel: EntryEditorViewModel
@@ -66,7 +68,10 @@ class EntryEditorScreenTest {
     }
 
     @After
-    fun tearDown() = db.close()
+    fun tearDown() {
+        viewModels.finish()
+        db.close()
+    }
 
     private fun create(person: PersonId? = null, entry: EntryId? = null) {
         val persons = RoomPersonRepository(db, Fixtures.clock)
@@ -82,6 +87,7 @@ class EntryEditorScreenTest {
             entryId = entry,
             categoryName = { it.name },
         )
+        viewModels.keep(viewModel)
     }
 
     private fun start(person: PersonId? = null, entry: EntryId? = null, numberPad: NumberPad = NumberPad.QUITT) {

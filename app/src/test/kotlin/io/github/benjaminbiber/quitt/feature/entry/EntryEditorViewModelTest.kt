@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.entry
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.ViewModels
 import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.money.AmountInput
@@ -32,6 +33,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class EntryEditorViewModelTest {
     private lateinit var db: QuittDatabase
+    private val viewModels = ViewModels()
     private lateinit var persons: PersonRepository
     private lateinit var entries: EntryRepository
     private lateinit var orders: StandingOrderRepository
@@ -50,6 +52,7 @@ class EntryEditorViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.finish()
         db.close()
     }
 
@@ -57,7 +60,9 @@ class EntryEditorViewModelTest {
         person: PersonId? = null,
         entry: EntryId? = null,
         handle: SavedStateHandle = SavedStateHandle(),
-    ) = EntryEditorViewModel(persons, entries, orders, processor, Fixtures.clock, handle, person, entry) { it.name }
+    ) = viewModels.keep(
+        EntryEditorViewModel(persons, entries, orders, processor, Fixtures.clock, handle, person, entry) { it.name },
+    )
 
     private suspend fun EntryEditorViewModel.await(check: (EntryEditorState) -> Boolean) = await({ state }, check)
 

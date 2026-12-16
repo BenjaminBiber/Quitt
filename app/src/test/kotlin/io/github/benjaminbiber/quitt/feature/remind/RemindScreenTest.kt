@@ -20,6 +20,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.ViewModels
 import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
@@ -56,6 +57,7 @@ class RemindScreenTest {
     private val shareFolder = File(context.cacheDir, "share")
     private val navigator = RecordingNavigator()
     private lateinit var db: QuittDatabase
+    private val viewModels = ViewModels()
     private lateinit var people: Fixtures.People
     private lateinit var viewModel: RemindViewModel
 
@@ -68,7 +70,10 @@ class RemindScreenTest {
     }
 
     @After
-    fun tearDown() = db.close()
+    fun tearDown() {
+        viewModels.finish()
+        db.close()
+    }
 
     private fun show(person: PersonId = people.lena, payment: PaymentDetails = RemindSamples.payment) {
         viewModel = RemindViewModel(
@@ -78,6 +83,7 @@ class RemindScreenTest {
             RemindSamples.FakeSettings(payment),
             TestReminderSharer(context),
         )
+        viewModels.keep(viewModel)
         compose.setContent { QuittTheme { RemindScreen(navigator, person, viewModel) } }
         await { viewModel.state.value != RemindState.Loading }
         compose.waitForIdle()

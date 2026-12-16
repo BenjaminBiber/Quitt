@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.backup
 import android.app.Application
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.ViewModels
 import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
@@ -32,6 +33,7 @@ class BackupViewModelTest {
     val folder = TemporaryFolder()
 
     private lateinit var db: QuittDatabase
+    private val viewModels = ViewModels()
     private lateinit var data: BackupTestData
     private lateinit var viewModel: BackupViewModel
 
@@ -40,12 +42,13 @@ class BackupViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         db = inMemoryDatabase()
         data = BackupTestData(db, folder.root)
-        viewModel = BackupViewModel(data.service, Fixtures.clock)
+        viewModel = viewModels.keep(BackupViewModel(data.service, Fixtures.clock))
         runBlocking { data.insertEverything() }
     }
 
     @After
     fun tearDown() {
+        viewModels.finish()
         db.close()
         Dispatchers.resetMain()
     }
@@ -94,7 +97,7 @@ class BackupViewModelTest {
     fun `eine Sicherung aus einem anderen Jahr zeigt das Jahr`() = runBlocking {
         viewModel.save(data.uri("a.json"))
         settled()
-        val later = BackupViewModel(data.service, Clock.offset(Fixtures.clock, Duration.ofDays(60)))
+        val later = viewModels.keep(BackupViewModel(data.service, Clock.offset(Fixtures.clock, Duration.ofDays(60))))
 
         later.open(data.uri("a.json"))
 

@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.standing
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.ViewModels
 import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.core.recurrence.RecurrenceEnd
 import io.github.benjaminbiber.quitt.data.Fixtures
@@ -33,6 +34,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class StandingOrdersViewModelTest {
     private lateinit var db: QuittDatabase
+    private val viewModels = ViewModels()
     private lateinit var data: StandingOrderTestData
     private lateinit var ids: Map<String, StandingOrderId>
 
@@ -46,20 +48,23 @@ class StandingOrdersViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.finish()
         db.close()
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = StandingOrdersViewModel(
-        orders = data.orders,
-        persons = data.persons,
-        processor = data.processor,
-        actions = StandingOrderActionHandler(
-            data.orders,
-            data.processor,
-            StandingOrderNotifier(ApplicationProvider.getApplicationContext()),
+    private fun viewModel() = viewModels.keep(
+        StandingOrdersViewModel(
+            orders = data.orders,
+            persons = data.persons,
+            processor = data.processor,
+            actions = StandingOrderActionHandler(
+                data.orders,
+                data.processor,
+                StandingOrderNotifier(ApplicationProvider.getApplicationContext()),
+            ),
+            clock = Fixtures.clock,
         ),
-        clock = Fixtures.clock,
     )
 
     private suspend fun StandingOrdersViewModel.content(

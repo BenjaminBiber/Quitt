@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.standing
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.ViewModels
 import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.money.AmountInput
@@ -29,6 +30,7 @@ class StandingOrderEditorViewModelTest {
     private val today = LocalDate.of(2026, 12, 16)
     private val clock = MutableClock(today.atTime(LocalTime.of(10, 0)))
     private lateinit var db: QuittDatabase
+    private val viewModels = ViewModels()
     private lateinit var data: StandingOrderTestData
     private var tom = PersonId(0)
 
@@ -41,18 +43,21 @@ class StandingOrderEditorViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.finish()
         db.close()
     }
 
-    private fun viewModel(order: StandingOrderId? = null, person: PersonId? = null) = StandingOrderEditorViewModel(
-        persons = data.persons,
-        orders = data.orders,
-        processor = data.processor,
-        notifier = StandingOrderNotifier(ApplicationProvider.getApplicationContext()),
-        clock = clock,
-        orderId = order,
-        personId = person,
-        categoryName = { it.name },
+    private fun viewModel(order: StandingOrderId? = null, person: PersonId? = null) = viewModels.keep(
+        StandingOrderEditorViewModel(
+            persons = data.persons,
+            orders = data.orders,
+            processor = data.processor,
+            notifier = StandingOrderNotifier(ApplicationProvider.getApplicationContext()),
+            clock = clock,
+            orderId = order,
+            personId = person,
+            categoryName = { it.name },
+        ),
     )
 
     private suspend fun StandingOrderEditorViewModel.await(check: (StandingOrderEditorState) -> Boolean) =

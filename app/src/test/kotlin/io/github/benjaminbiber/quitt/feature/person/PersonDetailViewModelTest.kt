@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.person
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.ViewModels
 import io.github.benjaminbiber.quitt.contacts.DeviceContact
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.money.Money
@@ -34,6 +35,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PersonDetailViewModelTest {
     private lateinit var db: QuittDatabase
+    private val viewModels = ViewModels()
     private val persons by lazy { RoomPersonRepository(db, Fixtures.clock) }
     private val entries by lazy { RoomEntryRepository(db, Fixtures.clock) }
     private val orders by lazy { RoomStandingOrderRepository(db, Fixtures.clock) }
@@ -46,16 +48,19 @@ class PersonDetailViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.finish()
         db.close()
         Dispatchers.resetMain()
     }
 
-    private fun viewModel(id: PersonId) = PersonDetailViewModel(
-        SavedStateHandle(mapOf("personId" to id.value)),
-        persons,
-        entries,
-        orders,
-        Fixtures.clock,
+    private fun viewModel(id: PersonId) = viewModels.keep(
+        PersonDetailViewModel(
+            SavedStateHandle(mapOf("personId" to id.value)),
+            persons,
+            entries,
+            orders,
+            Fixtures.clock,
+        ),
     )
 
     private suspend fun PersonDetailViewModel.loaded(check: (PersonDetailState.Loaded) -> Boolean = { true }) =

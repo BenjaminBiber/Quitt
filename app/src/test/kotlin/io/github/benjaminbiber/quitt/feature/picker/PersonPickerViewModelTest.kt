@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.picker
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.ViewModels
 import io.github.benjaminbiber.quitt.contacts.DeviceContact
 import io.github.benjaminbiber.quitt.contacts.FakeContactsSource
 import io.github.benjaminbiber.quitt.data.Fixtures
@@ -29,6 +30,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PersonPickerViewModelTest {
     private lateinit var db: QuittDatabase
+    private val viewModels = ViewModels()
     private lateinit var persons: PersonRepository
     private val source = FakeContactsSource(
         contacts = listOf(
@@ -47,11 +49,12 @@ class PersonPickerViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.finish()
         db.close()
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = PersonPickerViewModel(persons, source).also { it.loadContacts() }
+    private fun viewModel() = viewModels.keep(PersonPickerViewModel(persons, source)).also { it.loadContacts() }
 
     private suspend fun PersonPickerViewModel.settled(check: (PersonPickerUiState) -> Boolean = { true }) =
         state.filter { it.items.isNotEmpty() || it.recent.isNotEmpty() || it.createName != null }.filter(check).first()
