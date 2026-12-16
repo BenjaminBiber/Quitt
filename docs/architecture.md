@@ -270,7 +270,8 @@ val Category.icon: ImageVector
 Hinweise zur Verwendung:
 
 - `AmountText` ohne `signed` zeigt den Betrag ohne Vorzeichen, die Richtung nennt ein Wort daneben („bekommst du“). `RollingAmount` zeigt immer den Betrag ohne Vorzeichen.
-- `QuittButton` ist mindestens 52 dp hoch; die Hauptaktion am unteren Rand ruft ihn mit `Modifier.height(58.dp)` auf.
+- `QuittButton` ist mindestens 52 dp hoch; die Hauptaktion am unteren Rand ruft ihn mit `Modifier.height(58.dp)` auf. `QuittButtonStyle`: `Primary`, `Secondary`, `OnIncoming` (dunkel auf Quittengelb, für „Quitt!“).
+- `BalanceScaleDrawing` zeichnet die Waage mit vorgegebener Neigung; „Quitt!“ bewegt sie damit selbst von der alten Neigung ins Lot (`BalanceScaleSpring`).
 - `PersonBalanceRow` stellt ab Schriftgröße 150 % den Betrag unter den Namen.
 
 ```kotlin
