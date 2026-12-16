@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.ui.components.PersonAvatar
+import io.github.benjaminbiber.quitt.ui.components.quittFieldColors
 import io.github.benjaminbiber.quitt.ui.components.spokenAmount
 
 /** Zeile je Beteiligtem: gleich mit ihrem Teil, sonst mit Zähler oder Betragsfeld. */
@@ -118,7 +119,7 @@ private fun ExactField(name: String, digits: String, onText: (String) -> Unit) {
         suffix = { Text(stringResource(R.string.entry_currency), modifier = Modifier.padding(start = 4.dp)) },
         singleLine = true,
         shape = MaterialTheme.shapes.small,
-        colors = entryFieldColors(),
+        colors = quittFieldColors(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
     )
 }

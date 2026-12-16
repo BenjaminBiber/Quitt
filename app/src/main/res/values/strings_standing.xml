@@ -60,7 +60,7 @@
     <string name="standing_editor_paused_hint">Pausiert. Termine während der Pause verfallen.</string>
     <string name="standing_editor_delete">Löschen</string>
     <string name="standing_editor_delete_title">Dauerauftrag löschen?</string>
-    <string name="standing_editor_delete_text">Schon gebuchte Einträge bleiben erhalten.</string>
+    <string name="standing_editor_delete_text">Schon erstellte Buchungen bleiben erhalten.</string>
     <string name="standing_editor_delete_confirm">Löschen</string>
     <string name="standing_editor_delete_cancel">Abbrechen</string>
     <string name="standing_editor_no_occurrence">Das Ende liegt vor dem Start. So gibt es keinen Termin.</string>
@@ -70,15 +70,15 @@
     <string name="standing_frequency_monthly">Jeden Monat</string>
     <string name="standing_frequency_yearly">Jedes Jahr</string>
     <plurals name="standing_interval_weeks">
-        <item quantity="one">alle %d Woche</item>
+        <item quantity="one">jede Woche</item>
         <item quantity="other">alle %d Wochen</item>
     </plurals>
     <plurals name="standing_interval_months">
-        <item quantity="one">alle %d Monat</item>
+        <item quantity="one">jeden Monat</item>
         <item quantity="other">alle %d Monate</item>
     </plurals>
     <plurals name="standing_interval_years">
-        <item quantity="one">alle %d Jahr</item>
+        <item quantity="one">jedes Jahr</item>
         <item quantity="other">alle %d Jahre</item>
     </plurals>
     <string name="standing_interval_change">Abstand ändern</string>

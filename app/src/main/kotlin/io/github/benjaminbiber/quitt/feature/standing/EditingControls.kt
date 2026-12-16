@@ -10,13 +10,13 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
+import io.github.benjaminbiber.quitt.ui.components.DialogButton
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
 import io.github.benjaminbiber.quitt.ui.components.QuittButtonStyle
 
@@ -56,18 +56,14 @@ internal fun EditingButtons(paused: Boolean, enabled: Boolean, onPauseToggle: ()
     }
 }
 
-/** „Dauerauftrag löschen?“ – schon gebuchte Einträge bleiben erhalten. */
+/** „Dauerauftrag löschen?“ – schon erstellte Buchungen bleiben erhalten. */
 @Composable
 internal fun DeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.standing_editor_delete_title)) },
         text = { Text(stringResource(R.string.standing_editor_delete_text)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.standing_editor_delete_confirm)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.standing_editor_delete_cancel)) }
-        },
+        confirmButton = { DialogButton(stringResource(R.string.standing_editor_delete_confirm), onConfirm) },
+        dismissButton = { DialogButton(stringResource(R.string.standing_editor_delete_cancel), onDismiss) },
     )
 }

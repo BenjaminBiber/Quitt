@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -17,6 +19,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.data.model.PersonId
@@ -79,8 +83,9 @@ private fun SortMenu(sort: OverviewSort, onSort: (OverviewSort) -> Unit) {
         Text(
             text = stringResource(sort.label),
             modifier = Modifier
-                .clickable(onClickLabel = description) { open = true }
-                .padding(vertical = 4.dp),
+                .clickable(onClickLabel = description, role = Role.Button) { open = true }
+                .minimumInteractiveComponentSize()
+                .wrapContentSize(),
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             OverviewSort.entries.forEach { option ->
@@ -106,11 +111,14 @@ private val OverviewSort.label: Int
 /** „Quitt (3)“, klappt die ausgeglichenen Personen auf und zu. */
 @Composable
 private fun SettledToggle(count: Int, expanded: Boolean, onToggle: () -> Unit) {
+    val action = stringResource(if (expanded) R.string.overview_settled_collapse else R.string.overview_settled_expand)
     Row(
         modifier = Modifier
+            .padding(top = 10.dp)
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
-            .padding(start = 24.dp, end = 20.dp, top = 18.dp, bottom = 8.dp),
+            .clickable(onClickLabel = action, role = Role.Button, onClick = onToggle)
+            .heightIn(min = 48.dp)
+            .padding(start = 24.dp, end = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

@@ -19,6 +19,7 @@ core/…core/recurrence   Recurrence, Frequency, RecurrenceEnd
 core/…core/payment      Iban, GiroCode, PayPalLink
 core/…core/reminder     ReminderText, ReminderTone
 core/…core/insights     InsightsCalculator, InsightsPeriod, InsightsEntry, Insights
+core/…core/search        SearchMatch (Suche im Picker)
 app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, IDs
 app/…data/db            QuittDatabase, Entities, DAOs, Converters
 app/…data/repo          Repository-Interfaces und Room-Umsetzung
@@ -33,6 +34,7 @@ app/…ui/navigation      Routes, QuittNavigator, QuittNavHost, QuittApp
 app/…feature/<name>     <Name>Screen.kt, <Name>ViewModel.kt, Hilfsdateien
 app/…lock               AppLockController, Sperrbildschirm
 app/…time               Clock für Hilt
+app/…demo               DemoDataLoader; die Umsetzung liegt nur unter app/src/debug
 app/…widget             Glance-Widget
 ```
 
@@ -255,6 +257,10 @@ interface BiometricAuthenticator {
 
 Zeit kommt immer aus einer injizierten `java.time.Clock`, nie aus `LocalDate.now()` ohne Uhr.
 
+### Beispieldaten
+
+In der Debug-App füllt fünfmaliges Tippen auf die Version (Einstellungen → Über Quitt) eine leere App mit den erfundenen Daten der Bildvorlage. `SettingsScreen` bekommt dafür ein `Optional<DemoDataLoader>`. Die Umsetzung `DemoData` liegt in `app/src/debug`; im Release bleibt das Optional leer und das Tippen ohne Wirkung.
+
 Tests holen sich die Datenbank über `inMemoryDatabase()` aus `app/src/test/…/data/TestDatabase.kt` und die erfundenen Daten der Bildvorlage über `Fixtures` (heute = 16.12.2026).
 
 ### Widget
@@ -317,6 +323,10 @@ Jede Seite ist `@Composable fun <Name>Screen(navigator: QuittNavigator, …Argum
 @Composable fun QuittButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, style: QuittButtonStyle = Primary, enabled: Boolean = true)
 @Composable fun QuittChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null)
 @Composable fun SegmentedChoice(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier)
+@Composable fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, expanded: Boolean = true)   // Hauptknopf unten rechts über Listen
+@Composable fun DialogButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true)
+@Composable fun DateDialog(date: LocalDate, onDate: (LocalDate) -> Unit, onDismiss: () -> Unit, latest: LocalDate? = null)
+@Composable fun quittFieldColors(): TextFieldColors      // für jedes Textfeld
 @Composable fun DateTile(date: LocalDate, modifier: Modifier = Modifier, highlighted: Boolean = false)
 @Composable fun SectionLabel(text: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null)
 @Composable fun EmptyState(text: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier = Modifier)
@@ -347,7 +357,7 @@ object RelativeDate {
 - Bibliotheken stehen schon im Versionskatalog und in `app/build.gradle.kts`. Eine neue nur mit Begründung im Ticket.
 - Texte liegen je Bereich in einer eigenen Datei: `res/values/strings_<bereich>.xml`, Schlüssel mit Präfix `<bereich>_`.
 - Ausnahme: Die Sätze der Erinnerung stehen in `:core` (`ReminderText`), weil sie eine Nachricht an andere sind und dort ohne Android getestet werden.
-- Hilt-Module liegen im Paket ihres Bereichs, kein gemeinsames Sammelmodul.
+- Hilt-Module liegen im Paket ihres Bereichs, kein gemeinsames Sammelmodul. `DatabaseModule` steht für sich, damit Tests nur die Datenbank austauschen können.
 - Das Datenbankschema Version 1 ist mit dem Datenbank-Ticket fertig. Spätere Änderungen brauchen Version 2 samt Migration und Migrationstest.
 
 ## Tests
@@ -355,4 +365,8 @@ object RelativeDate {
 - `:core`: JUnit 4 und Truth.
 - Room, Repositories, ViewModels, Worker: Robolectric mit In-Memory-Datenbank, Coroutines-Test, Turbine.
 - Oberfläche: Compose-Test unter Robolectric, dazu je Bildschirm mindestens ein Roborazzi-Bild (dunkel und hell) unter `app/src/test/screenshots/<bereich>_<zustand>.png`. Das Bild selbst ansehen und mit der Bildvorlage vergleichen.
+- `FullJourneyTest` führt mit echter Datenbank und verstellbarer Uhr durch die ganze App, von der ersten Person bis „Quitt!“.
+- `AccessibilityTest` prüft alle Seiten bei 100 % und 200 % Schrift auf stumme Bedienelemente und Berührungsflächen, die sich überdecken; `ContrastTest` rechnet die Farbpaare aus `Color.kt` nach.
+- Auf Datenbank und ViewModel warten Tests mit `await` aus `app/src/test/…/Await.kt`. ViewModels, die ihren Zustand in `mutableStateOf` halten, laufen dabei auf der Hauptschleife, nicht auf `UnconfinedTestDispatcher`: Dort überschreiben sich gleichzeitige Antworten der Datenbank.
+- `pwsh scripts/make-boards.ps1` setzt die Bilder zu den Tafeln unter `docs/images` zusammen.
 - CI vergleicht die Bilder nicht pixelgenau, weil Windows und Linux Schrift verschieden glätten. Sie dienen der Sichtprüfung.

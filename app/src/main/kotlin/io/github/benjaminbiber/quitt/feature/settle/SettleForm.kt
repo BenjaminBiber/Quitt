@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.feature.person.firstName
 import io.github.benjaminbiber.quitt.ui.components.AmountKeypad
+import io.github.benjaminbiber.quitt.ui.components.DateDialog
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
 import io.github.benjaminbiber.quitt.ui.components.QuittChip
@@ -158,14 +159,14 @@ private fun Details(input: SettleState.Input, actions: SettleActions) {
         )
     }
     if (pickDate) {
-        SettleDateDialog(
+        DateDialog(
             date = input.date,
-            today = input.today,
-            onPick = {
+            onDate = {
                 pickDate = false
                 actions.selectDate(it)
             },
             onDismiss = { pickDate = false },
+            latest = input.today,
         )
     }
 }

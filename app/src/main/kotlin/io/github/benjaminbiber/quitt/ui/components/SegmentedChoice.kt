@@ -2,8 +2,11 @@ package io.github.benjaminbiber.quitt.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -32,6 +35,7 @@ fun SegmentedChoice(options: List<String>, selected: Int, onSelect: (Int) -> Uni
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .clip(MaterialTheme.shapes.medium)
             .background(scheme.surfaceContainer)
             .selectableGroup(),
@@ -41,6 +45,7 @@ fun SegmentedChoice(options: List<String>, selected: Int, onSelect: (Int) -> Uni
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .fillMaxHeight()
                     .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(index) })
                     .padding(
                         start = if (index == 0) OUTER else INNER,
@@ -52,6 +57,7 @@ fun SegmentedChoice(options: List<String>, selected: Int, onSelect: (Int) -> Uni
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .fillMaxHeight()
                         .heightIn(min = 40.dp)
                         .clip(SegmentShape)
                         .background(if (isSelected) scheme.primary else Color.Transparent)

@@ -1,21 +1,22 @@
-<p align="center"><img src="docs/design/mockup.png" alt="Entwurf der wichtigsten Bildschirme von Quitt" width="720"></p>
+<p align="center"><img src="docs/images/readme.png" alt="Vier Bildschirme von Quitt: Übersicht mit Waage, Person, Anschreiben und „Quitt!“" width="860"></p>
 
 # Quitt
 
 Wer schuldet wem was, bis ihr quitt seid. Eine Android-App für ausgelegte Pizzen, geteilte Abos und das Benzingeld vom letzten Wochenende.
 
-> **Stand:** im Aufbau. Das Bild zeigt den Entwurf, nicht die fertige App.
+## Was sie kann
 
-## Was sie können wird
-
-- **Anschreiben** in Sekunden: Betrag tippen, Person aus den Kontakten wählen, fertig.
+- **Anschreiben** in Sekunden: Betrag tippen, Person aus den Kontakten wählen oder nur mit Namen anlegen, fertig.
 - **Teilen** mit mehreren, gleichmäßig, nach Anteilen oder mit festen Beträgen, auf den Cent genau.
 - **Daueraufträge** für alles, was sich wiederholt: automatisch gebucht oder mit kurzer Rückfrage. (Gebucht wird in der App, Geld überweist sie nicht.)
-- **Erinnern** mit fertigem Text und GiroCode, den die Banking-App der anderen scannt.
+- **Erinnern** mit fertigem Text, PayPal-Link und GiroCode, den die Banking-App der anderen scannt.
 - **Quitt machen**, ganz oder in Raten.
-- Widget, App-Sperre, Sicherung als Datei, Auswertung nach Monat und Kategorie.
+- **Auswertung** nach Monat und Kategorie.
+- Dazu ein Widget, eine App-Sperre, helles und dunkles Design, eine Sicherung als Datei und ein CSV-Export.
 
 **Deine Daten bleiben auf dem Handy.** Quitt hat keine Internet-Berechtigung, kein Konto und keine Werbung.
+
+Alle Bildschirme: [dunkel](docs/images/board-dark.png) · [hell](docs/images/board-light.png) · [mit Schriftgröße 200 %](docs/images/board-font200.png)
 
 Einzelheiten: [Anforderungen](docs/spec.md) · [Gestaltung](docs/design.md) · [Aufbau](docs/architecture.md)
 
@@ -31,6 +32,10 @@ Nötig sind JDK 17 und das Android-SDK mit Plattform 37.2.
 ./gradlew :app:assembleDebug
 ./gradlew ktlintCheck :core:test :app:testDebugUnitTest :app:lintDebug
 ```
+
+Die Debug-App füllt sich auf Wunsch mit erfundenen Personen und Buchungen: **Einstellungen → Über Quitt**, fünfmal auf die Version tippen. Das geht nur, solange die App leer ist, und fehlt in der Release-App.
+
+Die Bilder oben stammen aus den Tests: `./gradlew :app:recordRoborazziDebug`, danach `pwsh scripts/make-boards.ps1`.
 
 ## Release erstellen
 

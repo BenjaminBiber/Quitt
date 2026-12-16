@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Meldungen zu den Beispieldaten; nur im Debug-Build. -->
+<resources>
+    <string name="demo_loaded">Beispieldaten sind drin.</string>
+    <string name="demo_not_empty">Beispieldaten gibt es nur für eine leere App.</string>
+</resources>

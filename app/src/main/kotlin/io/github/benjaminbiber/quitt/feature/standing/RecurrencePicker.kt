@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.recurrence.Frequency
-import io.github.benjaminbiber.quitt.feature.entry.EntryDateDialog
+import io.github.benjaminbiber.quitt.ui.components.DateDialog
 import io.github.benjaminbiber.quitt.ui.components.QuittChip
 import io.github.benjaminbiber.quitt.ui.components.SegmentedChoice
 import java.time.LocalDate
@@ -172,7 +172,7 @@ private fun DateChip(date: LocalDate, onDate: (LocalDate) -> Unit) {
         leading = { Icon(Icons.Rounded.CalendarToday, contentDescription = null, Modifier.size(18.dp)) },
     )
     if (pick) {
-        EntryDateDialog(
+        DateDialog(
             date = date,
             onDate = {
                 pick = false

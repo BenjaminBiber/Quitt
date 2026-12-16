@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
@@ -51,7 +52,8 @@ internal fun OverviewHeader(total: Money, incoming: Money, outgoing: Money) {
 
 @Composable
 private fun Subtotal(amount: Money, label: Int) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    // Betrag und Wort gehören zusammen, TalkBack liest sie in einem Zug.
+    Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         AmountText(amount, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold))
         Text(
             text = stringResource(label),

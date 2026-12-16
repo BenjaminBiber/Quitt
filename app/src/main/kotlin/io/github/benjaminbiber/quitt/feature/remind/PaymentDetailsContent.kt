@@ -25,6 +25,7 @@ import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.feature.person.isLargeFont
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
+import io.github.benjaminbiber.quitt.ui.components.quittFieldColors
 
 /** Zustandslose Seite „Zahlungsdaten“, auch für Bilder und Tests. Ohne [form] wird noch geladen. */
 @Composable
@@ -47,7 +48,7 @@ fun PaymentDetailsContent(
                 modifier = Modifier
                     .imePadding()
                     .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp)
                     .fillMaxWidth()
                     .heightIn(min = 58.dp),
             )
@@ -122,6 +123,7 @@ private fun Field(
         // Bei großer Schrift passt eine IBAN nicht in eine Zeile.
         singleLine = !isLargeFont(),
         shape = MaterialTheme.shapes.medium,
+        colors = quittFieldColors(),
         modifier = Modifier.fillMaxWidth(),
     )
 }

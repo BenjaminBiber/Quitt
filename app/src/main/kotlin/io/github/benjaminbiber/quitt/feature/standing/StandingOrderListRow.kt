@@ -10,19 +10,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.ui.components.AmountText
 import io.github.benjaminbiber.quitt.ui.components.DateTile
+import io.github.benjaminbiber.quitt.ui.components.rowAmountStyle
 import io.github.benjaminbiber.quitt.ui.format.recurrenceText
 import java.util.Locale
-
-/** Deckkraft für pausierte und beendete Aufträge. */
-private const val MUTED_ALPHA = 0.6f
 
 /** Zeile: Kalenderblatt mit dem nächsten Termin, Titel, „Jonas, jeden Monat am 1.“, Betrag mit Vorzeichen. */
 @Composable
@@ -35,23 +31,24 @@ internal fun StandingOrderListRow(item: StandingOrderItem, muted: Boolean, onCli
             amount = item.order.amount,
             signed = true,
             neutral = muted,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontFamily = MaterialTheme.typography.headlineSmall.fontFamily,
-                fontWeight = FontWeight.Bold,
-            ),
+            style = rowAmountStyle(),
         )
     }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 8.dp)
-            .alpha(if (muted) MUTED_ALPHA else 1f),
+            .padding(horizontal = 24.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DateTile(item.date)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Text(item.order.title, style = MaterialTheme.typography.titleMedium)
+            // Pausierte und beendete Aufträge sind grau, aber nicht durchscheinend: Sonst reicht der Kontrast nicht.
+            Text(
+                text = item.order.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
             Text(
                 text = if (item.personName.isEmpty()) {
                     rhythm

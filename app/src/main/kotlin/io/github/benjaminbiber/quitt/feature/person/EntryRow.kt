@@ -34,6 +34,7 @@ import io.github.benjaminbiber.quitt.core.ledger.EntryKind
 import io.github.benjaminbiber.quitt.data.model.Entry
 import io.github.benjaminbiber.quitt.ui.components.AmountText
 import io.github.benjaminbiber.quitt.ui.components.icon
+import io.github.benjaminbiber.quitt.ui.components.rowAmountStyle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -54,19 +55,25 @@ internal fun EntryRow(
     val state = rememberSwipeToDismissBoxState()
     SwipeToDismissBox(
         state = state,
-        modifier = modifier.semantics {
-            customActions = listOf(
-                CustomAccessibilityAction(deleteLabel) {
-                    onDelete()
-                    true
-                },
-            )
-        },
+        modifier = modifier,
         enableDismissFromStartToEnd = false,
         onDismiss = { value -> if (value == SwipeToDismissBoxValue.EndToStart) onDelete() },
         backgroundContent = { DeleteBackground() },
     ) {
-        EntryContent(entry, today, onClick)
+        // Aktion und Text in einem Knoten, sonst bietet TalkBack „Löschen“ auf einer stummen Fläche an.
+        EntryContent(
+            entry = entry,
+            today = today,
+            onClick = onClick,
+            modifier = Modifier.semantics(mergeDescendants = true) {
+                customActions = listOf(
+                    CustomAccessibilityAction(deleteLabel) {
+                        onDelete()
+                        true
+                    },
+                )
+            },
+        )
     }
 }
 
@@ -88,7 +95,7 @@ private fun DeleteBackground() {
 }
 
 @Composable
-private fun EntryContent(entry: Entry, today: LocalDate, onClick: (() -> Unit)?) {
+private fun EntryContent(entry: Entry, today: LocalDate, onClick: (() -> Unit)?, modifier: Modifier) {
     val repayment = entry.kind == EntryKind.REPAYMENT
     val icon = when {
         repayment -> Icons.Rounded.Check
@@ -108,15 +115,15 @@ private fun EntryContent(entry: Entry, today: LocalDate, onClick: (() -> Unit)?)
             amount = entry.amount,
             signed = true,
             neutral = repayment,
-            style = MaterialTheme.typography.titleLarge,
+            style = rowAmountStyle(),
         )
     }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 24.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -130,7 +137,7 @@ private fun EntryContent(entry: Entry, today: LocalDate, onClick: (() -> Unit)?)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text(
                 text = entry.title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

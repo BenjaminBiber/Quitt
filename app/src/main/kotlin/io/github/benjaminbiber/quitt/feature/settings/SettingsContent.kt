@@ -66,7 +66,7 @@ internal fun SettingsContent(state: SettingsState?, lockError: String?, version:
             SectionLabel(stringResource(R.string.settings_data))
             LinkRow(stringResource(R.string.settings_backup), actions.onBackup)
 
-            AboutSection(version, actions.onSource, actions.onLicenses)
+            AboutSection(version, actions)
         }
     }
 }

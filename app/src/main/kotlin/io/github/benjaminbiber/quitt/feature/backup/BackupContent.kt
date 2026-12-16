@@ -15,7 +15,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -25,6 +24,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
+import io.github.benjaminbiber.quitt.ui.components.DialogButton
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
 import io.github.benjaminbiber.quitt.ui.components.QuittButtonStyle
@@ -110,11 +110,9 @@ private fun PreviewDialog(preview: BackupPreview, actions: BackupActions) {
         title = { Text(stringResource(R.string.backup_preview_title)) },
         text = { Text(stringResource(R.string.backup_preview_text, persons, entries, preview.date)) },
         confirmButton = {
-            TextButton(onClick = actions.onConfirm) { Text(stringResource(R.string.backup_preview_confirm)) }
+            DialogButton(stringResource(R.string.backup_preview_confirm), actions.onConfirm)
         },
-        dismissButton = {
-            TextButton(onClick = actions.onCancel) { Text(stringResource(R.string.backup_preview_cancel)) }
-        },
+        dismissButton = { DialogButton(stringResource(R.string.backup_preview_cancel), actions.onCancel) },
     )
 }
 

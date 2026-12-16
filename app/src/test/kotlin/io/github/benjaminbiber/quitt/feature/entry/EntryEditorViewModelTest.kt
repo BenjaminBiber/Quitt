@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.entry
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.money.AmountInput
 import io.github.benjaminbiber.quitt.core.money.Money
@@ -21,21 +22,13 @@ import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
 import io.github.benjaminbiber.quitt.feature.standing.RecurrenceEndKind
 import io.github.benjaminbiber.quitt.feature.standing.RecurrenceInput
 import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class EntryEditorViewModelTest {
     private lateinit var db: QuittDatabase
@@ -47,7 +40,6 @@ class EntryEditorViewModelTest {
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
         db = inMemoryDatabase()
         persons = RoomPersonRepository(db, Fixtures.clock)
         entries = RoomEntryRepository(db, Fixtures.clock)
@@ -59,7 +51,6 @@ class EntryEditorViewModelTest {
     @After
     fun tearDown() {
         db.close()
-        Dispatchers.resetMain()
     }
 
     private fun viewModel(
@@ -68,10 +59,7 @@ class EntryEditorViewModelTest {
         handle: SavedStateHandle = SavedStateHandle(),
     ) = EntryEditorViewModel(persons, entries, orders, processor, Fixtures.clock, handle, person, entry) { it.name }
 
-    private suspend fun EntryEditorViewModel.await(check: (EntryEditorState) -> Boolean) = withTimeout(5_000) {
-        while (!check(state)) delay(5)
-        state
-    }
+    private suspend fun EntryEditorViewModel.await(check: (EntryEditorState) -> Boolean) = await({ state }, check)
 
     private suspend fun entriesOf(id: PersonId) = entries.observeForPerson(id).first()
 

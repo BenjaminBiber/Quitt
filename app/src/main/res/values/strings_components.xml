@@ -20,6 +20,10 @@
     <!-- „Handyvertrag, gestern“ unter dem Namen einer Person -->
     <string name="components_last_entry">%1$s, %2$s</string>
 
+    <!-- Kalender -->
+    <string name="components_date_ok">Übernehmen</string>
+    <string name="components_date_cancel">Abbrechen</string>
+
     <!-- Kategorien -->
     <string name="components_category_food">Essen</string>
     <string name="components_category_groceries">Einkauf</string>

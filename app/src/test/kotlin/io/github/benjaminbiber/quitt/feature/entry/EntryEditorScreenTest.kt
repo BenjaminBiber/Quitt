@@ -1,6 +1,5 @@
 package io.github.benjaminbiber.quitt.feature.entry
 
-import android.os.Looper
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -19,6 +18,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
@@ -40,7 +40,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Die Seite mit echtem ViewModel und Datenbank, bedient wie mit dem Finger. */
@@ -88,11 +87,7 @@ class EntryEditorScreenTest {
         await { viewModel.state.people.isNotEmpty() && viewModel.state.status == EditorStatus.READY }
     }
 
-    /** Antworten der Datenbank kommen über den Looper der Hauptschleife, den `waitUntil` nicht abarbeitet. */
-    private fun await(condition: () -> Boolean) = compose.waitUntil(WAIT) {
-        shadowOf(Looper.getMainLooper()).idle()
-        condition()
-    }
+    private fun await(condition: () -> Boolean) = compose.await(condition = condition)
 
     private fun entriesOf(id: PersonId): List<Entry> = runBlocking { entries.observeForPerson(id).first() }
 
@@ -134,9 +129,9 @@ class EntryEditorScreenTest {
         type("8")
 
         compose.onNode(button("Wiederholen")).performScrollTo().performClick()
-        compose.waitUntil(WAIT) { compose.onAllNodes(button("Nicht wiederholen")).fetchSemanticsNodes().isNotEmpty() }
+        await { compose.onAllNodes(button("Nicht wiederholen")).fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodes(button("Wiederholen"))[1].performClick()
-        compose.waitUntil(WAIT) { compose.onAllNodesWithText("Jeden Monat am 16.").fetchSemanticsNodes().isNotEmpty() }
+        await { compose.onAllNodesWithText("Jeden Monat am 16.").fetchSemanticsNodes().isNotEmpty() }
         save()
 
         val tom = entriesOf(people.tom)
@@ -198,9 +193,9 @@ class EntryEditorScreenTest {
     }
 
     @Test
-    fun `beim Tippen der Notiz weicht der Ziffernblock`() {
+    fun `beim Tippen des Titels weicht der Ziffernblock`() {
         start(person = people.lena)
-        compose.onNodeWithText("Notiz").performClick()
+        compose.onNodeWithText("Titel").performClick()
         compose.onNode(button("7")).assertDoesNotExist()
 
         compose.onNode(hasSetTextAction()).performTextInput("Pizza")
@@ -247,16 +242,12 @@ class EntryEditorScreenTest {
         val restoration = StateRestorationTester(compose)
         restoration.setContent { QuittTheme(darkTheme = true) { EntryEditorPage(viewModel, navigator) } }
         type("12,5")
-        compose.onNodeWithText("Notiz").performClick()
+        compose.onNodeWithText("Titel").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("Kino")
 
         restoration.emulateSavedInstanceStateRestore()
 
         compose.onNodeWithText("12,5 €").assertIsDisplayed()
         compose.onNode(hasSetTextAction() and hasText("Kino")).assertIsDisplayed()
-    }
-
-    private companion object {
-        const val WAIT = 5_000L
     }
 }

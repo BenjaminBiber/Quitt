@@ -1,0 +1,94 @@
+package io.github.benjaminbiber.quitt.demo
+
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.benjaminbiber.quitt.R
+import io.github.benjaminbiber.quitt.core.ledger.Category
+import io.github.benjaminbiber.quitt.core.ledger.EntryKind
+import io.github.benjaminbiber.quitt.core.money.Money
+import io.github.benjaminbiber.quitt.core.recurrence.Frequency
+import io.github.benjaminbiber.quitt.core.recurrence.Recurrence
+import io.github.benjaminbiber.quitt.data.model.BookingMode
+import io.github.benjaminbiber.quitt.data.model.NewEntry
+import io.github.benjaminbiber.quitt.data.model.NewStandingOrder
+import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.model.SplitInfo
+import io.github.benjaminbiber.quitt.data.repo.EntryRepository
+import io.github.benjaminbiber.quitt.data.repo.PersonRepository
+import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
+import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
+import java.time.Clock
+import java.time.LocalDate
+import java.time.MonthDay
+import javax.inject.Inject
+import kotlinx.coroutines.flow.first
+
+/**
+ * Personen und Beträge der Bildvorlage, alle erfunden: Lena 96,40 €, Jonas 91,30 €, Tom −39,50 €, Anna ist quitt.
+ * Die Daten richten sich nach heute. Gibt es schon jemanden in der App, ändert sich nichts.
+ */
+class DemoData @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val persons: PersonRepository,
+    private val entries: EntryRepository,
+    private val orders: StandingOrderRepository,
+    private val processor: StandingOrderProcessor,
+    private val clock: Clock,
+) : DemoDataLoader {
+    override suspend fun load(): String {
+        if (persons.observeAll(includeArchived = true).first().isNotEmpty()) {
+            return context.getString(R.string.demo_not_empty)
+        }
+        val today = LocalDate.now(clock)
+        val lena = persons.create("Lena Maurer")
+        val jonas = persons.create("Jonas Seidl")
+        val tom = persons.create("Tom Kern")
+        val anna = persons.create("Anna Roth")
+        val cabin = SplitInfo("demo-huette", Money.of(249, 60), partyCount = 4)
+        entries.add(
+            listOf(
+                expense(lena, Money.of(42), "Festivalticket", Category.LEISURE, today.minusDays(19)),
+                repayment(lena, Money.of(-20), today.minusDays(13)),
+                expense(lena, Money.of(62, 40), "Hüttenwochenende", Category.TRAVEL, today.minusDays(4), cabin),
+                expense(jonas, Money.of(86, 81), "Pizzaabend", Category.FOOD, today.minusDays(26)),
+                expense(tom, Money.of(-39, 50), "Konzertkarte", Category.LEISURE, today.minusDays(18)),
+                expense(anna, Money.of(24), "Geburtstagsgeschenk", Category.GIFT, today.minusDays(30)),
+                repayment(anna, Money.of(-24), today.minusDays(9)),
+            ),
+        )
+        val firstOfMonth = today.withDayOfMonth(1)
+        val endOfMonth = generateSequence(today.plusDays(1)) { it.plusDays(1) }.first { it.dayOfMonth == 31 }
+        val club = MonthDay.of(3, 3).atYear(today.year).let { if (it > today) it else it.plusYears(1) }
+        orders.add(order(lena, Money.of(12), "Handyvertrag", Category.SUBSCRIPTION, today.minusDays(1)))
+        orders.add(order(jonas, Money.of(4, 49), "Netflix", Category.SUBSCRIPTION, firstOfMonth))
+        orders.add(order(tom, Money.of(-10), "Garage", Category.HOME, endOfMonth))
+        orders.add(order(anna, Money.of(60), "Vereinsbeitrag", Category.LEISURE, club, Frequency.YEARLY))
+        orders.add(
+            order(tom, Money.of(15), "Sprit zur Arbeit", Category.TRAVEL, today).copy(mode = BookingMode.ASK),
+        )
+        // Bucht Handyvertrag und Netflix, „Sprit zur Arbeit“ wartet auf eine Antwort.
+        processor.run()
+        return context.getString(R.string.demo_loaded)
+    }
+
+    private fun expense(
+        person: PersonId,
+        amount: Money,
+        title: String,
+        category: Category,
+        date: LocalDate,
+        split: SplitInfo? = null,
+    ) = NewEntry(person, EntryKind.EXPENSE, amount, title, category, date, split, null, null)
+
+    private fun repayment(person: PersonId, amount: Money, date: LocalDate) =
+        NewEntry(person, EntryKind.REPAYMENT, amount, "Rückzahlung", Category.OTHER, date, null, null, null)
+
+    private fun order(
+        person: PersonId,
+        amount: Money,
+        title: String,
+        category: Category,
+        start: LocalDate,
+        frequency: Frequency = Frequency.MONTHLY,
+    ) = NewStandingOrder(person, amount, title, category, Recurrence(start, frequency), BookingMode.AUTOMATIC)
+}

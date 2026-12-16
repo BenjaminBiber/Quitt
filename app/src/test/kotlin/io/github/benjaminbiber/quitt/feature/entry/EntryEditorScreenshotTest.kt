@@ -1,12 +1,16 @@
 package io.github.benjaminbiber.quitt.feature.entry
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import org.junit.Rule
@@ -30,12 +34,14 @@ class EntryEditorScreenshotTest(private val theme: String) {
         compose.onRoot().captureRoboImage("src/test/screenshots/entry_${name}_$theme.png")
     }
 
-    private fun page(name: String, state: EntryEditorState, prepare: () -> Unit = {}) =
-        capture(name, prepare) { EntryEditorContent(state, EntryEditorActions()) }
+    private fun page(name: String, state: EntryEditorState, prepare: () -> Unit = {}) = capture(name, prepare) {
+        EntryEditorContent(state, EntryEditorActions(onRepeat = if (state.editing) null else ({})))
+    }
 
+    /** Der Abstand oben steht für den Griff des Blatts. */
     private fun sheet(name: String, state: EntryEditorState) = capture(name) {
         Surface(color = MaterialTheme.colorScheme.background) {
-            SplitSheetContent(state, onChange = {}, onDone = {})
+            Box(Modifier.padding(top = 24.dp)) { SplitSheetContent(state, onChange = {}, onDone = {}) }
         }
     }
 
@@ -55,7 +61,7 @@ class EntryEditorScreenshotTest(private val theme: String) {
     fun aendern() = page("edit", EntrySamples.editing)
 
     @Test
-    fun notizTippen() = page("note", EntrySamples.single) { compose.onNodeWithText("Notiz").performClick() }
+    fun titelTippen() = page("title", EntrySamples.single) { compose.onNodeWithText("Titel").performClick() }
 
     @Test
     fun blattGleich() = sheet("sheet_equal", EntrySamples.mockup)

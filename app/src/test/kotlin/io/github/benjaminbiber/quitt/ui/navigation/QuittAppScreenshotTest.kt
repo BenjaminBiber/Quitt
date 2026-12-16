@@ -1,11 +1,13 @@
 package io.github.benjaminbiber.quitt.ui.navigation
 
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.benjaminbiber.quitt.await
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import org.junit.Rule
 import org.junit.Test
@@ -28,6 +30,11 @@ class QuittAppScreenshotTest {
             QuittTheme(darkTheme = dark) { QuittApp(navController = navController) }
         }
         if (route != null) compose.runOnIdle { navController.navigate(route) }
+        // Erst wenn Datenbank und Einstellungen geantwortet haben, steht etwas auf der Seite.
+        val loaded = if (route == null) "Noch nichts angeschrieben" else "Aussehen"
+        compose.await {
+            compose.onAllNodes(hasText(loaded, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

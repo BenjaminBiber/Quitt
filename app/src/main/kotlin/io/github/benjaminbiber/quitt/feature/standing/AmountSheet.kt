@@ -33,6 +33,7 @@ import io.github.benjaminbiber.quitt.core.money.AmountInput
 import io.github.benjaminbiber.quitt.core.money.AmountKey
 import io.github.benjaminbiber.quitt.ui.components.AmountKeypad
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
+import io.github.benjaminbiber.quitt.ui.components.spokenAmount
 import kotlinx.coroutines.launch
 
 private const val NBSP = ' '
@@ -60,7 +61,7 @@ internal fun AmountField(amount: AmountInput, onClick: () -> Unit) {
 @Composable
 private fun AmountDisplay(amount: AmountInput) {
     val style = MaterialTheme.typography.displayMedium
-    val spoken = amount.money.format()
+    val spoken = spokenAmount(amount.money, signed = false)
     Text(
         text = "${amount.display.ifEmpty { "0" }}$NBSP${stringResource(R.string.standing_editor_currency)}",
         modifier = Modifier

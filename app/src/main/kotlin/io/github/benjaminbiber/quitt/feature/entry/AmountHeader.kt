@@ -51,7 +51,7 @@ private fun TypedAmount(state: EntryEditorState) {
     val style = MaterialTheme.typography.displayLarge
     Text(
         text = "${amount.display}$NBSP${stringResource(R.string.entry_currency)}",
-        // Antippen holt den Ziffernblock zurück, wenn gerade die Notiz getippt wird.
+        // Antippen holt den Ziffernblock zurück, wenn gerade der Titel getippt wird.
         modifier = Modifier
             .fillMaxWidth()
             .clickable(remember { MutableInteractionSource() }, indication = null) { focus.clearFocus() }

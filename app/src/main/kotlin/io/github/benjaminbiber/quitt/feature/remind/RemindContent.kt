@@ -40,6 +40,7 @@ import io.github.benjaminbiber.quitt.ui.components.QuittButton
 import io.github.benjaminbiber.quitt.ui.components.QuittButtonStyle
 import io.github.benjaminbiber.quitt.ui.components.QuittChip
 import io.github.benjaminbiber.quitt.ui.components.SegmentedChoice
+import io.github.benjaminbiber.quitt.ui.components.quittFieldColors
 
 /** Zustandslose Seite „Erinnern“, auch für Bilder und Tests. [giroCode] ist das Bild zu `state.giroCode`. */
 @Composable
@@ -67,7 +68,7 @@ fun RemindContent(
                 modifier = Modifier
                     .imePadding()
                     .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp)
                     .fillMaxWidth()
                     .heightIn(min = 58.dp),
             )
@@ -88,6 +89,7 @@ fun RemindContent(
                     onValueChange = actions.editText,
                     label = { Text(stringResource(R.string.remind_message, loaded.reminder.name)) },
                     shape = MaterialTheme.shapes.medium,
+                    colors = quittFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (editedText != null) {

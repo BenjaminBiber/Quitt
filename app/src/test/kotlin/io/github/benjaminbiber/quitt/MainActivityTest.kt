@@ -80,7 +80,7 @@ class MainActivityTest {
         if (deepLink != null) setAction(Intent.ACTION_VIEW).setData(deepLink.toUri())
     }
 
-    private fun waitFor(text: String) = compose.waitUntil(10_000) {
+    private fun waitFor(text: String) = compose.await {
         compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
     }
 
@@ -164,11 +164,11 @@ class MainActivityTest {
         assertThat(isSecure()).isFalse()
 
         runBlocking { lock.enable() }
-        compose.waitUntil(10_000) { isSecure() }
+        compose.await { isSecure() }
         compose.onNodeWithText("Entsperren").assertDoesNotExist()
 
         runBlocking { lock.disable() }
-        compose.waitUntil(10_000) { !isSecure() }
+        compose.await { !isSecure() }
     }
 
     @Test
@@ -228,7 +228,7 @@ class MainActivityTest {
 
         compose.onNodeWithText("Hell").performClick()
 
-        compose.waitUntil(10_000) { hasDarkStatusBarIcons() }
+        compose.await { hasDarkStatusBarIcons() }
         assertThat(runBlocking { repository.settings.first() }.theme).isEqualTo(ThemeMode.LIGHT)
     }
 

@@ -115,6 +115,11 @@ internal val DarkColors = darkColorScheme(
     outlineVariant = Color(0xFF363E31),
     error = Color(0xFFFFB4A6),
     onError = Color(0xFF5C1206),
+    errorContainer = Color(0xFF6B2014),
+    onErrorContainer = Color(0xFFFFDAD2),
+    inverseSurface = Color(0xFFE6ECDF),
+    inverseOnSurface = Color(0xFF161A14),
+    inversePrimary = QuitteDunkel,
 )
 
 internal val LightColors = lightColorScheme(
@@ -143,4 +148,9 @@ internal val LightColors = lightColorScheme(
     outlineVariant = Color(0xFFCBD4C1),
     error = Color(0xFFA8321C),
     onError = Color.White,
+    errorContainer = Color(0xFFFFDAD2),
+    onErrorContainer = Color(0xFF5C1206),
+    inverseSurface = Color(0xFF242B21),
+    inverseOnSurface = Color(0xFFF0F3EB),
+    inversePrimary = Quitte,
 )

@@ -2,10 +2,9 @@ package io.github.benjaminbiber.quitt.feature.insights
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -73,8 +72,9 @@ internal fun InsightsPage(
 
 @Composable
 private fun PeriodChips(period: InsightsPeriod, onPeriod: (InsightsPeriod) -> Unit) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+    // Umbrechen statt wischen: Der dritte Zeitraum wäre sonst angeschnitten.
+    FlowRow(
+        modifier = Modifier.padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         InsightsPeriod.entries.forEach { option ->

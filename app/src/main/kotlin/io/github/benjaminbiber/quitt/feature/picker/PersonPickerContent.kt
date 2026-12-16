@@ -25,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,12 +40,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
+import io.github.benjaminbiber.quitt.ui.components.DialogButton
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
 import io.github.benjaminbiber.quitt.ui.components.PersonAvatar
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
 import io.github.benjaminbiber.quitt.ui.components.QuittButtonStyle
 import io.github.benjaminbiber.quitt.ui.components.QuittChip
 import io.github.benjaminbiber.quitt.ui.components.SectionLabel
+import io.github.benjaminbiber.quitt.ui.components.quittFieldColors
+import io.github.benjaminbiber.quitt.ui.theme.balanceColors
 
 internal const val PICKER_SEARCH = "picker_search"
 
@@ -72,7 +74,7 @@ fun PersonPickerContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.navigationBars)
-                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp)
                         .heightIn(min = 58.dp),
                 )
             }
@@ -125,6 +127,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
+        colors = quittFieldColors(),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -159,14 +162,14 @@ private fun CreateRow(name: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp)
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 24.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Icon(Icons.Rounded.Add, contentDescription = null, tint = MaterialTheme.balanceColors.incomingText)
         Text(
             text = stringResource(R.string.picker_create, name),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.balanceColors.incomingText,
             modifier = Modifier.padding(start = 16.dp),
         )
     }
@@ -227,7 +230,7 @@ private fun PickerRow(item: PickerItem, selected: Boolean, onClick: (PickerItem)
             .clickable(role = Role.Button) { onClick(item) }
             .semantics { if (selected) stateDescription = selectedText }
             .heightIn(min = 64.dp)
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 24.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PersonAvatar(item.name, item.photoUri)
@@ -240,7 +243,7 @@ private fun PickerRow(item: PickerItem, selected: Boolean, onClick: (PickerItem)
             item.phone?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -249,7 +252,7 @@ private fun PickerRow(item: PickerItem, selected: Boolean, onClick: (PickerItem)
             Icon(
                 Icons.Rounded.CheckCircle,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.balanceColors.incomingText,
                 modifier = Modifier.size(24.dp),
             )
         }
@@ -268,15 +271,13 @@ private fun NameDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
                 onValueChange = { name = it },
                 label = { Text(stringResource(R.string.picker_name_label)) },
                 singleLine = true,
+                shape = MaterialTheme.shapes.medium,
+                colors = quittFieldColors(),
             )
         },
         confirmButton = {
-            TextButton(onClick = { onCreate(name) }, enabled = name.isNotBlank()) {
-                Text(stringResource(R.string.picker_name_create))
-            }
+            DialogButton(stringResource(R.string.picker_name_create), { onCreate(name) }, enabled = name.isNotBlank())
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.picker_name_cancel)) }
-        },
+        dismissButton = { DialogButton(stringResource(R.string.picker_name_cancel), onDismiss) },
     )
 }

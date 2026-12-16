@@ -1,13 +1,17 @@
 package io.github.benjaminbiber.quitt.feature.standing
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.money.AmountInput
@@ -98,13 +102,16 @@ class StandingScreenshotTest(private val theme: String) {
 
     @Test
     fun wiederholenBeimAnschreiben() = capture("repeat_sheet") {
+        // Der Abstand oben steht für den Griff des Blatts.
         Surface(color = MaterialTheme.colorScheme.background) {
-            RepeatSheetContent(
-                initial = RecurrenceInput(start = StandingSamples.today, end = RecurrenceEndKind.AFTER),
-                today = StandingSamples.today,
-                onApply = {},
-                onRemove = {},
-            )
+            Box(Modifier.padding(top = 24.dp)) {
+                RepeatSheetContent(
+                    initial = RecurrenceInput(start = StandingSamples.today, end = RecurrenceEndKind.AFTER),
+                    today = StandingSamples.today,
+                    onApply = {},
+                    onRemove = {},
+                )
+            }
         }
     }
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,7 +25,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.data.model.BookingMode
-import io.github.benjaminbiber.quitt.feature.entry.entryFieldColors
+import io.github.benjaminbiber.quitt.ui.components.quittFieldColors
+import io.github.benjaminbiber.quitt.ui.theme.balanceColors
 
 private const val MAX_TITLE = 80
 
@@ -40,7 +42,7 @@ internal fun OrderTitleField(title: String, onTitle: (String) -> Unit) {
         placeholder = { Text(stringResource(R.string.standing_editor_title_hint)) },
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
-        colors = entryFieldColors(),
+        colors = quittFieldColors(),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done,
@@ -78,7 +80,12 @@ private fun ModeOption(selected: Boolean, title: Int, text: Int, onClick: () -> 
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(horizontal = 8.dp))
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            modifier = Modifier.padding(horizontal = 8.dp),
+            colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.balanceColors.incomingText),
+        )
         Column(Modifier.padding(start = 8.dp, end = 8.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
             Text(
