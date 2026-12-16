@@ -18,11 +18,12 @@ Definiert in `ui/theme/Color.kt`, nirgends sonst Hex-Werte. Ausnahme sind Ressou
 |---|---|---|
 | Quitte | `colorScheme.primary`, `balanceColors.incoming` | Hauptknopf, Auswahl, „du bekommst“ als Fläche |
 | Quitte als Text | `balanceColors.incomingText` | Beträge, die du bekommst (im hellen Design dunkler, wegen Kontrast) |
-| Pflaume | `balanceColors.outgoing`, `outgoingText` | Beträge, die du schuldest |
+| Pflaume | `balanceColors.outgoing`, `outgoingText` | Beträge, die du schuldest, sonst nichts. Material nimmt sie (`secondary`) für manche Bausteine als Voreinstellung, dann die Farben selbst setzen |
 | Blatt | `balanceColors.leaf` | Blätter der Früchte, sparsam |
 | Frucht | `balanceColors.stem`, `furrow`, `incomingPale`, `outgoingStrong` | Stiel, Furche der Pflaume; blasse Quitte und kräftige Pflaume für die Waage auf Gelb („Quitt!“) |
 | Initialen | `AvatarPalette`, `AvatarInk` in `Color.kt` | Acht ruhige Hintergründe für Personen ohne Foto, stabil aus dem Namen gewählt; Schrift darauf mit mindestens 4,5 : 1 Kontrast |
 | Hintergrund / Flächen | `background`, `surfaceContainer`, `surfaceContainerHigh` | Grünschwarz bzw. Grünweiß, zwei Stufen darüber |
+| Untere Leiste | `surfaceContainer`, `surfaceContainerHigh`, `onSurface`, `onSurfaceVariant` | Fläche, Markierung hinter dem Symbol, aktiver Reiter, übrige Reiter |
 
 Text hat in beiden Designs mindestens 4,5 : 1 Kontrast, `ContrastTest` rechnet das nach. Quittengelb (`primary`) ist deshalb nie Schriftfarbe auf hellem Grund: Dialogknöpfe, Links und Auswahlzeichen nehmen `incomingText`, Textfelder bleiben in den ruhigen Grautönen (`quittFieldColors()`). Der gewählte Reiter unten steht in `onSurface`; Violett heißt nur „du schuldest“. Pausierte und beendete Daueraufträge sind in `onSurfaceVariant` gesetzt, nicht durchscheinend.
 

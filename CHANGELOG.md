@@ -21,5 +21,6 @@ Die erste Version.
 - Ein Widget zeigt auf dem Startbildschirm, was unterm Strich bleibt und wo am meisten offen ist. Über sein Plus oder einen langen Druck auf das App-Symbol schreibst du sofort etwas an.
 - In den Einstellungen wählst du helles oder dunkles Design und sperrst Quitt auf Wunsch mit Fingerabdruck, Gesicht oder Geräte-PIN; dann zeigt auch die App-Übersicht des Handys keine Beträge.
 - Unter „Sicherung“ speicherst du alle Daten in einer Datei an einem Ort deiner Wahl, stellst sie nach einer Vorschau wieder her und gibst deine Buchungen als CSV für Excel aus.
+- Deine IBAN musst du nicht abtippen: In der Banking-App kopieren, in den Zahlungsdaten auf „Einfügen“ tippen, und Quitt findet sie auch mitten im Text. Den Namen trägt auf Wunsch Google oder dein Passwort-Manager ein.
 - Quitt lässt sich mit TalkBack und mit Schriftgröße 200 % bedienen, in beiden Designs mit gut lesbarem Kontrast.
 - Alles bleibt auf dem Handy: Quitt hat keine Internet-Berechtigung.

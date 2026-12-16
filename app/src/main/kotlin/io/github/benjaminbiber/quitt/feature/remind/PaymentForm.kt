@@ -10,6 +10,8 @@ data class PaymentForm(
     val iban: String = "",
     val payPal: String = "",
     val showErrors: Boolean = false,
+    /** „Einfügen“ hat in der Zwischenablage keine IBAN gefunden. */
+    val pasteFailed: Boolean = false,
 ) {
     private val parsedIban = Iban.parse(iban)
     private val parsedPayPal = PayPalLink.parseName(payPal)
@@ -21,6 +23,12 @@ data class PaymentForm(
     val holderError: Boolean get() = showErrors && holderMissing
     val ibanError: Boolean get() = showErrors && ibanInvalid
     val payPalError: Boolean get() = showErrors && payPalInvalid
+
+    fun withIban(text: String): PaymentForm = copy(iban = text, pasteFailed = false)
+
+    /** Sucht die IBAN in kopiertem Text. Ohne Treffer bleibt stehen, was schon im Feld war. */
+    fun withPastedIban(clipboard: String): PaymentForm =
+        Iban.find(clipboard)?.let { withIban(it.formatted) } ?: copy(pasteFailed = true)
 
     /** Geprüfte Zahlungsdaten zum Speichern, `null` bei Fehlern. */
     fun toDetails(): PaymentDetails? = if (holderMissing || ibanInvalid || payPalInvalid) {

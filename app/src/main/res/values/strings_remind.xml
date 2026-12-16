@@ -21,6 +21,9 @@
     <string name="remind_payment_holder_missing">Trag den Namen ein, auf den das Konto läuft.</string>
     <string name="remind_payment_iban">IBAN</string>
     <string name="remind_payment_iban_invalid">Diese IBAN stimmt nicht. Schau noch mal auf deine Karte.</string>
+    <string name="remind_payment_iban_hint">In deiner Banking-App kopieren und hier einfügen</string>
+    <string name="remind_payment_iban_paste">Kopierte IBAN einfügen</string>
+    <string name="remind_payment_iban_paste_failed">Du hast keine IBAN kopiert. Hol sie dir aus deiner Banking-App.</string>
     <string name="remind_payment_paypal">PayPal.me-Name</string>
     <string name="remind_payment_paypal_hint">Name oder ganze PayPal.me-Adresse</string>
     <string name="remind_payment_paypal_invalid">Nimm nur Buchstaben und Ziffern, höchstens 20 Zeichen.</string>

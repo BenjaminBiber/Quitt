@@ -44,7 +44,7 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 
 ### Erinnern
 - **FR-40** Für Personen, die mir etwas schulden, erzeugt die App einen freundlichen Text mit Betrag und den letzten Posten und öffnet das Teilen-Menü (WhatsApp, SMS …). Die App verschickt nichts selbst.
-- **FR-41** Sind IBAN und Name hinterlegt, zeigt die App einen GiroCode (EPC-QR), den Banking-Apps scannen. Ist ein PayPal.me-Name hinterlegt, steht der Link mit Betrag im Text.
+- **FR-41** Sind IBAN und Name hinterlegt, zeigt die App einen GiroCode (EPC-QR), den Banking-Apps scannen. Ist ein PayPal.me-Name hinterlegt, steht der Link mit Betrag im Text. Niemand muss die IBAN abtippen: Ein Knopf im Feld holt sie aus kopiertem Text, den Namen kann der Ausfülldienst des Handys eintragen.
 
 ### Rundherum
 - **FR-50** Helles und dunkles Design oder wie das System.

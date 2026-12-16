@@ -69,11 +69,7 @@ private fun QuittBottomBar(destination: NavDestination, navController: NavHostCo
                 onClick = { navController.openTab(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = null) },
                 label = { TabLabel(stringResource(tab.label)) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onSurface,
-                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    indicatorColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
+                colors = tabColors(),
             )
         }
     }
@@ -90,3 +86,13 @@ private fun TabLabel(text: String) {
 }
 
 private const val MAX_LABEL_FONT_SCALE = 1.4f
+
+/** Aktiver Reiter in Textfarbe. Die Voreinstellung wäre Pflaume, und die heißt in Quitt „du schuldest“. */
+@Composable
+private fun tabColors() = NavigationBarItemDefaults.colors(
+    selectedIconColor = MaterialTheme.colorScheme.onSurface,
+    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+    indicatorColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+)

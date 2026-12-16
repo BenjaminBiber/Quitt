@@ -1,11 +1,20 @@
 package io.github.benjaminbiber.quitt.feature.remind
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import io.github.benjaminbiber.quitt.data.settings.PaymentDetails
@@ -61,6 +70,58 @@ class PaymentDetailsTest {
         compose.onNodeWithText("Trag den Namen ein", substring = true).assertExists()
         assertThat(settings.settings.value.payment).isEqualTo(PaymentDetails.EMPTY)
         assertThat(viewModel.saved).isFalse()
+    }
+
+    private fun copy(text: String) {
+        val clipboard = ApplicationProvider.getApplicationContext<Context>().getSystemService(
+            ClipboardManager::class.java,
+        )
+        clipboard.setPrimaryClip(ClipData.newPlainText("", text))
+    }
+
+    private fun paste() {
+        compose.onNodeWithContentDescription("Kopierte IBAN einfügen").performClick()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `holt die IBAN aus kopiertem Text`() {
+        show(RemindSamples.FakeSettings())
+        copy("Max Muster\nIBAN: DE89370400440532013000\nBIC: COBADEFFXXX")
+        paste()
+
+        compose.onNodeWithText("DE89 3704 0044 0532 0130 00").assertExists()
+    }
+
+    @Test
+    fun `ohne kopierte IBAN bleibt das Feld stehen und erklärt, was fehlt`() {
+        show(RemindSamples.FakeSettings(RemindSamples.payment))
+        copy("Bis morgen!")
+        paste()
+
+        compose.onNodeWithText("Du hast keine IBAN kopiert", substring = true).assertExists()
+        compose.onNodeWithText("DE89 3704 0044 0532 0130 00").performTextReplacement("DE89")
+        compose.onAllNodesWithText("Du hast keine IBAN kopiert", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `der Kontoinhaber ist fürs automatische Ausfüllen als Name erkennbar`() {
+        show(RemindSamples.FakeSettings())
+
+        compose.onNodeWithText("Kontoinhaber")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentType, ContentType.PersonFullName))
+    }
+
+    @Test
+    fun `mehrere Felder auf einmal ausfüllen überschreibt keins`() {
+        show(RemindSamples.FakeSettings())
+        compose.runOnIdle {
+            viewModel.edit { it.copy(holder = "Max Muster") }
+            viewModel.edit { it.withIban("DE89370400440532013000") }
+        }
+
+        compose.onNodeWithText("Max Muster").assertExists()
+        compose.onNodeWithText("DE89370400440532013000").assertExists()
     }
 
     @Test
