@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>Quitt – Mockup</title>
+<style>
+@font-face{font-family:Fraunces;font-weight:700;src:url(../../app/src/main/res/font/fraunces_bold.ttf)}
+@font-face{font-family:Fraunces;font-weight:600;src:url(../../app/src/main/res/font/fraunces_semibold.ttf)}
+@font-face{font-family:Sans;font-weight:400;src:url(../../app/src/main/res/font/source_sans_regular.ttf)}
+@font-face{font-family:Sans;font-weight:600;src:url(../../app/src/main/res/font/source_sans_semibold.ttf)}
+@font-face{font-family:Sans;font-weight:700;src:url(../../app/src/main/res/font/source_sans_bold.ttf)}
+*{box-sizing:border-box;margin:0}
+body{background:#2b3327;padding:48px;display:grid;grid-template-columns:repeat(3,392px);gap:48px;width:max-content;font:15px/21px Sans}
+.p{--bg:#111510;--s:#1b2119;--sh:#242b21;--line:#363e31;--t:#f0f3eb;--m:#abb4a2;--q:#f6d33c;--qt:#f6d33c;--qi:#221c00;--pl:#b9a2ff;--plt:#b9a2ff;--pli:#1e1240;--leaf:#7fa66a;
+ width:392px;height:844px;background:var(--bg);color:var(--t);border-radius:44px;overflow:hidden;position:relative;font-feature-settings:"tnum"}
+.light{--bg:#f1f5ec;--s:#fff;--sh:#e6ecdf;--line:#cbd4c1;--t:#161a14;--m:#525c4a;--qt:#6f5600;--pl:#6747c7;--plt:#6747c7;--pli:#fff;--leaf:#4c7a3a}
+.st{height:44px;padding:14px 28px 0;display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+.st i{width:24px;height:11px;border:1.5px solid var(--t);border-radius:3px;margin-top:3px;opacity:.8}
+.bar{display:flex;align-items:center;gap:12px;padding:8px 20px;height:56px}
+.bar h1{font:700 26px/32px Fraunces;flex:1}
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-family:Fraunces;font-weight:700;letter-spacing:-.01em}
+.in{color:var(--qt)}.out{color:var(--plt)}.mu{color:var(--m)}
+.hero{text-align:center;padding:0 20px 0}
+.hero .num{font-size:56px;line-height:62px}
+.sc{display:block;margin:0 auto}
+.sum{display:flex;justify-content:space-between;padding:0 36px;margin-top:-26px}
+.sum div{width:130px;text-align:center}.sum b{display:block;font:700 22px/28px Fraunces}
+.sec{display:flex;justify-content:space-between;padding:14px 24px 2px;font-weight:600}
+.row{display:flex;align-items:center;gap:14px;padding:9px 24px}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 18px/1 Fraunces;flex:none}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-weight:600;font-size:17px;line-height:23px}
+.row .am{text-align:right}.row .am b{display:block;font:700 19px/24px Fraunces}
+.row small,.sm{font-size:13px;line-height:18px;color:var(--m)}
+.nav{position:absolute;inset:auto 0 0;height:88px;background:var(--s);display:flex;padding:12px 12px 24px}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--m)}
+.nav .on{color:var(--t)}.nav .on span{background:var(--sh)}.nav span{padding:4px 18px;border-radius:16px;display:flex}
+.fab{position:absolute;right:20px;bottom:106px;background:var(--q);color:var(--qi);height:58px;border-radius:20px;padding:0 22px 0 18px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px}
+.btn{height:52px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;flex:1;background:var(--sh)}
+.btn.pri{background:var(--q);color:var(--qi)}
+.seg{display:flex;background:var(--s);border-radius:18px;padding:4px;margin:0 20px}
+.seg div{flex:1;text-align:center;padding:11px 0;border-radius:14px;font-weight:600;color:var(--m)}
+.seg .on{background:var(--q);color:var(--qi)}
+.chip{display:inline-flex;align-items:center;gap:8px;height:38px;border-radius:12px;background:var(--s);padding:0 13px;font-weight:600;color:var(--m);white-space:nowrap}
+.chip.on{background:var(--sh);color:var(--t);box-shadow:inset 0 0 0 1.5px var(--m)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px}
+.keys div{height:54px;border-radius:18px;background:var(--s);display:grid;place-items:center;font:600 24px Fraunces}
+.lbl{padding:18px 24px 8px;font-weight:600;color:var(--m)}
+.due{width:46px;height:50px;border-radius:13px;background:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.due b{font:700 19px/21px Fraunces}.due small{font-size:11px;line-height:13px;font-weight:600}
+.win{--t:#221c00;background:#f6d33c;color:#221c00;text-align:center}
+.foot{position:absolute;inset:auto 20px 28px;display:flex;gap:10px}
+h2{grid-column:1/-1;color:#f0f3eb;font:700 34px/40px Fraunces}
+.cap{color:#c5cebc;margin-top:-34px;padding-left:8px}
+</style>
+<body>
+<script>
+const I={plus:'M12 5v14M5 12h14',gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5',scale:'M12 4v16M7 20h10M4 7.5l16-2M4 8l-2.5 6h5zM20 6l-2.5 6h5z',loop:'M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5',chart:'M5 20V11M12 20V4M19 20v-6',back:'M15 5l-7 7 7 7',bell:'M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4',check:'M5 12.5l4.5 4.5L19 7.5',pizza:'M12 21L4 6c5-3 11-3 16 0zM10 9h.01M14 11h.01M12 15h.01',car:'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2',home:'M4 11l8-7 8 7v9H4z',cart:'M3 4h3l2 11h10l2-8H7M9 19h.01M17 19h.01',ticket:'M4 7h16v4a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 8v9',pause:'M9 6v12M15 6v12',del:'M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4',play:'M8 5l11 7-11 7z',tv:'M4 6h16v11H4zM9 21h6',dots:'M12 6h.01M12 12h.01M12 18h.01',cal:'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4',note:'M5 19l1-4L16 5l3 3L9 18z'};
+const ic=(n,s=24)=>`<svg class="ic" style="width:${s}px;height:${s}px" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
+const Q='M54,37C58,34 64,34.5 67,39C69.5,42.75 73.5,46.5 75,52C76.3,56.8 74.5,68 69,73C65.5,76.2 59,77.5 54,77.5C49,77.5 42.5,76.2 39,73C33.5,68 31.7,56.8 33,52C34.5,46.5 38.5,42.75 41,39C44,34.5 50,34 54,37Z';
+const LEAF='M55.5,36.5C57,28 65.5,23.5 74.5,25.5C72.5,33.5 64,38.5 55.5,36.5Z',STEM='M52.6,38.5C52.4,34 51.4,30.6 49,27.6L52,25.6C54.8,29.2 55.8,33.4 55.8,38.5Z';
+const P='M54,36C66,36 73,46 73,57C73,69 64,78 54,78C44,78 35,69 35,57C35,46 42,36 54,36Z';
+// k = Fruchtgröße in px, (x,y) = Standpunkt unten Mitte
+const fruit=(t,x,y,k)=>`<g transform="translate(${x-54*k},${y-77.5*k}) scale(${k})"><path fill="#6b4a1e" d="${STEM}"/><path fill="${t=='q'?'#f6d33c':'var(--pl)'}" d="${t=='q'?Q:P}"/>${t=='p'?`<path d="M54,37C49,46 48.5,62 53,77.5" fill="none" stroke="#1e1240" stroke-opacity=".28" stroke-width="2.4"/>`:''}<path fill="var(--leaf)" d="${LEAF}"/></g>`;
+function scale(deg,kq,kp,w=352,h=212,c='var(--t)'){const cx=w/2,cy=34,L=112,a=deg*Math.PI/180,xl=cx-L*Math.cos(a),yl=cy+L*Math.sin(a),xr=cx+L*Math.cos(a),yr=cy-L*Math.sin(a);
+ const pan=(x,y,f)=>`<path d="M${x},${y}L${x-46},${y+92}M${x},${y}L${x+46},${y+92}" stroke="${c}" stroke-opacity=".45" stroke-width="1.6"/>${f}<path d="M${x-54},${y+92}h108c-4,15 -24,21 -54,21s-50,-6 -54,-21z" fill="${c}"/>`;
+ return `<svg class="sc" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none">${pan(xl,yl,kq?fruit('q',xl,yl+93,kq):'')}${pan(xr,yr,kp?fruit('p',xr,yr+93,kp):'')}<path d="M${xl},${yl}L${xr},${yr}" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="11" fill="${c}"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--bg)"/></svg>`}
+const av=(n,c,t='#111510',s=46)=>`<div class="av" style="background:${c};color:${t};width:${s}px;height:${s}px;font-size:${s*.39}px">${n}</div>`;
+const A={LM:['LM','#f0a58f'],JS:['JS','#8fc7c0'],TK:['TK','#d9c9f7'],AW:['AW','#c9d98a'],MR:['MR','#f3bfd2']};
+const row=(a,n,s,am,d)=>`<div class="row">${av(...A[a])}<div class="tx"><b>${n}</b><small>${s}</small></div><div class="am"><b class="${d}">${am}</b><small>${d=='in'?'bekommst du':d=='out'?'schuldest du':'quitt'}</small></div></div>`;
+const st='<div class="st"><span>9:41</span><i></i></div>';
+const nav=i=>`<div class="nav">${[['scale','Übersicht'],['loop','Daueraufträge'],['chart','Auswertung']].map((n,k)=>`<div class="${k==i?'on':''}"><span>${ic(n[0])}</span>${n[1]}</div>`).join('')}</div>`;
+const home=(cls)=>`<div class="p ${cls}">${st}<div class="bar"><h1>Quitt</h1>${ic('gear')}</div>
+<div class="hero"><div class="mu">Unterm Strich bekommst du</div><div class="num">148,20 €</div></div>${scale(8,1.25,.86)}
+<div class="sum"><div><b class="in">187,70 €</b><span class="sm">bekommst du</span></div><div><b class="out">39,50 €</b><span class="sm">schuldest du</span></div></div>
+<div class="sec"><span>Offen</span><span class="mu">Nach Betrag</span></div>
+${row('LM','Lena Maurer','Handyvertrag, gestern','96,40 €','in')}${row('JS','Jonas Seidl','Netflix, am 1. Dezember','91,30 €','in')}${row('TK','Tom Kern','Konzertkarte, 28. November','39,50 €','out')}
+<div class="fab">${ic('plus')}Anschreiben</div>${nav(0)}</div>`;
+const person=`<div class="p">${st}<div class="bar">${ic('back')}<span style="flex:1"></span>${ic('dots')}</div>
+<div class="hero" style="padding-top:0"><div style="display:grid;place-items:center">${av('LM','#f0a58f','#111510',84)}</div><div style="font:600 22px/28px Fraunces;margin-top:10px">Lena Maurer</div><div class="num in" style="font-size:52px;line-height:62px">96,40 €</div><div class="mu">bekommst du von Lena</div></div>
+<div style="display:flex;gap:10px;padding:20px"><div class="btn pri">${ic('check',22)}Quitt machen</div><div class="btn">${ic('bell',22)}Erinnern</div></div>
+<div class="row" style="background:var(--s);margin:0 20px;border-radius:18px;padding:12px 16px">${ic('loop')}<div class="tx"><b style="font-size:16px">Handyvertrag, 12,00 €</b><small>Jeden Monat am 15., nächstes Mal in 30 Tagen</small></div></div>
+<div class="lbl">Dezember</div>
+${[['home','Hüttenwochenende','Sa., 12. Dez., geteilt durch 4','+ 62,40 €','in'],['loop','Handyvertrag','Di., 15. Dez., Dauerauftrag','+ 12,00 €','in'],['check','Rückzahlung','Do., 3. Dez., bar','− 20,00 €','mu']].map(e=>`<div class="row"><div class="av" style="background:var(--sh)">${ic(e[0],22)}</div><div class="tx"><b>${e[1]}</b><small>${e[2]}</small></div><div class="am"><b class="${e[4]}">${e[3]}</b></div></div>`).join('')}
+<div class="lbl">November</div>
+<div class="row"><div class="av" style="background:var(--sh)">${ic('ticket',22)}</div><div class="tx"><b>Festivalticket</b><small>Fr., 27. Nov.</small></div><div class="am"><b class="in">+ 42,00 €</b></div></div></div>`;
+const add=`<div class="p">${st}<div class="bar">${ic('back')}<h1 style="font-size:22px">Anschreiben</h1></div>
+<div style="display:flex;gap:8px;padding:6px 20px 14px;overflow:hidden"><span class="chip on">${av('LM','#f0a58f','#111510',24)}Lena</span><span class="chip on">${av('JS','#8fc7c0','#111510',24)}Jonas</span><span class="chip">${ic('plus',18)}Person</span></div>
+<div class="seg"><div class="on">Ich hab bezahlt</div><div>Lena hat bezahlt</div></div>
+<div class="hero" style="padding-top:22px"><div class="num" style="font-size:64px;line-height:70px">62,40 €</div><div class="mu" style="margin-top:4px">geteilt durch 3, je 20,80 €</div></div>
+<div style="display:flex;gap:8px;padding:20px 20px 8px;overflow:hidden">${[['pizza','Essen',1],['cart','Einkauf'],['car','Fahrt'],['home','Wohnen']].map(c=>`<span class="chip ${c[2]?'on':''}">${ic(c[0],20)}${c[1]}</span>`).join('')}</div>
+<div style="display:flex;gap:8px;padding:4px 20px 18px;overflow:hidden"><span class="chip">${ic('note',18)}Notiz</span><span class="chip">${ic('cal',18)}Heute</span><span class="chip">${ic('loop',18)}Wiederholen</span></div>
+<div class="keys">${[1,2,3,4,5,6,7,8,9,',',0].map(k=>`<div>${k}</div>`).join('')}<div>${ic('del',26)}</div></div>
+<div class="foot"><div class="btn pri" style="height:58px;font-size:17px">Anschreiben</div></div></div>`;
+const orders=`<div class="p">${st}<div class="bar"><h1>Daueraufträge</h1></div>
+<div style="padding:6px 24px 4px"><div class="num in" style="font-size:40px;line-height:46px">+ 11,49 €</div><div class="mu">kommt jeden Monat von selbst dazu</div></div>
+<div class="lbl">Wartet auf dich</div>
+<div style="background:var(--s);margin:0 20px;border-radius:26px;padding:16px"><div class="row" style="padding:0"><div class="due" style="background:var(--q);color:var(--qi)"><b>16</b><small style="color:inherit">Dez</small></div><div class="tx"><b>Sprit zur Arbeit</b><small>Tom schuldet dir heute 15,00 €</small></div></div><div style="display:flex;gap:10px;margin-top:14px"><div class="btn pri" style="height:46px">Buchen</div><div class="btn" style="height:46px">Überspringen</div></div></div>
+<div class="lbl">Läuft automatisch</div>
+${[["1","Jan","Netflix",'Jonas, jeden Monat','+ 4,49 €','in'],['15','Jan','Handyvertrag','Lena, jeden Monat','+ 12,00 €','in'],['31','Jan','Garage','Tom, jeden Monat am letzten Tag','− 10,00 €','out'],['3','Mär','Vereinsbeitrag','Anna, jedes Jahr','+ 60,00 €','in']].map(o=>`<div class="row"><div class="due"><b>${o[0]}</b><small class="mu">${o[1]}</small></div><div class="tx"><b>${o[2]}</b><small>${o[3]}</small></div><div class="am"><b class="${o[5]}">${o[4]}</b></div></div>`).join('')}
+<div class="fab">${ic('plus')}Dauerauftrag</div>${nav(1)}</div>`;
+const win=`<div class="p win">${st}<div style="padding-top:104px">${scale(0,1.05,1.05,352,212,'#221c00').replaceAll('#f6d33c','#fff3b8').replaceAll('var(--pl)','#6747c7').replaceAll('var(--leaf)','#4c7a3a').replaceAll('var(--bg)','#f6d33c')}</div>
+<div class="num" style="font-size:104px;line-height:112px;margin-top:26px">Quitt!</div><div style="font-size:19px;line-height:27px;padding:10px 48px 0">Lena und du seid wieder im Lot. 96,40 € sind ausgeglichen.</div>
+<div class="foot"><div class="btn" style="background:#221c00;color:#f6d33c;height:58px;font-size:17px">Schön</div></div></div>`;
+document.body.innerHTML=`<h2>Quitt – Bildvorlage</h2>`+[[home(''),'Übersicht, dunkel'],[person,'Person'],[add,'Anschreiben'],[orders,'Daueraufträge'],[win,'Ausgeglichen'],[home('light'),'Übersicht, hell']].map(([h,c])=>`<div style="display:contents"><div>${h}<div class="cap" style="margin-top:14px">${c}</div></div></div>`).join('');
+</script>

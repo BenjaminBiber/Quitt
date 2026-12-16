@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: temurin
+
+      # Prüft auch die Prüfsumme des Gradle-Wrappers.
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Der Release-Build läuft mit: R8-Fehler sollen hier auffallen, nicht erst beim Release.
+      - name: Codestil, Tests, Lint und Release-Build
+        run: ./gradlew ktlintCheck :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+
+      - name: Quitt darf nicht ins Internet
+        run: .github/scripts/check-permissions.sh app/build/outputs/apk/release/app-release-unsigned.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quitt-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: berichte
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          retention-days: 7

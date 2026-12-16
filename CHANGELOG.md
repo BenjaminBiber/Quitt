@@ -1,0 +1,8 @@
+# Änderungen
+
+Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
+
+## [Unveröffentlicht]
+
+### Neu
+- Gerüst mit Design-Grundlage, CI und Release-Action.

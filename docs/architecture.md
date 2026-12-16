@@ -1,0 +1,229 @@
+# Aufbau
+
+Diese Datei ist der Vertrag zwischen den Tickets. Namen, Pakete und Signaturen gelten wörtlich. Muss etwas abweichen, wird diese Datei im selben Commit angepasst und die Abweichung im Ticket kommentiert.
+
+## Module
+
+| Modul | Inhalt | Regel |
+|---|---|---|
+| `:core` | Geld, Aufteilen, Wiederholen, Zahlungsdaten | Reines Kotlin, kein Android, `explicitApi()`, jede Regel mit JUnit-Test |
+| `:app` | Datenbank, Kontakte, Hintergrundarbeit, Oberfläche | Compose, Hilt, Room, WorkManager, DataStore, Glance |
+
+Basis-Paket: `io.github.benjaminbiber.quitt` (unten abgekürzt mit `…`).
+
+```
+core/…core/money        Money, AmountInput, MoneyParser
+core/…core/ledger       Category, EntryKind, Settlement
+core/…core/split        Split, SplitCalculator
+core/…core/recurrence   Recurrence, Frequency, RecurrenceEnd
+core/…core/payment      Iban, GiroCode, PayPalLink
+core/…core/reminder     ReminderText
+app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, IDs
+app/…data/db            QuittDatabase, Entities, DAOs, Converters
+app/…data/repo          Repository-Interfaces und Room-Umsetzung
+app/…data/settings      SettingsRepository (DataStore)
+app/…contacts           DeviceContact, ContactsSource, ContactSync
+app/…standing           StandingOrderProcessor, Worker, Benachrichtigungen
+app/…ui/theme           Farben, Schrift, Theme
+app/…ui/components      Bausteine aus dem Abschnitt „Bausteine“
+app/…ui/navigation      Routes, QuittNavigator, QuittNavHost, QuittApp
+app/…feature/<name>     <Name>Screen.kt, <Name>ViewModel.kt, Hilfsdateien
+app/…widget             Glance-Widget
+```
+
+## Fachlogik (`:core`)
+
+```kotlin
+// Vorzeichen immer aus meiner Sicht: positiv = die Person schuldet mir.
+enum class EntryKind { EXPENSE, REPAYMENT }
+enum class Category { FOOD, GROCERIES, TRAVEL, HOME, LEISURE, SUBSCRIPTION, GIFT, OTHER }
+
+object Settlement {
+    /** Buchungsbetrag einer Rückzahlung: gleicht [balance] um [paid] (> 0, <= |balance|) aus. */
+    fun entryAmount(balance: Money, paid: Money): Money
+}
+
+/** Eingabe über die Zifferntastatur, unveränderlich. Höchstens 6 Stellen vor und 2 nach dem Komma. */
+data class AmountInput(val digits: String = "") {
+    fun press(key: AmountKey): AmountInput      // AmountKey: Digit(0..9), Comma, Delete, Clear
+    val money: Money
+    val display: String                         // "12,5" beim Tippen
+}
+
+object MoneyParser { fun parse(text: String): Money? }   // "12,50", "12.50", "1.234,56 €"
+
+sealed interface Split {
+    data object Equal : Split
+    data class Shares(val shares: List<Int>) : Split     // je Beteiligtem >= 0, Summe > 0
+    data class Exact(val amounts: List<Money>) : Split   // Summe == total
+}
+object SplitCalculator {
+    /** Teile in der Reihenfolge der Beteiligten. Summe == total. Restcents gehen von vorn verteilt
+     *  an die größten Reste. Ungültige Eingaben: IllegalArgumentException. */
+    fun split(total: Money, partyCount: Int, split: Split): List<Money>
+}
+
+enum class Frequency { WEEKLY, MONTHLY, YEARLY }
+sealed interface RecurrenceEnd {
+    data object Never : RecurrenceEnd
+    data class On(val date: LocalDate) : RecurrenceEnd    // einschließlich
+    data class After(val count: Int) : RecurrenceEnd      // >= 1
+}
+data class Recurrence(
+    val start: LocalDate, val frequency: Frequency, val interval: Int = 1, val end: RecurrenceEnd = Never,
+) {
+    /** Immer von [start] aus gerechnet (start.plusMonths(n * interval)), nie vom vorigen Termin. */
+    fun occurrences(): Sequence<LocalDate>
+    fun dueBetween(afterExclusive: LocalDate?, untilInclusive: LocalDate): List<LocalDate>
+    fun nextAfter(date: LocalDate): LocalDate?
+    /** Umgerechnet auf einen Monat, für „kommt jeden Monat von selbst dazu“. */
+    fun monthlyAmount(amount: Money): Money               // Woche: × 52 / 12, Jahr: / 12, kaufmännisch gerundet
+}
+```
+
+## Daten (`:app`)
+
+```kotlin
+@JvmInline value class PersonId(val value: Long)          // ebenso EntryId, StandingOrderId
+
+data class Person(val id: PersonId, val name: String, val contactLookupKey: String?, val photoUri: String?,
+    val phone: String?, val archived: Boolean, val createdAt: Instant)
+data class PersonBalance(val person: Person, val balance: Money, val entryCount: Int,
+    val lastEntryTitle: String?, val lastEntryDate: LocalDate?)
+
+data class SplitInfo(val groupId: String, val total: Money, val partyCount: Int)
+data class Entry(val id: EntryId, val personId: PersonId, val kind: EntryKind, val amount: Money, val title: String,
+    val category: Category, val date: LocalDate, val split: SplitInfo?, val standingOrderId: StandingOrderId?,
+    val occurrenceDate: LocalDate?, val createdAt: Instant)
+data class NewEntry(/* wie Entry, ohne id und createdAt */)
+
+enum class BookingMode { AUTOMATIC, ASK }
+data class StandingOrder(val id: StandingOrderId, val personId: PersonId, val amount: Money, val title: String,
+    val category: Category, val recurrence: Recurrence, val mode: BookingMode, val paused: Boolean,
+    val processedUntil: LocalDate?, val createdAt: Instant)
+data class NewStandingOrder(/* wie StandingOrder, ohne id, paused, processedUntil, createdAt */)
+
+interface PersonRepository {
+    fun observeAll(includeArchived: Boolean = false): Flow<List<PersonBalance>>
+    fun observe(id: PersonId): Flow<PersonBalance?>
+    suspend fun create(name: String): PersonId
+    suspend fun upsertFromContact(contact: DeviceContact): PersonId   // gleicher Lookup-Key = gleiche Person
+    suspend fun update(person: Person)
+    suspend fun delete(id: PersonId)
+}
+interface EntryRepository {
+    fun observeForPerson(id: PersonId): Flow<List<Entry>>              // neueste zuerst
+    fun observeBetween(from: LocalDate, toInclusive: LocalDate): Flow<List<Entry>>
+    suspend fun get(id: EntryId): Entry?
+    suspend fun add(entries: List<NewEntry>): List<EntryId>            // eine Transaktion
+    suspend fun update(entry: Entry)
+    suspend fun delete(id: EntryId): Entry?                            // Rückgabe für „Rückgängig“
+    suspend fun restore(entry: Entry)
+}
+interface StandingOrderRepository {
+    fun observeAll(): Flow<List<StandingOrder>>
+    fun observeForPerson(id: PersonId): Flow<List<StandingOrder>>
+    suspend fun get(id: StandingOrderId): StandingOrder?
+    suspend fun add(order: NewStandingOrder): StandingOrderId
+    suspend fun update(order: StandingOrder)
+    suspend fun delete(id: StandingOrderId)
+    suspend fun pause(id: StandingOrderId)
+    suspend fun resume(id: StandingOrderId, today: LocalDate)          // processedUntil = gestern
+    /** Buchung anlegen und processedUntil setzen, in einer Transaktion. null = Termin war schon erledigt. */
+    suspend fun book(id: StandingOrderId, occurrence: LocalDate): EntryId?
+    suspend fun skip(id: StandingOrderId, occurrence: LocalDate)
+}
+```
+
+### Tabellen (Room, Version 1, Schema exportiert nach `app/schemas`)
+
+| Tabelle | Spalten | Schlüssel |
+|---|---|---|
+| `persons` | id, name, contactLookupKey?, photoUri?, phone?, archived, createdAt (ms) | UNIQUE(contactLookupKey) |
+| `entries` | id, personId, kind, amountCents, title, category, dateEpochDay, splitGroupId?, splitTotalCents?, splitPartyCount?, standingOrderId?, occurrenceEpochDay?, createdAt | FK person CASCADE, FK standingOrder SET NULL, INDEX(personId, dateEpochDay), UNIQUE(standingOrderId, occurrenceEpochDay) |
+| `standing_orders` | id, personId, amountCents, title, category, frequency, interval, startEpochDay, endKind, endEpochDay?, endCount?, mode, paused, processedUntilEpochDay?, createdAt | FK person CASCADE |
+
+Enums stehen als Name in der Datenbank. Der Saldo wird immer aus den Buchungen berechnet und nirgends gespeichert.
+
+### Fällige Termine
+
+`processedUntil` ist die Wassermarke: Alles bis zu diesem Tag ist gebucht oder übersprungen. Fällig ist `recurrence.dueBetween(processedUntil, heute)`. Wird eine automatische Buchung von Hand gelöscht, kommt sie deshalb nicht wieder. Im Modus `ASK` lässt sich immer nur der älteste offene Termin beantworten.
+
+### Einstellungen (DataStore)
+
+```kotlin
+data class Settings(val theme: ThemeMode, val appLock: Boolean, val overviewSort: OverviewSort,
+    val payment: PaymentDetails)                           // SYSTEM, false, AMOUNT, leer
+data class PaymentDetails(val holder: String, val iban: String, val payPalName: String)
+interface SettingsRepository { val settings: Flow<Settings>; suspend fun update(transform: (Settings) -> Settings) }
+```
+
+Zeit kommt immer aus einer injizierten `java.time.Clock`, nie aus `LocalDate.now()` ohne Uhr.
+
+## Navigation
+
+```kotlin
+@Serializable sealed interface Route
+// Reiter:  Overview, StandingOrders, Insights
+// Seiten:  PersonDetail(personId), EntryEditor(personId? = null, entryId? = null),
+//          StandingOrderEditor(orderId? = null, personId? = null), PersonPicker(multiple = true),
+//          Settle(personId), Remind(personId), PaymentDetailsEditor, SettingsPage, BackupPage
+
+interface QuittNavigator {
+    fun open(route: Route)
+    fun back()
+    fun finishPicking(ids: List<PersonId>)                 // schließt PersonPicker mit Ergebnis
+    /** Ergebnis des Pickers, wird beim Lesen verbraucht. */
+    val pickedPersons: StateFlow<List<PersonId>?>
+    fun consumePickedPersons()
+}
+```
+
+Jede Seite ist `@Composable fun <Name>Screen(navigator: QuittNavigator, …Argumente)` in `feature/<name>/<Name>Screen.kt` und lädt ihr ViewModel selbst. `QuittNavHost` ruft genau diese Funktionen auf. Feature-Tickets ersetzen nur den Inhalt ihres Platzhalters und fassen `QuittNavHost` nicht an.
+
+| Route | Paket | Ticket-Thema |
+|---|---|---|
+| Overview | `feature/overview` | Übersicht |
+| PersonDetail | `feature/person` | Person |
+| PersonPicker | `feature/picker` | Kontakte |
+| EntryEditor | `feature/entry` | Anschreiben |
+| Settle | `feature/settle` | Quitt machen |
+| StandingOrders, StandingOrderEditor | `feature/standing` | Daueraufträge |
+| Remind, PaymentDetailsEditor | `feature/remind` | Erinnern |
+| Insights | `feature/insights` | Auswertung |
+| SettingsPage | `feature/settings` | Einstellungen |
+| BackupPage | `feature/backup` | Sicherung |
+
+## Bausteine (`ui/components`)
+
+```kotlin
+@Composable fun BalanceScale(incoming: Money, outgoing: Money, modifier: Modifier = Modifier, colors: BalanceScaleColors = …)
+@Composable fun RollingAmount(amount: Money, modifier: Modifier = Modifier, style: TextStyle = …, color: Color = …)
+@Composable fun AmountText(amount: Money, modifier: Modifier = Modifier, style: TextStyle = …, signed: Boolean = false, neutral: Boolean = false)
+@Composable fun PersonAvatar(name: String, photoUri: String?, modifier: Modifier = Modifier, size: Dp = 46.dp)
+@Composable fun PersonBalanceRow(person: PersonBalance, onClick: () -> Unit, modifier: Modifier = Modifier)
+@Composable fun AmountKeypad(onKey: (AmountKey) -> Unit, modifier: Modifier = Modifier)
+@Composable fun QuittButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, style: QuittButtonStyle = Primary, enabled: Boolean = true)
+@Composable fun QuittChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null)
+@Composable fun SegmentedChoice(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier)
+@Composable fun DateTile(date: LocalDate, modifier: Modifier = Modifier, highlighted: Boolean = false)
+@Composable fun SectionLabel(text: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null)
+@Composable fun EmptyState(text: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier = Modifier)
+@Composable fun PageScaffold(title: String?, onBack: (() -> Unit)?, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}, bottomBar: @Composable () -> Unit = {}, content: @Composable (PaddingValues) -> Unit)
+val Category.icon: ImageVector
+@get:StringRes val Category.label: Int
+```
+
+## Damit parallele Tickets sich nicht stören
+
+- Bibliotheken stehen schon im Versionskatalog und in `app/build.gradle.kts`. Eine neue nur mit Begründung im Ticket.
+- Texte liegen je Bereich in einer eigenen Datei: `res/values/strings_<bereich>.xml`, Schlüssel mit Präfix `<bereich>_`.
+- Hilt-Module liegen im Paket ihres Bereichs, kein gemeinsames Sammelmodul.
+- Das Datenbankschema Version 1 ist mit dem Datenbank-Ticket fertig. Spätere Änderungen brauchen Version 2 samt Migration und Migrationstest.
+
+## Tests
+
+- `:core`: JUnit 4 und Truth.
+- Room, Repositories, ViewModels, Worker: Robolectric mit In-Memory-Datenbank, Coroutines-Test, Turbine.
+- Oberfläche: Compose-Test unter Robolectric, dazu je Bildschirm mindestens ein Roborazzi-Bild (dunkel und hell) unter `app/src/test/screenshots/<bereich>_<zustand>.png`. Das Bild selbst ansehen und mit der Bildvorlage vergleichen.
+- CI vergleicht die Bilder nicht pixelgenau, weil Windows und Linux Schrift verschieden glätten. Sie dienen der Sichtprüfung.
