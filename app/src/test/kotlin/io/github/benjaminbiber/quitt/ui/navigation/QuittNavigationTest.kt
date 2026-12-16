@@ -74,14 +74,12 @@ class QuittNavigationTest {
 
     @Test
     fun `jede Seite öffnet ihren Platzhalter und zurück führt zur vorigen Seite`() {
-        // Fertige Seiten mit Hilt-ViewModel (Person, Quitt machen) fehlen hier: Dieser Test läuft ohne Hilt.
+        // Fertige Seiten mit Hilt-ViewModel (Person, Erinnern, Zahlungsdaten, Quitt machen) fehlen hier: Dieser Test läuft ohne Hilt.
         val pages = listOf(
             Route.EntryEditor() to "Anschreiben",
             Route.EntryEditor(personId = 1, entryId = 2) to "Anschreiben",
             Route.StandingOrderEditor() to "Dauerauftrag",
             Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag",
-            Route.Remind(personId = 1) to "Erinnern",
-            Route.PaymentDetailsEditor to "Zahlungsdaten",
             Route.BackupPage to "Sicherung",
         )
         startApp()
@@ -98,22 +96,18 @@ class QuittNavigationTest {
         }
     }
 
+    /** Den Weg zu den Zahlungsdaten prüft `MainActivityTest`, weil die Seite Hilt braucht. */
     @Test
-    fun `die Einstellungen führen zu Zahlungsdaten und Sicherung und zurück`() {
+    fun `die Einstellungen führen zur Sicherung und zurück`() {
         startApp()
         compose.onNodeWithContentDescription("Einstellungen").performClick()
         assertCurrent(Route.SettingsPage::class)
 
-        listOf(
-            "Zahlungsdaten" to Route.PaymentDetailsEditor::class,
-            "Sicherung" to Route.BackupPage::class,
-        ).forEach { (row, route) ->
-            compose.waitUntil(10_000) { compose.onAllNodesWithText(row).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText(row).performScrollTo().performClick()
-            assertCurrent(route)
-            compose.onNodeWithText("Zurück").performClick()
-            assertCurrent(Route.SettingsPage::class)
-        }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Sicherung").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Sicherung").performScrollTo().performClick()
+        assertCurrent(Route.BackupPage::class)
+        compose.onNodeWithText("Zurück").performClick()
+        assertCurrent(Route.SettingsPage::class)
 
         compose.onNodeWithContentDescription("Zurück").performClick()
         assertCurrent(Route.Overview::class)

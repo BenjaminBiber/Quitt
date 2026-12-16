@@ -14,6 +14,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Eine Marktwaage mit Quitte und Pflaume zeigt auf einen Blick, ob du mehr bekommst oder schuldest; Beträge, Tastatur und Knöpfe sehen überall gleich aus und lassen sich mit TalkBack und großer Schrift bedienen.
 - Die Seite einer Person zeigt Saldo, Daueraufträge und alle Buchungen nach Monaten; Buchungen löschst du mit einem Wisch (samt „Rückgängig“), die Person selbst kannst du umbenennen, archivieren oder löschen.
 - Die Übersicht zeigt, was unterm Strich bleibt, wiegt Bekommen gegen Schulden ab und listet alle offenen Salden, sortierbar nach Betrag, Name oder letzter Buchung.
+- Wer dir etwas schuldet, bekommt über „Erinnern“ einen freundlichen Text in drei Tonlagen, auf Wunsch mit PayPal-Link und einem GiroCode, den Banking-Apps scannen.
 - In den Einstellungen wählst du helles oder dunkles Design und sperrst Quitt auf Wunsch mit Fingerabdruck, Gesicht oder Geräte-PIN; dann zeigt auch die App-Übersicht des Handys keine Beträge.
 - Mit „Quitt machen“ buchst du eine Rückzahlung ganz oder in Teilen, und wenn alles ausgeglichen ist, pendelt die Waage auf quittengelbem Grund ins Lot.
 - Ein Widget zeigt auf dem Startbildschirm, was unterm Strich bleibt und wo am meisten offen ist; über sein Plus oder einen langen Druck auf das App-Symbol schreibst du sofort etwas an.
