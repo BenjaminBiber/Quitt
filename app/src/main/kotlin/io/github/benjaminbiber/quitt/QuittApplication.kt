@@ -7,6 +7,7 @@ import androidx.work.WorkManager
 import dagger.hilt.android.HiltAndroidApp
 import io.github.benjaminbiber.quitt.contacts.ContactSync
 import io.github.benjaminbiber.quitt.standing.StandingOrderScheduler
+import io.github.benjaminbiber.quitt.widget.WidgetUpdater
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,8 @@ class QuittApplication :
 
     @Inject lateinit var standingOrderScheduler: StandingOrderScheduler
 
+    @Inject lateinit var widgetUpdater: WidgetUpdater
+
     /** Lebt so lange wie der Prozess; Arbeit beim Start läuft hier, nie auf dem Haupt-Thread. */
     private val startScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -33,6 +36,7 @@ class QuittApplication :
     override fun onCreate() {
         super.onCreate()
         standingOrderScheduler.onAppStart(WorkManager.getInstance(this), startScope)
+        widgetUpdater.start(startScope)
         startScope.launch { contactSync.refresh() }
     }
 }

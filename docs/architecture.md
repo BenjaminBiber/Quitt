@@ -18,7 +18,7 @@ core/…core/split        Split, SplitCalculator
 core/…core/recurrence   Recurrence, Frequency, RecurrenceEnd
 core/…core/payment      Iban, GiroCode, PayPalLink
 core/…core/reminder     ReminderText
-core/…core/insights     InsightsCalculator
+core/…core/insights     InsightsCalculator, InsightsPeriod, InsightsEntry, Insights
 app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, IDs
 app/…data/db            QuittDatabase, Entities, DAOs, Converters
 app/…data/repo          Repository-Interfaces und Room-Umsetzung
@@ -83,6 +83,14 @@ data class Recurrence(
     fun nextAfter(date: LocalDate): LocalDate?
     /** Umgerechnet auf einen Monat, für „kommt jeden Monat von selbst dazu“. */
     fun monthlyAmount(amount: Money): Money               // Woche: × 52 / 12, Jahr: / 12, kaufmännisch gerundet
+}
+
+enum class InsightsPeriod { SIX_MONTHS, TWELVE_MONTHS, THIS_YEAR; fun months(current: YearMonth): List<YearMonth> }
+data class InsightsEntry(val kind: EntryKind, val amount: Money, val category: Category, val date: LocalDate)
+data class Insights(val spent: Money, val repaid: Money, val months: List<MonthTotal>, val categories: List<CategoryTotal>)
+object InsightsCalculator {
+    /** Ausgelegt = EXPENSE > 0, zurück = REPAYMENT < 0. [selected] filtert alles außer [Insights.months]. */
+    fun calculate(entries: List<InsightsEntry>, months: List<YearMonth>, selected: YearMonth? = null): Insights
 }
 ```
 
@@ -190,6 +198,20 @@ Enums stehen als Name in DataStore; fehlende, leere oder unbekannte Werte ergebe
 Zeit kommt immer aus einer injizierten `java.time.Clock`, nie aus `LocalDate.now()` ohne Uhr.
 
 Tests holen sich die Datenbank über `inMemoryDatabase()` aus `app/src/test/…/data/TestDatabase.kt` und die erfundenen Daten der Bildvorlage über `Fixtures` (heute = 16.12.2026).
+
+### Widget
+
+```kotlin
+// app/…widget
+sealed interface WidgetState { data object Locked; data class Content(val total: Money, val people: List<WidgetPerson>) }
+class WidgetStateSource { val states: Flow<WidgetState> }      // bei aktiver App-Sperre Locked, ohne Namen und Beträge
+@Singleton class WidgetUpdater {
+    fun start(scope: CoroutineScope): Job                      // beobachtet, solange der Prozess läuft, gebündelt (500 ms)
+    suspend fun update()                                       // sofort; nach Arbeit im Hintergrund aufrufen
+}
+```
+
+Das Widget zeigt höchstens drei Personen; bei wenig Höhe oder großer Schrift so viele, wie ganz hineinpassen. Wer im Hintergrund bucht, ruft danach `WidgetUpdater.update()` auf.
 
 ## Navigation
 

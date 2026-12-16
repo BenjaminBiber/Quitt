@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_entry"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutShortLabel="@string/widget_shortcut_add"
+        android:shortcutLongLabel="@string/widget_shortcut_add_long">
+        <!-- Dieselbe Adresse wie DEEP_LINK_NEW_ENTRY in QuittNavHost. -->
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="quitt://entry/new"
+            android:targetClass="io.github.benjaminbiber.quitt.MainActivity"
+            android:targetPackage="@string/shortcut_target_package" />
+    </shortcut>
+</shortcuts>

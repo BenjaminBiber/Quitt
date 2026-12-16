@@ -49,8 +49,11 @@ android {
         debug {
             // Debug- und Release-App dürfen nebeneinander installiert sein.
             applicationIdSuffix = ".debug"
+            // shortcuts.xml kennt keine Manifest-Platzhalter, deshalb kommt der Paketname als Ressource.
+            resValue("string", "shortcut_target_package", "io.github.benjaminbiber.quitt.debug")
         }
         release {
+            resValue("string", "shortcut_target_package", "io.github.benjaminbiber.quitt")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -66,6 +69,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 
     testOptions {
@@ -131,6 +135,7 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.androidx.glance.appwidget.testing)
     testImplementation(libs.room.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(platform(libs.compose.bom))

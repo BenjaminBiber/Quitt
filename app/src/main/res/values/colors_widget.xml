@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wie `Quitte` und `QuitteTinte` in ui/theme/Color.kt; der Startbildschirm kann nur Ressourcen laden. -->
+    <color name="widget_shortcut_background">#F6D33C</color>
+    <color name="widget_shortcut_plus">#221C00</color>
+</resources>

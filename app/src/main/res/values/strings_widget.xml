@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget für den Startbildschirm und Kurzbefehl am App-Symbol. -->
+<resources>
+    <string name="widget_label">Quitt: Saldo</string>
+    <string name="widget_description">Zeigt, was unterm Strich bleibt, und die größten offenen Posten.</string>
+    <string name="widget_add">Anschreiben</string>
+    <string name="widget_nothing_open">Nichts offen</string>
+    <string name="widget_locked">Gesperrt, zum Öffnen antippen</string>
+    <string name="widget_shortcut_add">Anschreiben</string>
+    <string name="widget_shortcut_add_long">Neue Ausgabe anschreiben</string>
+</resources>
