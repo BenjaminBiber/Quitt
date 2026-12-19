@@ -4,6 +4,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unveröffentlicht]
 
+## [0.2.0]
+
 ### Neu
 - Neben Geld hält Quitt jetzt auch fest, was du verliehen oder dir geliehen hast: „Verleihen“ auf der Übersicht oder der Seite einer Person, dann ein Foto aus Kamera oder Galerie, ein Titel oder beides, dazu ein Grund und wie lange. Auf der Seite der Person siehst du alles Ausgeliehene, ein Haken meldet es als zurück. Überfälliges ist rot markiert.
 - Die Sicherung enthält auch das Ausgeliehene samt Fotos. Ältere Versionen von Quitt können solche Sicherungen nicht einlesen.
