@@ -42,6 +42,8 @@ Bei großer Schrift brechen Knöpfe, Umschalter und Chips um, Beträge rücken u
 
 Abweichung von der Bildvorlage: Auf der Seite einer Person steht das Bild links, Name und Betrag rechts daneben, damit mehr Buchungen zu sehen sind. Ab 150 % Schriftgröße steht das Bild über dem Namen.
 
+Ausgeliehenes (nicht in der Bildvorlage): Das Bild einer Sache ist eckig mit Ecken 12 (`LoanThumbnail`), damit es sich von den runden Personen abhebt; ohne Foto steht dort eine Kiste. Neben „Anschreiben“ steht unten rechts „Verleihen“ in `surfaceContainerHigh`, also zurückhaltender als der Hauptknopf. Überfälliges steht in der Fehlerfarbe, das Wort „überfällig“ sagt es auch ohne Farbe.
+
 ## Die Waage
 
 - Neigung aus `(bekommst − schuldest) / (bekommst + schuldest)`, höchstens 14°. Beide null: waagrecht, leere Schalen.
@@ -66,7 +68,7 @@ Wenige, dafür spürbare Momente: die Waage, der zählende Gesamtbetrag (Ziffern
 
 ## Ton
 
-Du-Form, kurz, freundlich, nie mahnend. Knöpfe sagen, was passiert: „Anschreiben“, „Quitt machen“, „Buchen“, „Überspringen“. Fehlermeldungen nennen den nächsten Schritt. Leere Seiten laden zum ersten Schritt ein. Wofür eine Buchung war, heißt überall „Titel“ (in der Bildvorlage noch „Notiz“).
+Du-Form, kurz, freundlich, nie mahnend. Knöpfe sagen, was passiert: „Anschreiben“, „Quitt machen“, „Buchen“, „Überspringen“. Fehlermeldungen nennen den nächsten Schritt. Leere Seiten laden zum ersten Schritt ein. Wofür eine Buchung war, heißt überall „Titel“ (in der Bildvorlage noch „Notiz“). Sachen statt Geld heißen „Ausgeliehen“; der Knopf dazu „Verleihen“, die Richtungen „Ich leihe Lena“ und „Lena leiht mir“.
 
 | Stelle | Text |
 |---|---|
@@ -74,6 +76,8 @@ Du-Form, kurz, freundlich, nie mahnend. Knöpfe sagen, was passiert: „Anschrei
 | Übersicht leer | Noch nichts angeschrieben. Wer hat zuletzt für wen bezahlt? |
 | Daueraufträge leer | Geteiltes Abo, Garage, Vereinsbeitrag: Was regelmäßig anfällt, bucht Quitt von selbst. |
 | Ausgeglichen | Lena und du seid wieder im Lot. |
+| Ausgeliehen, Zeile | verliehen seit 3 Wochen, bis 30. Dez. / bei Lena Maurer seit gestern / 2 Tage überfällig |
+| Verleihen ohne Titel und Foto | Ein Titel oder ein Foto genügt. |
 
 ## Icons
 

@@ -16,13 +16,16 @@ import io.github.benjaminbiber.quitt.data.db.PersonDao
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.db.StandingOrderDao
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
+import io.github.benjaminbiber.quitt.data.repo.LoanRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomLoanRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomStandingOrderRepository
 import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
 import io.github.benjaminbiber.quitt.data.settings.DataStoreSettingsRepository
 import io.github.benjaminbiber.quitt.data.settings.SettingsRepository
+import io.github.benjaminbiber.quitt.loan.LoanPhotos
 import java.time.Clock
 import javax.inject.Singleton
 
@@ -53,6 +56,11 @@ object DataModule {
     @Singleton
     fun standingOrderRepository(database: QuittDatabase, clock: Clock): StandingOrderRepository =
         RoomStandingOrderRepository(database, clock)
+
+    @Provides
+    @Singleton
+    fun loanRepository(database: QuittDatabase, clock: Clock, photos: LoanPhotos): LoanRepository =
+        RoomLoanRepository(database, clock, photos)
 
     @Provides
     @Singleton

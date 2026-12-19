@@ -1,6 +1,7 @@
 package io.github.benjaminbiber.quitt.data.backup
 
 import io.github.benjaminbiber.quitt.data.db.EntryEntity
+import io.github.benjaminbiber.quitt.data.db.LoanEntity
 import io.github.benjaminbiber.quitt.data.db.PersonEntity
 import io.github.benjaminbiber.quitt.data.db.RecurrenceEndKind
 import io.github.benjaminbiber.quitt.data.db.StandingOrderEntity
@@ -97,5 +98,33 @@ internal fun BackupStandingOrder.toEntity(): StandingOrderEntity = StandingOrder
     mode = mode,
     paused = paused,
     processedUntilEpochDay = processedUntil?.toEpochDay(),
+    createdAt = createdAt.toEpochMilli(),
+)
+
+/** [photo] ist das JPEG als Base64 oder `null`. */
+internal fun LoanEntity.toBackup(photo: String?): BackupLoan = BackupLoan(
+    id = id,
+    personId = personId,
+    direction = direction,
+    title = title,
+    reason = reason,
+    photo = photo,
+    lentOn = LocalDate.ofEpochDay(lentEpochDay),
+    dueOn = dueEpochDay?.let(LocalDate::ofEpochDay),
+    returnedOn = returnedEpochDay?.let(LocalDate::ofEpochDay),
+    createdAt = Instant.ofEpochMilli(createdAt),
+)
+
+/** [photoUri] ist die neu abgelegte Kopie des Fotos oder `null`. */
+internal fun BackupLoan.toEntity(photoUri: String?): LoanEntity = LoanEntity(
+    id = id,
+    personId = personId,
+    direction = direction,
+    title = title,
+    reason = reason,
+    photoUri = photoUri,
+    lentEpochDay = lentOn.toEpochDay(),
+    dueEpochDay = dueOn?.toEpochDay(),
+    returnedEpochDay = returnedOn?.toEpochDay(),
     createdAt = createdAt.toEpochMilli(),
 )

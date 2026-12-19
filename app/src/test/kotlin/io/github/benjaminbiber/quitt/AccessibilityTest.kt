@@ -25,6 +25,9 @@ import io.github.benjaminbiber.quitt.feature.entry.EntryEditorContent
 import io.github.benjaminbiber.quitt.feature.entry.EntrySamples
 import io.github.benjaminbiber.quitt.feature.entry.SplitKind
 import io.github.benjaminbiber.quitt.feature.entry.SplitSheetContent
+import io.github.benjaminbiber.quitt.feature.loan.LoanEditorActions
+import io.github.benjaminbiber.quitt.feature.loan.LoanEditorContent
+import io.github.benjaminbiber.quitt.feature.loan.LoanSamples
 import io.github.benjaminbiber.quitt.feature.overview.OverviewContent
 import io.github.benjaminbiber.quitt.feature.overview.OverviewViewModel
 import io.github.benjaminbiber.quitt.feature.person.PersonDetailActions
@@ -104,16 +107,32 @@ class AccessibilityTest(private val fontScale: Float) {
                 GalleryPeople.balances(Fixtures.today),
                 OverviewSort.AMOUNT,
                 Fixtures.today,
+                LoanSamples.open,
             ),
             onPerson = {},
             onAdd = {},
             onSettings = {},
             onSort = {},
+            onLend = {},
+            onLoan = {},
         )
     }
 
     @Test
-    fun `Person`() = check { PersonDetailContent(PersonSamples.state(), null, PersonDetailActions()) }
+    fun `Person`() = check {
+        val state =
+            PersonSamples.state().copy(openLoans = LoanSamples.open, returnedLoans = LoanSamples.all.takeLast(1))
+        PersonDetailContent(state, null, PersonDetailActions())
+    }
+
+    @Test
+    fun `Verleihen`() = check { LoanEditorContent(LoanSamples.filled, LoanEditorActions()) }
+
+    @Test
+    fun `Ausgeliehenes ändern`() = check { LoanEditorContent(LoanSamples.editing, LoanEditorActions()) }
+
+    @Test
+    fun `Verleihen ohne Person`() = check { LoanEditorContent(LoanSamples.empty, LoanEditorActions()) }
 
     @Test
     fun `Personen wählen`() = check {

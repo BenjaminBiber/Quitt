@@ -6,28 +6,35 @@ import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.ledger.EntryKind
+import io.github.benjaminbiber.quitt.core.loan.LoanDirection
 import io.github.benjaminbiber.quitt.core.recurrence.Frequency
 import io.github.benjaminbiber.quitt.core.recurrence.RecurrenceEnd
 import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.model.BookingMode
+import io.github.benjaminbiber.quitt.data.model.NewLoan
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
+import io.github.benjaminbiber.quitt.data.repo.RoomLoanRepository
+import io.github.benjaminbiber.quitt.loan.FakeLoanPhotos
 import io.github.benjaminbiber.quitt.standing.StandingOrderNotifier
 import io.github.benjaminbiber.quitt.standing.StandingOrderTestData
 import java.io.File
 import java.time.Clock
 import java.time.LocalDate
 
-/** Sicherungsdienst über einer Test-Datenbank, dazu Dateien im Ordner [folder]. */
+/** Sicherungsdienst über einer Test-Datenbank, dazu Dateien im Ordner [folder] und Fotos im Speicher. */
 class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clock = Fixtures.clock) {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     val data = StandingOrderTestData(db, clock)
+    val photos = FakeLoanPhotos()
+    val loans = RoomLoanRepository(db, clock, photos)
     val service = BackupService(
         db,
         BackupDocuments(context),
         CsvExporter(context),
         data.processor,
         StandingOrderNotifier(context),
+        photos,
         clock,
     )
 
@@ -36,9 +43,12 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
     fun uri(name: String): Uri = file(name).toUri()
 
     /** Alle Zeilen aller Tabellen, zum Vergleichen. */
-    suspend fun rows(): List<Any> = db.backupDao().run { persons() + entries() + standingOrders() }
+    suspend fun rows(): List<Any> = db.backupDao().run { persons() + entries() + standingOrders() + loans() }
 
-    /** Personen der Bildvorlage samt archivierter Person, Kontaktdaten und Daueraufträgen jeder Art. */
+    /**
+     * Personen der Bildvorlage samt archivierter Person, Kontaktdaten, Daueraufträgen jeder Art und Ausgeliehenem:
+     * mit Foto, zurückgegeben, geliehen.
+     */
     suspend fun insertEverything(): StandingOrderId {
         val people = Fixtures.insertMockup(data.persons, data.entries)
         val lena = requireNotNull(db.personDao().getById(people.lena.value))
@@ -53,17 +63,26 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
         data.orders.skip(ask, day)
         data.orders.pause(data.addFuel(people.lena, day, frequency = Frequency.WEEKLY, title = "Öl & „Süßes“"))
         data.processor.run()
+        val photo = requireNotNull(photos.store(PHOTO))
+        loans.add(NewLoan(people.lena, LoanDirection.LENT, "Bohrmaschine", "Regal", photo, day, day.plusWeeks(2)))
+        val tent = loans.add(NewLoan(people.jonas, LoanDirection.LENT, "Zelt", "", null, day.minusDays(30), null))
+        loans.markReturned(tent, day.minusDays(2))
+        loans.add(NewLoan(people.tom, LoanDirection.BORROWED, "", "Umzug", photo, day, null))
         return fuel
     }
 
     companion object {
         private val day = LocalDate.of(2026, 12, 1)
 
+        /** Kein echtes JPEG; für die Sicherung zählen nur die Bytes. */
+        val PHOTO = byteArrayOf(-1, -40, -1, -32, 0, 16, 74, 70, 73, 70)
+
         fun backup(
             persons: List<BackupPerson> = listOf(person()),
             entries: List<BackupEntry> = listOf(entry()),
             orders: List<BackupStandingOrder> = listOf(order()),
-        ) = BackupFile(createdAt = now, persons = persons, entries = entries, standingOrders = orders)
+            loans: List<BackupLoan> = listOf(loan()),
+        ) = BackupFile(createdAt = now, persons = persons, entries = entries, standingOrders = orders, loans = loans)
 
         fun person(id: Long = 1, lookupKey: String? = null) =
             BackupPerson(id, "Lena Maurer", contactLookupKey = lookupKey, createdAt = now)
@@ -103,6 +122,19 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
                 mode = BookingMode.AUTOMATIC,
                 paused = false,
                 processedUntil = day,
+                createdAt = now,
+            )
+
+        fun loan(id: Long = 1, personId: Long = 1, photo: String? = "/9j/4AAQSkZJRg==", lentOn: LocalDate = day) =
+            BackupLoan(
+                id = id,
+                personId = personId,
+                direction = LoanDirection.LENT,
+                title = "Bohrmaschine",
+                reason = "Regal",
+                photo = photo,
+                lentOn = lentOn,
+                dueOn = lentOn.plusWeeks(2),
                 createdAt = now,
             )
 

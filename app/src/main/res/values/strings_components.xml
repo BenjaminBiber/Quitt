@@ -33,6 +33,9 @@
     <string name="components_category_subscription">Abo</string>
     <string name="components_category_gift">Geschenk</string>
     <string name="components_category_other">Sonstiges</string>
+    <!-- Gruppe, die sich auf- und zuklappen lässt („Quitt (3)“, „Zurück (2)“) -->
+    <string name="components_group_expand">Aufklappen</string>
+    <string name="components_group_collapse">Zuklappen</string>
     <!-- Unsichtbares Feld über dem Betrag, nur für TalkBack -->
     <string name="components_amount_field">Betrag eintippen</string>
 </resources>

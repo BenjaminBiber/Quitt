@@ -6,14 +6,14 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 /**
- * Version 1 steckt in Quitt 0.1.0 und 0.1.1, Version 2 ergänzt `persons.nameEdited`.
+ * Version 1 steckt in Quitt 0.1.0 und 0.1.1, Version 2 ergänzt `persons.nameEdited`, Version 3 die Tabelle `loans`.
  * Jede weitere Änderung braucht eine neue Version samt Migration und Test.
  */
 @Database(
-    entities = [PersonEntity::class, EntryEntity::class, StandingOrderEntity::class],
-    version = 2,
+    entities = [PersonEntity::class, EntryEntity::class, StandingOrderEntity::class, LoanEntity::class],
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @TypeConverters(Converters::class)
 abstract class QuittDatabase : RoomDatabase() {
@@ -22,6 +22,8 @@ abstract class QuittDatabase : RoomDatabase() {
     abstract fun entryDao(): EntryDao
 
     abstract fun standingOrderDao(): StandingOrderDao
+
+    abstract fun loanDao(): LoanDao
 
     abstract fun backupDao(): BackupDao
 

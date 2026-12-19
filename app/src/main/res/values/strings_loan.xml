@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte des Editors „Verleihen“ unter feature/loan. -->
+<resources>
+    <string name="loan_title_lend">Verleihen</string>
+    <string name="loan_title_borrow">Ausleihen</string>
+    <string name="loan_title_edit">Ausgeliehen</string>
+    <string name="loan_save_lend">Verleihen</string>
+    <string name="loan_save_borrow">Ausleihen</string>
+    <string name="loan_save_edit">Speichern</string>
+    <string name="loan_missing">Das gibt es nicht mehr. Vielleicht wurde es gerade gelöscht.</string>
+    <string name="loan_back">Zurück</string>
+
+    <!-- Person und Richtung. %1$s Vorname -->
+    <string name="loan_person">Person</string>
+    <string name="loan_lend_to">Ich leihe %1$s</string>
+    <string name="loan_borrow_from">%1$s leiht mir</string>
+    <string name="loan_lend_nobody">Ich verleihe</string>
+    <string name="loan_borrow_nobody">Ich leihe mir</string>
+
+    <!-- Foto -->
+    <string name="loan_photo_take">Foto aufnehmen</string>
+    <string name="loan_photo_pick">Aus der Galerie</string>
+    <string name="loan_photo_remove">Foto entfernen</string>
+    <string name="loan_photo_description">Foto der Sache</string>
+    <string name="loan_photo_loading">Foto wird übernommen …</string>
+    <string name="loan_photo_failed">Dieses Foto ließ sich nicht lesen. Versuch es mit einem anderen.</string>
+    <string name="loan_photo_no_app">Auf diesem Gerät gibt es keine App dafür.</string>
+
+    <!-- Felder -->
+    <string name="loan_name">Was?</string>
+    <string name="loan_name_hint">z. B. Bohrmaschine</string>
+    <string name="loan_need_thing">Ein Titel oder ein Foto genügt.</string>
+    <string name="loan_reason">Grund</string>
+    <string name="loan_reason_hint">z. B. für den Umzug</string>
+    <string name="loan_since">Seit</string>
+
+    <!-- Frist -->
+    <string name="loan_term">Wie lange?</string>
+    <string name="loan_term_open">Ohne Frist</string>
+    <string name="loan_term_one_week">1 Woche</string>
+    <string name="loan_term_two_weeks">2 Wochen</string>
+    <string name="loan_term_one_month">1 Monat</string>
+    <string name="loan_term_three_months">3 Monate</string>
+    <string name="loan_term_until">Bis …</string>
+    <!-- %1$s Datum, etwa „30. Dez.“ -->
+    <string name="loan_term_until_date">Bis %1$s</string>
+    <!-- %1$s Wochentag und Datum, etwa „Mittwoch, 30. Dezember“ -->
+    <string name="loan_due_hint">Zurück bis %1$s</string>
+    <string name="loan_due_before_lent">Der Rückgabetag liegt vor dem Tag des Verleihens.</string>
+
+    <!-- Beim Ändern -->
+    <string name="loan_mark_returned">Ist zurück</string>
+    <string name="loan_mark_open">Doch nicht zurück</string>
+    <!-- %1$s Datum -->
+    <string name="loan_returned_on">Zurückgegeben am %1$s.</string>
+    <string name="loan_delete">Löschen</string>
+    <!-- %1$s Titel oder „Ohne Titel“ -->
+    <string name="loan_delete_title">„%1$s“ löschen?</string>
+    <string name="loan_delete_text">Der Eintrag und sein Foto verschwinden. Zum Festhalten einer Rückgabe ist „Ist zurück“ da.</string>
+    <string name="loan_delete_confirm">Löschen</string>
+    <string name="loan_delete_cancel">Behalten</string>
+</resources>

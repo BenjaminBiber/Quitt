@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,10 +21,11 @@ import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.ui.components.BalanceScale
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
+import io.github.benjaminbiber.quitt.ui.components.QuittButtonStyle
 
-/** Noch niemand angeschrieben: waagrechte Waage mit leeren Schalen, Einladung, Knopf. */
+/** Noch niemand angeschrieben: waagrechte Waage mit leeren Schalen, Einladung, „Anschreiben“ und „Verleihen“. */
 @Composable
-internal fun OverviewEmpty(onAdd: () -> Unit) {
+internal fun OverviewEmpty(onAdd: () -> Unit, onLend: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -39,6 +41,14 @@ internal fun OverviewEmpty(onAdd: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        QuittButton(text = stringResource(R.string.overview_add), onClick = onAdd, icon = Icons.Rounded.Add)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuittButton(text = stringResource(R.string.overview_add), onClick = onAdd, icon = Icons.Rounded.Add)
+            QuittButton(
+                text = stringResource(R.string.overview_lend),
+                onClick = onLend,
+                icon = Icons.Rounded.Inventory2,
+                style = QuittButtonStyle.Secondary,
+            )
+        }
     }
 }

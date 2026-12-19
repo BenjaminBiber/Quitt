@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.data.backup
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.Base64
 import kotlin.math.absoluteValue
 
 /**
@@ -26,6 +27,7 @@ internal object BackupValidator {
                     (it.standingOrderId == null || it.standingOrderId in orderIds) &&
                     isValid(it)
             } &&
+            file.loans.all { it.personId in personIds && isValid(it) } &&
             hasNoDuplicates(file)
     }
 
@@ -33,6 +35,7 @@ internal object BackupValidator {
         file.persons.isUnique { it.contactLookupKey } &&
         file.standingOrders.isUnique { it.id } &&
         file.entries.isUnique { it.id } &&
+        file.loans.isUnique { it.id } &&
         file.entries.isUnique { entry ->
             // Ein Termin eines Dauerauftrags ist höchstens einmal gebucht.
             entry.standingOrderId?.let { order -> entry.occurrenceDate?.let { order to it } }
@@ -53,6 +56,19 @@ internal object BackupValidator {
         (order.endCount == null || (order.endCount >= 1 && order.endDate == null)) &&
         isValid(order.processedUntil) &&
         isValid(order.createdAt)
+
+    private fun isValid(loan: BackupLoan): Boolean = loan.id in ids &&
+        isValid(loan.lentOn) &&
+        isValid(loan.dueOn) &&
+        isValid(loan.returnedOn) &&
+        isValid(loan.createdAt) &&
+        (loan.photo == null || isBase64(loan.photo))
+
+    private fun isBase64(text: String): Boolean = try {
+        Base64.getDecoder().decode(text).isNotEmpty()
+    } catch (_: IllegalArgumentException) {
+        false
+    }
 
     private fun isValid(cents: Long): Boolean = cents.absoluteValue in 0..MAX_CENTS
 

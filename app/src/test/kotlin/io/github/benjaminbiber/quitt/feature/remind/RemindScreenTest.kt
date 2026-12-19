@@ -133,7 +133,7 @@ class RemindScreenTest {
     }
 
     @Test
-    fun `FileProvider gibt nur den Ordner cache share frei`() {
+    fun `FileProvider gibt nur die Ordner cache share und cache camera frei`() {
         val provider = checkNotNull(
             context.packageManager.resolveContentProvider("${context.packageName}.share", PackageManager.GET_META_DATA),
         )
@@ -148,7 +148,7 @@ class RemindScreenTest {
                 }
             }
         }
-        assertThat(paths).containsExactly("cache-path:share/")
+        assertThat(paths).containsExactly("cache-path:share/", "cache-path:camera/")
     }
 
     @Test

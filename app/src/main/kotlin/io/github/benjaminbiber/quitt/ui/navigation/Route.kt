@@ -19,6 +19,8 @@ sealed interface Route {
 
     @Serializable data class StandingOrderEditor(val orderId: Long? = null, val personId: Long? = null) : Route
 
+    @Serializable data class LoanEditor(val personId: Long? = null, val loanId: Long? = null) : Route
+
     @Serializable data class PersonPicker(val multiple: Boolean = true) : Route
 
     @Serializable data class Settle(val personId: Long) : Route

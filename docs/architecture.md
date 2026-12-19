@@ -6,7 +6,7 @@ Diese Datei ist der Vertrag zwischen den Tickets. Namen, Pakete und Signaturen g
 
 | Modul | Inhalt | Regel |
 |---|---|---|
-| `:core` | Geld, Aufteilen, Wiederholen, Zahlungsdaten | Reines Kotlin, kein Android, `explicitApi()`, jede Regel mit JUnit-Test |
+| `:core` | Geld, Aufteilen, Wiederholen, Zahlungsdaten, Leihfristen | Reines Kotlin, kein Android, `explicitApi()`, jede Regel mit JUnit-Test |
 | `:app` | Datenbank, Kontakte, Hintergrundarbeit, Oberfläche | Compose, Hilt, Room, WorkManager, DataStore, Glance |
 
 Basis-Paket: `io.github.benjaminbiber.quitt` (unten abgekürzt mit `…`).
@@ -20,16 +20,19 @@ core/…core/payment      Iban, GiroCode, PayPalLink
 core/…core/reminder     ReminderText, ReminderTone
 core/…core/insights     InsightsCalculator, InsightsPeriod, InsightsEntry, Insights
 core/…core/search        SearchMatch (Suche im Picker)
-app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, IDs
+core/…core/loan         LoanDirection, LoanPeriod, LoanTerm, LoanStatus, Elapsed
+core/…core/image        ImageSize, ImageScale (Fotos verkleinern)
+app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, Loan, NewLoan, IDs
 app/…data/db            QuittDatabase, Entities, DAOs, Converters
 app/…data/repo          Repository-Interfaces und Room-Umsetzung
 app/…data/settings      SettingsRepository (DataStore)
 app/…data/backup        BackupFile, BackupService, CsvExporter
 app/…contacts           DeviceContact, ContactsSource, ContactSync, ContactPhotos
+app/…loan               LoanPhotos, FileLoanPhotos, LoanPhotoCleanup, CameraFiles
 app/…standing           StandingOrderProcessor, Worker, Benachrichtigungen
 app/…ui/theme           Farben, Schrift, Theme
 app/…ui/components      Bausteine aus dem Abschnitt „Bausteine“
-app/…ui/format          RelativeDate („gestern“), RecurrenceText („Jeden Monat am 15.“)
+app/…ui/format          RelativeDate („gestern“), RecurrenceText („Jeden Monat am 15.“), LoanText („seit 3 Wochen“)
 app/…ui/navigation      Routes, QuittNavigator, QuittNavHost, QuittApp
 app/…feature/<name>     <Name>Screen.kt, <Name>ViewModel.kt, Hilfsdateien
 app/…lock               AppLockController, Sperrbildschirm
@@ -118,12 +121,30 @@ object InsightsCalculator {
     /** Ausgelegt = EXPENSE > 0, zurück = REPAYMENT < 0. [selected] filtert alles außer [Insights.months]. */
     fun calculate(entries: List<InsightsEntry>, months: List<YearMonth>, selected: YearMonth? = null): Insights
 }
+
+enum class LoanDirection { LENT, BORROWED }              // verliehen: bei der Person; geliehen: bei mir
+enum class LoanPeriod { ONE_WEEK, TWO_WEEKS, ONE_MONTH, THREE_MONTHS; fun dueDate(lentOn: LocalDate): LocalDate }
+sealed interface LoanTerm {                              // gespeichert wird nur der Rückgabetag
+    fun dueDate(lentOn: LocalDate): LocalDate?
+    data object Open; data class For(val period: LoanPeriod); data class Until(val date: LocalDate)
+    companion object { fun of(lentOn: LocalDate, due: LocalDate?): LoanTerm }   // passende Frist, sonst Until
+}
+sealed interface LoanStatus {                            // NoTerm, DueIn(days), DueToday, Overdue(days), Returned(on)
+    companion object { fun of(due: LocalDate?, returnedOn: LocalDate?, today: LocalDate): LoanStatus }
+}
+data class Elapsed(val count: Int, val scale: Scale) {   // bis 13 Tage in Tagen, bis 59 in Wochen, dann Monate, Jahre
+    companion object { fun between(from: LocalDate, to: LocalDate): Elapsed }
+}
+object ImageScale {
+    fun fit(size: ImageSize, maxEdge: Int): ImageSize    // nur verkleinern, Seitenverhältnis bleibt
+    fun sampleSize(size: ImageSize, maxEdge: Int): Int   // größte Zweierpotenz für BitmapFactory.inSampleSize
+}
 ```
 
 ## Daten (`:app`)
 
 ```kotlin
-@JvmInline value class PersonId(val value: Long)          // ebenso EntryId, StandingOrderId
+@JvmInline value class PersonId(val value: Long)          // ebenso EntryId, StandingOrderId, LoanId
 
 data class Person(val id: PersonId, val name: String, val contactLookupKey: String?, val photoUri: String?,
     val phone: String?, val archived: Boolean, val createdAt: Instant,
@@ -142,6 +163,15 @@ data class StandingOrder(val id: StandingOrderId, val personId: PersonId, val am
     val category: Category, val recurrence: Recurrence, val mode: BookingMode, val paused: Boolean,
     val processedUntil: LocalDate?, val createdAt: Instant)
 data class NewStandingOrder(/* wie StandingOrder, ohne id, paused, processedUntil, createdAt */)
+
+data class Loan(val id: LoanId, val personId: PersonId, val direction: LoanDirection, val title: String,
+    val reason: String, val photoUri: String?, val lentOn: LocalDate, val dueOn: LocalDate?,
+    val returnedOn: LocalDate?, val createdAt: Instant) {
+    val isReturned: Boolean
+    fun status(today: LocalDate): LoanStatus
+    companion object { val byDue: Comparator<Loan> }       // Frist zuerst, ohne Frist am Ende
+}
+data class NewLoan(/* wie Loan, ohne id, returnedOn und createdAt */)
 
 interface PersonRepository {
     fun observeAll(includeArchived: Boolean = false): Flow<List<PersonBalance>>
@@ -176,19 +206,32 @@ interface StandingOrderRepository {
     suspend fun book(id: StandingOrderId, occurrence: LocalDate): EntryId?
     suspend fun skip(id: StandingOrderId, occurrence: LocalDate)
 }
+interface LoanRepository {
+    fun observeOpen(): Flow<List<Loan>>                                // alle Personen, am längsten weg zuerst
+    fun observeForPerson(id: PersonId): Flow<List<Loan>>               // auch Zurückgegebenes, neueste zuerst
+    suspend fun get(id: LoanId): Loan?
+    suspend fun add(loan: NewLoan): LoanId
+    suspend fun update(loan: Loan)                                     // alles außer id und createdAt
+    suspend fun markReturned(id: LoanId, on: LocalDate?)               // null = wieder offen
+    suspend fun delete(id: LoanId)
+    suspend fun deleteUnusedPhotos()                                   // Kopien vom letzten Tag bleiben
+}
 ```
 
-### Tabellen (Room, Version 2, Schema exportiert nach `app/schemas`)
+### Tabellen (Room, Version 3, Schema exportiert nach `app/schemas`)
 
 | Tabelle | Spalten | Schlüssel |
 |---|---|---|
 | `persons` | id, name, contactLookupKey?, photoUri?, phone?, archived, createdAt (ms), nameEdited (seit 2) | UNIQUE(contactLookupKey) |
 | `entries` | id, personId, kind, amountCents, title, category, dateEpochDay, splitGroupId?, splitTotalCents?, splitPartyCount?, standingOrderId?, occurrenceEpochDay?, createdAt | FK person CASCADE, FK standingOrder SET NULL, INDEX(personId, dateEpochDay), UNIQUE(standingOrderId, occurrenceEpochDay) |
 | `standing_orders` | id, personId, amountCents, title, category, frequency, interval, startEpochDay, endKind, endEpochDay?, endCount?, mode, paused, processedUntilEpochDay?, createdAt | FK person CASCADE |
+| `loans` (seit 3) | id, personId, direction, title, reason, photoUri?, lentEpochDay, dueEpochDay?, returnedEpochDay?, createdAt | FK person CASCADE, INDEX(personId), INDEX(returnedEpochDay) |
 
 Enums stehen als Name in der Datenbank. Der Saldo wird immer aus den Buchungen berechnet und nirgends gespeichert.
 
 `photoUri` zeigt auf eine Kopie unter `files/contact-photos`, benannt nach dem Hash des Bildes (`ContactPhotos`, `FileContactPhotos`). Angelegt wird sie beim Verknüpfen und beim Auffrischen, gelöscht mit der Person oder beim nächsten Start. Die Sicherung enthält nur die Adresse, nicht das Bild; auf einem neuen Handy holt das Auffrischen das Foto aus dem Kontakt.
+
+Fotos von Ausgeliehenem liegen unter `files/loan-photos`, ebenfalls nach dem Hash benannt, als JPEG mit höchstens 1024 Pixeln Kantenlänge und nach EXIF gedreht (`LoanPhotos`, `FileLoanPhotos`). Die Drehung liest `androidx.exifinterface`, das als Abhängigkeit anderer Bibliotheken ohnehin in der App steckt. Die Kamera-App schreibt über den `FileProvider` nach `cache/camera` (`CameraFiles`), die Galerie liefert eine `content://`-Adresse; beides wird sofort kopiert, eine eigene Berechtigung braucht es nicht. `LoanPhotoCleanup` löscht beim Start Kopien, die keiner Leihe gehören und älter als ein Tag sind: Jüngere gehören vielleicht zu einem Entwurf, der den Neustart der App im `SavedStateHandle` überlebt hat. Anders als Kontaktfotos gibt es diese Bilder nirgends sonst, deshalb enthält die Sicherung sie.
 
 ### Fällige Termine
 
@@ -226,7 +269,7 @@ class BackupService {
 }
 ```
 
-Format: `{"format":"quitt-backup","version":1,"createdAt":…,"persons":[…],"entries":[…],"standingOrders":[…]}`, Beträge in Cent, Daten nach ISO, IDs wie in der Datenbank. Einstellungen und Zahlungsdaten fehlen bewusst. `BackupCodec` überliest unbekannte Felder und lehnt höhere Versionen ab, `BackupValidator` prüft Verweise, doppelte IDs und Wertebereiche. Bekommt eine Tabelle eine neue Spalte, gehört sie auch in `BackupFile`, mit Standardwert für ältere Dateien.
+Format: `{"format":"quitt-backup","version":2,"createdAt":…,"persons":[…],"entries":[…],"standingOrders":[…],"loans":[…]}`, Beträge in Cent, Daten nach ISO, IDs wie in der Datenbank. `loans` kam mit Version 2, das Foto steht als Base64 im Feld `photo`; eine Datei der Version 1 hat keine `loans` und bleibt lesbar. Höchstens `BackupDocuments.MAX_BYTES` (50 MB): Größer schreibt `export` nicht, weil `read` sie ablehnen würde. Beim Wiederherstellen landen die Fotos vor der Transaktion im Speicher. Einstellungen und Zahlungsdaten fehlen bewusst. `BackupCodec` überliest unbekannte Felder und lehnt höhere Versionen ab, `BackupValidator` prüft Verweise, doppelte IDs und Wertebereiche. Bekommt eine Tabelle eine neue Spalte, gehört sie auch in `BackupFile`, mit Standardwert für ältere Dateien.
 
 ### Einstellungen (DataStore)
 
@@ -268,7 +311,7 @@ Zeit kommt immer aus einer injizierten `java.time.Clock`, nie aus `LocalDate.now
 
 ### Beispieldaten
 
-In der Debug-App füllt fünfmaliges Tippen auf die Version (Einstellungen → Über Quitt) eine leere App mit den erfundenen Daten der Bildvorlage. `SettingsScreen` bekommt dafür ein `Optional<DemoDataLoader>`. Die Umsetzung `DemoData` liegt in `app/src/debug`; im Release bleibt das Optional leer und das Tippen ohne Wirkung.
+In der Debug-App füllt fünfmaliges Tippen auf die Version (Einstellungen → Über Quitt) eine leere App mit den erfundenen Daten der Bildvorlage, dazu Ausgeliehenem ohne Fotos. `SettingsScreen` bekommt dafür ein `Optional<DemoDataLoader>`. Die Umsetzung `DemoData` liegt in `app/src/debug`; im Release bleibt das Optional leer und das Tippen ohne Wirkung.
 
 Tests holen sich die Datenbank über `inMemoryDatabase()` aus `app/src/test/…/data/TestDatabase.kt` und die erfundenen Daten der Bildvorlage über `Fixtures` (heute = 16.12.2026).
 
@@ -293,6 +336,7 @@ Das Widget zeigt höchstens fünf Personen; bei wenig Höhe oder großer Schrift
 // Reiter:  Overview, StandingOrders, Insights
 // Seiten:  PersonDetail(personId), EntryEditor(personId? = null, entryId? = null),
 //          StandingOrderEditor(orderId? = null, personId? = null), PersonPicker(multiple = true),
+//          LoanEditor(personId? = null, loanId? = null),
 //          Settle(personId), Remind(personId), PaymentDetailsEditor, SettingsPage, BackupPage
 
 interface QuittNavigator {
@@ -315,6 +359,7 @@ Jede Seite ist `@Composable fun <Name>Screen(navigator: QuittNavigator, …Argum
 | EntryEditor | `feature/entry` | Anschreiben |
 | Settle | `feature/settle` | Quitt machen |
 | StandingOrders, StandingOrderEditor | `feature/standing` | Daueraufträge |
+| LoanEditor | `feature/loan` | Ausgeliehen |
 | Remind, PaymentDetailsEditor | `feature/remind` | Erinnern |
 | Insights | `feature/insights` | Auswertung |
 | SettingsPage | `feature/settings` | Einstellungen |
@@ -332,13 +377,17 @@ Jede Seite ist `@Composable fun <Name>Screen(navigator: QuittNavigator, …Argum
 @Composable fun QuittButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, style: QuittButtonStyle = Primary, enabled: Boolean = true)
 @Composable fun QuittChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null)
 @Composable fun SegmentedChoice(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier)
-@Composable fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, expanded: Boolean = true)   // Hauptknopf unten rechts über Listen
+@Composable fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, expanded: Boolean = true, icon: ImageVector = Icons.Rounded.Add, secondary: Boolean = false)   // Hauptknopf unten rechts über Listen
+@Composable fun AddButtons(secondary: @Composable () -> Unit, primary: @Composable () -> Unit, modifier: Modifier = Modifier, onHeight: (Dp) -> Unit = {})   // „Verleihen“ neben „Anschreiben“, bricht bei großer Schrift um; die Liste lässt am Ende so viel Platz, wie die Knöpfe hoch sind
 @Composable fun DialogButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true)
-@Composable fun DateDialog(date: LocalDate, onDate: (LocalDate) -> Unit, onDismiss: () -> Unit, latest: LocalDate? = null)
+@Composable fun DateDialog(date: LocalDate, onDate: (LocalDate) -> Unit, onDismiss: () -> Unit, latest: LocalDate? = null, earliest: LocalDate? = null)
 @Composable fun quittFieldColors(): TextFieldColors      // für jedes Textfeld
 @Composable fun DateTile(date: LocalDate, modifier: Modifier = Modifier, highlighted: Boolean = false)
 @Composable fun SectionLabel(text: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null)
 @Composable fun EmptyState(text: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier = Modifier)
+@Composable fun GroupToggle(text: String, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier)   // „Quitt (3)“, „Zurück (2)“
+@Composable fun LoanThumbnail(photoUri: String?, modifier: Modifier = Modifier, size: Dp = 46.dp)   // eckig, ohne Foto eine Kiste
+@Composable fun LoanRow(loan: Loan, today: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier, personName: String? = null, trailing: (@Composable () -> Unit)? = null)
 @Composable fun PageScaffold(title: String?, onBack: (() -> Unit)?, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}, bottomBar: @Composable () -> Unit = {}, content: @Composable (PaddingValues) -> Unit)
 val Category.icon: ImageVector
 @get:StringRes val Category.label: Int
@@ -359,6 +408,10 @@ object RelativeDate {
 }
 @Composable fun relativeDate(date: LocalDate, today: LocalDate): String              // „gestern“, „Samstag“, „28. November“
 @Composable fun relativeDateInSentence(date: LocalDate, today: LocalDate): String    // „gestern“, „am Samstag“
+object LoanText {
+    fun title(loan: Loan, resources: Resources): String                // leer: „Ohne Titel“
+    fun line(loan: Loan, today: LocalDate, resources: Resources, personName: String? = null): String
+}                                                                      // „verliehen seit 3 Wochen, bis 30. Dez.“, „bei Lena seit gestern“
 ```
 
 ## Damit parallele Tickets sich nicht stören
@@ -367,7 +420,7 @@ object RelativeDate {
 - Texte liegen je Bereich in einer eigenen Datei: `res/values/strings_<bereich>.xml`, Schlüssel mit Präfix `<bereich>_`.
 - Ausnahme: Die Sätze der Erinnerung stehen in `:core` (`ReminderText`), weil sie eine Nachricht an andere sind und dort ohne Android getestet werden.
 - Hilt-Module liegen im Paket ihres Bereichs, kein gemeinsames Sammelmodul. `DatabaseModule` steht für sich, damit Tests nur die Datenbank austauschen können.
-- Das Datenbankschema Version 1 ist mit 0.1.0 ausgeliefert, Version 2 kommt mit 0.1.2. Jede Änderung braucht eine neue Version samt Migration und Migrationstest (`QuittDatabaseMigrationTest`).
+- Das Datenbankschema Version 1 ist mit 0.1.0 ausgeliefert, Version 2 kommt mit 0.1.2, Version 3 (Ausgeliehenes) mit der nächsten Version. Jede Änderung braucht eine neue Version samt Migration und Migrationstest (`QuittDatabaseMigrationTest`).
 
 ## Tests
 

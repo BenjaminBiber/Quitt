@@ -15,4 +15,38 @@
     <string name="format_recurrence_monthly_last_interval">Alle %1$d Monate am letzten Tag</string>
     <string name="format_recurrence_yearly">Jedes Jahr am %1$s</string>
     <string name="format_recurrence_yearly_interval">Alle %1$d Jahre am %2$s</string>
+
+    <!-- Leihen: „verliehen seit 3 Wochen, bis 30. Dez.“, in der Übersicht „bei Lena seit gestern“. -->
+    <string name="format_loan_untitled">Ohne Titel</string>
+    <string name="format_loan_lent">verliehen %1$s</string>
+    <string name="format_loan_borrowed">geliehen %1$s</string>
+    <string name="format_loan_lent_to">bei %1$s %2$s</string>
+    <string name="format_loan_borrowed_from">von %1$s %2$s</string>
+    <string name="format_loan_line">%1$s, %2$s</string>
+    <string name="format_loan_since_today">seit heute</string>
+    <string name="format_loan_since_yesterday">seit gestern</string>
+    <plurals name="format_loan_since_days">
+        <item quantity="one">seit %1$d Tag</item>
+        <item quantity="other">seit %1$d Tagen</item>
+    </plurals>
+    <plurals name="format_loan_since_weeks">
+        <item quantity="one">seit einer Woche</item>
+        <item quantity="other">seit %1$d Wochen</item>
+    </plurals>
+    <plurals name="format_loan_since_months">
+        <item quantity="one">seit einem Monat</item>
+        <item quantity="other">seit %1$d Monaten</item>
+    </plurals>
+    <plurals name="format_loan_since_years">
+        <item quantity="one">seit einem Jahr</item>
+        <item quantity="other">seit %1$d Jahren</item>
+    </plurals>
+    <string name="format_loan_due">bis %1$s</string>
+    <string name="format_loan_due_today">kommt heute zurück</string>
+    <string name="format_loan_give_back_today">heute zurückgeben</string>
+    <plurals name="format_loan_overdue">
+        <item quantity="one">%1$d Tag überfällig</item>
+        <item quantity="other">%1$d Tage überfällig</item>
+    </plurals>
+    <string name="format_loan_returned">zurück am %1$s</string>
 </resources>

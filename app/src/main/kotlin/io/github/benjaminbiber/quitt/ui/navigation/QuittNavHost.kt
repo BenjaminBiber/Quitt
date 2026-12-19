@@ -21,11 +21,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import io.github.benjaminbiber.quitt.data.model.EntryId
+import io.github.benjaminbiber.quitt.data.model.LoanId
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
 import io.github.benjaminbiber.quitt.feature.backup.BackupScreen
 import io.github.benjaminbiber.quitt.feature.entry.EntryEditorScreen
 import io.github.benjaminbiber.quitt.feature.insights.InsightsScreen
+import io.github.benjaminbiber.quitt.feature.loan.LoanEditorScreen
 import io.github.benjaminbiber.quitt.feature.overview.OverviewScreen
 import io.github.benjaminbiber.quitt.feature.person.PersonDetailScreen
 import io.github.benjaminbiber.quitt.feature.picker.PersonPickerScreen
@@ -80,6 +82,14 @@ fun QuittNavHost(navController: NavHostController, modifier: Modifier = Modifier
                 navigator = navigatorFor(navController, it),
                 orderId = route.orderId?.let(::StandingOrderId),
                 personId = route.personId?.let(::PersonId),
+            )
+        }
+        composable<Route.LoanEditor> {
+            val route = it.toRoute<Route.LoanEditor>()
+            LoanEditorScreen(
+                navigator = navigatorFor(navController, it),
+                personId = route.personId?.let(::PersonId),
+                loanId = route.loanId?.let(::LoanId),
             )
         }
         composable<Route.PersonPicker> {

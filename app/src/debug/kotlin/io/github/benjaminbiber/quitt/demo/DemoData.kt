@@ -5,15 +5,18 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.ledger.EntryKind
+import io.github.benjaminbiber.quitt.core.loan.LoanDirection
 import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.core.recurrence.Frequency
 import io.github.benjaminbiber.quitt.core.recurrence.Recurrence
 import io.github.benjaminbiber.quitt.data.model.BookingMode
 import io.github.benjaminbiber.quitt.data.model.NewEntry
+import io.github.benjaminbiber.quitt.data.model.NewLoan
 import io.github.benjaminbiber.quitt.data.model.NewStandingOrder
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.model.SplitInfo
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
+import io.github.benjaminbiber.quitt.data.repo.LoanRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
 import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
 import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
@@ -25,6 +28,7 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Personen und Beträge der Bildvorlage, alle erfunden: Lena 96,40 €, Jonas 91,30 €, Tom −39,50 €, Anna ist quitt.
+ * Dazu Ausgeliehenes ohne Fotos: Lena hat die Bohrmaschine, das Zelt ist überfällig, Toms Buch habe ich.
  * Die Daten richten sich nach heute. Gibt es schon jemanden in der App, ändert sich nichts.
  */
 class DemoData @Inject constructor(
@@ -33,6 +37,7 @@ class DemoData @Inject constructor(
     private val entries: EntryRepository,
     private val orders: StandingOrderRepository,
     private val processor: StandingOrderProcessor,
+    private val loans: LoanRepository,
     private val clock: Clock,
 ) : DemoDataLoader {
     override suspend fun load(): String {
@@ -66,6 +71,19 @@ class DemoData @Inject constructor(
         orders.add(
             order(tom, Money.of(15), "Sprit zur Arbeit", Category.TRAVEL, today).copy(mode = BookingMode.ASK),
         )
+        loans.add(
+            NewLoan(lena, LoanDirection.LENT, "Bohrmaschine", "Regal aufhängen", null, today.minusDays(5), null),
+        )
+        loans.add(
+            NewLoan(jonas, LoanDirection.LENT, "Zelt", "Festival", null, today.minusDays(24), today.minusDays(3)),
+        )
+        loans.add(
+            NewLoan(tom, LoanDirection.BORROWED, "Roman", "", null, today.minusDays(10), today.plusDays(18)),
+        )
+        val returned = loans.add(
+            NewLoan(anna, LoanDirection.LENT, "Beamer", "Filmabend", null, today.minusDays(40), null),
+        )
+        loans.markReturned(returned, today.minusDays(33))
         // Bucht Handyvertrag und Netflix, „Sprit zur Arbeit“ wartet auf eine Antwort.
         processor.run()
         return context.getString(R.string.demo_loaded)

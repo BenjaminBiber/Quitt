@@ -17,13 +17,19 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Kalender zum Wählen eines Tages, mit [latest] höchstens bis dahin. Der `DatePicker` rechnet in Millisekunden um
- * Mitternacht UTC, unabhängig von der Zeitzone.
+ * Kalender zum Wählen eines Tages, mit [earliest] frühestens und mit [latest] höchstens bis dahin. Der `DatePicker`
+ * rechnet in Millisekunden um Mitternacht UTC, unabhängig von der Zeitzone.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DateDialog(date: LocalDate, onDate: (LocalDate) -> Unit, onDismiss: () -> Unit, latest: LocalDate? = null) {
-    val selectable = remember(latest) { UntilDate(latest) }
+fun DateDialog(
+    date: LocalDate,
+    onDate: (LocalDate) -> Unit,
+    onDismiss: () -> Unit,
+    latest: LocalDate? = null,
+    earliest: LocalDate? = null,
+) {
+    val selectable = remember(earliest, latest) { DateRange(earliest, latest) }
     val picker = rememberDatePickerState(
         initialSelectedDateMillis = date.utcMillis(),
         selectableDates = selectable,
@@ -51,10 +57,12 @@ fun DateDialog(date: LocalDate, onDate: (LocalDate) -> Unit, onDismiss: () -> Un
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-private class UntilDate(private val latest: LocalDate?) : SelectableDates {
-    override fun isSelectableDate(utcTimeMillis: Long) = latest == null || utcTimeMillis <= latest.utcMillis()
+private class DateRange(private val earliest: LocalDate?, private val latest: LocalDate?) : SelectableDates {
+    override fun isSelectableDate(utcTimeMillis: Long) = (earliest == null || utcTimeMillis >= earliest.utcMillis()) &&
+        (latest == null || utcTimeMillis <= latest.utcMillis())
 
-    override fun isSelectableYear(year: Int) = latest == null || year <= latest.year
+    override fun isSelectableYear(year: Int) =
+        (earliest == null || year >= earliest.year) && (latest == null || year <= latest.year)
 }
 
 private fun LocalDate.utcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()

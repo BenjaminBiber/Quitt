@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 /**
  * Inhalt einer Sicherungsdatei, bewusst getrennt von den Tabellen: Das Format bleibt lesbar, auch wenn sich die
  * Datenbank ändert. Feldnamen sind Teil des Formats; wer sie ändert, erhöht [VERSION] und liest alte Dateien weiter.
+ * Version 2 bringt [loans]; eine ältere App lehnt solche Dateien ab, statt das Ausgeliehene still zu verlieren.
  */
 @Serializable
 data class BackupFile(
@@ -15,9 +16,10 @@ data class BackupFile(
     val persons: List<BackupPerson>,
     val entries: List<BackupEntry>,
     val standingOrders: List<BackupStandingOrder>,
+    val loans: List<BackupLoan> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "quitt-backup"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }

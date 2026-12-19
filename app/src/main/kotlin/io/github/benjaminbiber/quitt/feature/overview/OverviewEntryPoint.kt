@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.feature.overview
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import io.github.benjaminbiber.quitt.data.repo.LoanRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
 import io.github.benjaminbiber.quitt.data.settings.SettingsRepository
 import java.time.Clock
@@ -15,6 +16,8 @@ import java.time.Clock
 @InstallIn(SingletonComponent::class)
 interface OverviewEntryPoint {
     fun personRepository(): PersonRepository
+
+    fun loanRepository(): LoanRepository
 
     fun settingsRepository(): SettingsRepository
 

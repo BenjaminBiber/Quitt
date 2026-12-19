@@ -3,12 +3,15 @@ package io.github.benjaminbiber.quitt.feature.overview
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.core.loan.LoanDirection
 import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.inMemoryDatabase
+import io.github.benjaminbiber.quitt.data.model.NewLoan
 import io.github.benjaminbiber.quitt.data.model.PersonBalance
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomLoanRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
 import io.github.benjaminbiber.quitt.data.settings.DataStoreSettingsRepository
 import io.github.benjaminbiber.quitt.data.settings.OverviewSort
@@ -43,6 +46,7 @@ class OverviewViewModelTest {
     private lateinit var database: QuittDatabase
     private val persons get() = RoomPersonRepository(database, Fixtures.clock)
     private val entries get() = RoomEntryRepository(database, Fixtures.clock)
+    private val loans get() = RoomLoanRepository(database, Fixtures.clock)
     private val settingsFile get() = File(folder.root, "settings.preferences_pb")
 
     @Before
@@ -61,7 +65,7 @@ class OverviewViewModelTest {
         DataStoreSettingsRepository(PreferenceDataStoreFactory.create(scope = scope, produceFile = { settingsFile }))
 
     private fun TestScope.viewModel(scope: CoroutineScope = backgroundScope) =
-        OverviewViewModel(persons, settingsIn(scope), Fixtures.clock)
+        OverviewViewModel(persons, loans, settingsIn(scope), Fixtures.clock)
 
     private suspend fun OverviewViewModel.content() = state.filterIsInstance<OverviewState.Content>().first()
 
@@ -131,7 +135,8 @@ class OverviewViewModelTest {
     fun `die Sortierung bleibt nach einem Neustart erhalten`() = runTest {
         Fixtures.insertMockup(persons, entries)
         val firstRun = Job()
-        val first = OverviewViewModel(persons, settingsIn(CoroutineScope(coroutineContext + firstRun)), Fixtures.clock)
+        val first =
+            OverviewViewModel(persons, loans, settingsIn(CoroutineScope(coroutineContext + firstRun)), Fixtures.clock)
         first.content()
         first.selectSort(OverviewSort.NAME)
         first.state.first { it is OverviewState.Content && it.sort == OverviewSort.NAME }
@@ -177,6 +182,25 @@ class OverviewViewModelTest {
 
         assertThat(content.open).isEmpty()
         assertThat(content.archived.map { it.person.name }).containsExactly("Tom Kern")
+    }
+
+    @Test
+    fun `Ausgeliehenes steht mit Namen da, was zuerst zurück sein soll, zuerst`() = runTest {
+        val people = Fixtures.insertMockup(persons, entries)
+        val today = Fixtures.today
+        loans.add(NewLoan(people.lena, LoanDirection.LENT, "Bohrmaschine", "", null, today.minusDays(3), null))
+        loans.add(NewLoan(people.tom, LoanDirection.BORROWED, "Roman", "", null, today, today.plusDays(9)))
+        loans.add(NewLoan(people.jonas, LoanDirection.LENT, "Zelt", "", null, today.minusDays(20), today.minusDays(2)))
+        val back = loans.add(NewLoan(people.lena, LoanDirection.LENT, "Beamer", "", null, today.minusDays(9), null))
+        loans.markReturned(back, today)
+
+        val content = viewModel().state.filterIsInstance<OverviewState.Content>().first { it.loans.size == 3 }
+
+        assertThat(content.loans.map { it.loan.title to it.personName }).containsExactly(
+            "Zelt" to "Jonas Seidl",
+            "Roman" to "Tom Kern",
+            "Bohrmaschine" to "Lena Maurer",
+        ).inOrder()
     }
 
     private fun balance(id: Long, name: String, cents: Long, date: LocalDate? = Fixtures.today) = PersonBalance(

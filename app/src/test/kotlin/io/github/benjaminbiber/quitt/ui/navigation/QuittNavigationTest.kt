@@ -84,6 +84,8 @@ class QuittNavigationTest {
             Route.EntryEditor(personId = 1, entryId = 2) to "Buchung ändern",
             Route.StandingOrderEditor() to "Neuer Dauerauftrag",
             Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag ändern",
+            Route.LoanEditor() to "Verleihen",
+            Route.LoanEditor(personId = 1, loanId = 2) to "Ausgeliehen",
             Route.BackupPage to "Sicherung",
         )
         startApp()

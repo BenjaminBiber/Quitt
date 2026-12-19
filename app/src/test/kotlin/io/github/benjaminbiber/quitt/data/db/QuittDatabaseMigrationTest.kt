@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.core.loan.LoanDirection
 import java.io.File
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -68,6 +69,38 @@ class QuittDatabaseMigrationTest {
                 ),
             )
             assertThat(db.backupDao().entries().single().amountCents).isEqualTo(1234)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun `Version 2 bekommt eine leere Tabelle für Ausgeliehenes`() = runTest {
+        createVersion(2) { db ->
+            db.execSQL(
+                "INSERT INTO persons (id, name, contactLookupKey, photoUri, phone, archived, createdAt, nameEdited) " +
+                    "VALUES (7, 'Lena Maurer', NULL, NULL, NULL, 0, 1000, 0)",
+            )
+        }
+
+        val db = Room.databaseBuilder(context, QuittDatabase::class.java, NAME).build()
+        try {
+            assertThat(db.personDao().getById(7)?.name).isEqualTo("Lena Maurer")
+            assertThat(db.backupDao().loans()).isEmpty()
+            db.loanDao().insert(
+                LoanEntity(
+                    personId = 7,
+                    direction = LoanDirection.LENT,
+                    title = "Bohrmaschine",
+                    reason = "",
+                    photoUri = null,
+                    lentEpochDay = 20803,
+                    dueEpochDay = null,
+                    returnedEpochDay = null,
+                    createdAt = 1000,
+                ),
+            )
+            assertThat(db.backupDao().loans().single().title).isEqualTo("Bohrmaschine")
         } finally {
             db.close()
         }

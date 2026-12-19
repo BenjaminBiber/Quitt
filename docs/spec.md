@@ -1,6 +1,6 @@
 # Quitt – was die App können soll
 
-Quitt merkt sich, wer wem wie viel schuldet. Alles bleibt auf dem Handy: Die App hat keine Internet-Berechtigung.
+Quitt merkt sich, wer wem wie viel schuldet, und was gerade verliehen ist. Alles bleibt auf dem Handy: Die App hat keine Internet-Berechtigung.
 
 ## Begriffe
 
@@ -12,6 +12,8 @@ Quitt merkt sich, wer wem wie viel schuldet. Alles bleibt auf dem Handy: Die App
 | Anschreiben | Eine neue Ausgabe erfassen. |
 | Quitt machen | Eine Rückzahlung buchen, ganz oder in Teilen. |
 | Dauerauftrag | Eine Buchung, die sich nach einem festen Rhythmus wiederholt, etwa der Anteil am Netflix-Abo. |
+| Ausgeliehen | Eine Sache statt Geld: verliehen (sie ist bei der Person) oder geliehen (sie ist bei mir). Mit Foto, Titel oder beidem, dazu Grund und Frist. Zählt in keinem Saldo mit. |
+| Verleihen | Eine Sache als ausgeliehen erfassen. |
 
 Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit keiner Bank.
 
@@ -43,6 +45,13 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 - **FR-33** Pausieren, Ändern, Löschen. Termine während der Pause verfallen. Änderungen gelten nur für künftige Termine, schon gebuchte bleiben.
 - **FR-34** Beim Anschreiben macht „Wiederholen“ aus der Buchung einen Dauerauftrag.
 
+### Ausgeliehen
+- **FR-60** Verleihen: Person, Richtung (ich verleihe oder ich leihe mir), Foto, Titel, Grund, seit wann und wie lange. Pflicht sind die Person und ein Foto oder ein Titel; ohne Titel heißt es „Ohne Titel“.
+- **FR-61** Das Foto kommt aus der Kamera-App oder der Galerie, ohne eigene Kamera- oder Speicher-Berechtigung. Die App legt eine verkleinerte Kopie (höchstens 1024 Pixel Kantenlänge) in ihrem privaten Speicher ab; Kopien, die zu keiner Leihe mehr gehören, verschwinden nach einem Tag beim nächsten Start.
+- **FR-62** Frist: ohne, 1 Woche, 2 Wochen, 1 Monat, 3 Monate ab dem Tag des Verleihens oder bis zu einem gewählten Tag. Überfälliges steht in der Fehlerfarbe und mit „überfällig“ im Text.
+- **FR-63** Die Seite einer Person zeigt, was ausgeliehen ist, nach Frist sortiert; ein Haken meldet eine Sache als heute zurück, mit „Rückgängig“ in der Snackbar. Zurückgekommenes steht eingeklappt darunter. Die Übersicht zeigt alles Ausgeliehene aller Personen.
+- **FR-64** Ausgeliehenes lässt sich ändern, als zurück oder wieder offen melden und nach Rückfrage löschen. Mit einer Person verschwindet auch ihr Ausgeliehenes.
+
 ### Erinnern
 - **FR-40** Für Personen, die mir etwas schulden, erzeugt die App einen freundlichen Text mit Betrag und den letzten Posten und öffnet das Teilen-Menü (WhatsApp, SMS …). Die App verschickt nichts selbst.
 - **FR-41** Sind IBAN und Name hinterlegt, zeigt die App einen GiroCode (EPC-QR), den Banking-Apps scannen. Ist ein PayPal.me-Name hinterlegt, steht der Link mit Betrag im Text. Niemand muss die IBAN abtippen: Ein Knopf im Feld holt sie aus kopiertem Text, den Namen kann der Ausfülldienst des Handys eintragen.
@@ -50,7 +59,7 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 ### Rundherum
 - **FR-50** Helles und dunkles Design oder wie das System.
 - **FR-51** Optionale App-Sperre mit Fingerabdruck, Gesicht oder Geräte-PIN. Gesperrt zeigt auch die App-Übersicht des Systems keine Beträge.
-- **FR-52** Sicherung als JSON-Datei an einen selbst gewählten Ort, Wiederherstellen daraus, dazu Export als CSV.
+- **FR-52** Sicherung als JSON-Datei an einen selbst gewählten Ort, Wiederherstellen daraus, dazu Export als CSV. Die Sicherung enthält auch Ausgeliehenes samt Fotos und ist höchstens 50 MB groß.
 - **FR-53** Widget für den Startbildschirm mit Gesamtsaldo und den größten offenen Posten.
 - **FR-54** Beträge tippt man wahlweise mit dem Zahlenfeld in Quitt (Standard) oder mit der Zifferntastatur von Android. Die Wahl gilt überall: Anschreiben, Daueraufträge, Quitt machen.
 

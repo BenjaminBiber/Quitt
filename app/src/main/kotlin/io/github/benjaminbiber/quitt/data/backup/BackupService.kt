@@ -4,9 +4,12 @@ import android.net.Uri
 import android.util.Log
 import androidx.room.withTransaction
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
+import io.github.benjaminbiber.quitt.loan.LoanPhotos
 import io.github.benjaminbiber.quitt.standing.StandingOrderNotifier
 import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
+import java.io.IOException
 import java.time.Clock
+import java.util.Base64
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +17,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
- * Sichern, Wiederherstellen und CSV-Export (FR-52). Einstellungen und Zahlungsdaten gehören nicht dazu.
+ * Sichern, Wiederherstellen und CSV-Export (FR-52). Ausgeliehenes gehört samt Fotos dazu, Einstellungen und
+ * Zahlungsdaten nicht.
  *
  * Schreiben und Ersetzen laufen zu Ende, auch wenn die Seite inzwischen zu ist: Eine halbe Datei nützt niemandem.
  */
@@ -24,21 +28,33 @@ class BackupService @Inject constructor(
     private val csv: CsvExporter,
     private val processor: StandingOrderProcessor,
     private val notifier: StandingOrderNotifier,
+    private val photos: LoanPhotos,
     private val clock: Clock,
 ) {
     private val dao = database.backupDao()
 
-    /** Schreibt alle Daten nach [target]. Wirft, wenn das nicht gelingt. */
+    /**
+     * Schreibt alle Daten nach [target]. Wirft, wenn das nicht gelingt oder die Datei zu groß würde, um sie wieder
+     * einzulesen. Ein Foto, das fehlt, fehlt auch in der Sicherung.
+     */
     suspend fun export(target: Uri) = withContext(Dispatchers.IO + NonCancellable) {
-        val file = database.withTransaction {
+        val (file, loans) = database.withTransaction {
             BackupFile(
                 createdAt = clock.instant(),
                 persons = dao.persons().map { it.toBackup() },
                 entries = dao.entries().map { it.toBackup() },
                 standingOrders = dao.standingOrders().map { it.toBackup() },
-            )
+            ) to dao.loans()
         }
-        documents.write(target, BackupCodec.encode(file))
+        val withLoans = file.copy(
+            loans = loans.map { loan ->
+                val photo = loan.photoUri?.let { photos.read(it) }
+                loan.toBackup(photo?.let(Base64.getEncoder()::encodeToString))
+            },
+        )
+        val bytes = BackupCodec.encode(withLoans)
+        if (bytes.size > BackupDocuments.MAX_BYTES) throw IOException("Sicherung zu groß: ${bytes.size} Bytes")
+        documents.write(target, bytes)
     }
 
     /** Schreibt alle Buchungen als Tabelle nach [target]. Wirft, wenn das nicht gelingt. */
@@ -81,13 +97,25 @@ class BackupService @Inject constructor(
         }
     }
 
-    private suspend fun replaceAll(file: BackupFile) = database.withTransaction {
-        dao.deleteEntries()
-        dao.deleteStandingOrders()
-        dao.deletePersons()
-        dao.insertPersons(file.persons.map { it.toEntity() })
-        dao.insertStandingOrders(file.standingOrders.map { it.toEntity() })
-        dao.insertEntries(file.entries.map { it.toEntity() })
+    /**
+     * Die Fotos landen vor der Transaktion im Speicher: Scheitert sie, räumt der nächste Start die Kopien weg. Ein
+     * Foto, das sich nicht ablegen lässt, fehlt danach; die Leihe selbst bleibt.
+     */
+    private suspend fun replaceAll(file: BackupFile) {
+        val loans = file.loans.map { loan ->
+            val photo = loan.photo?.let { photos.store(Base64.getDecoder().decode(it)) }
+            loan.toEntity(photo)
+        }
+        database.withTransaction {
+            dao.deleteLoans()
+            dao.deleteEntries()
+            dao.deleteStandingOrders()
+            dao.deletePersons()
+            dao.insertPersons(file.persons.map { it.toEntity() })
+            dao.insertStandingOrders(file.standingOrders.map { it.toEntity() })
+            dao.insertEntries(file.entries.map { it.toEntity() })
+            dao.insertLoans(loans)
+        }
     }
 
     private companion object {

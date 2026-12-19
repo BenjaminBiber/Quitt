@@ -15,7 +15,7 @@ sealed interface OverviewState {
     /**
      * [incoming] = Summe der positiven Salden, [outgoing] = Betrag der Summe der negativen (nie negativ),
      * [total] = Differenz mit Vorzeichen. [open] ist nach [sort] sortiert, [settled] und [archived] nach Namen.
-     * Archivierte zählen in keiner der Summen mit.
+     * Archivierte zählen in keiner der Summen mit. [loans] ist alles, was noch nicht zurück ist, nach Frist sortiert.
      */
     data class Content(
         val total: Money,
@@ -26,5 +26,6 @@ sealed interface OverviewState {
         val archived: List<PersonBalance>,
         val sort: OverviewSort,
         val today: LocalDate,
+        val loans: List<OverviewLoan> = emptyList(),
     ) : OverviewState
 }

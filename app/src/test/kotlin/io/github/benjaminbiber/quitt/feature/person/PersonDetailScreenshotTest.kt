@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.benjaminbiber.quitt.feature.loan.LoanSamples
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import org.junit.Rule
 import org.junit.Test
@@ -46,6 +47,12 @@ class PersonDetailScreenshotTest(private val theme: String) {
     @Test
     fun langerNameUndHoherBetrag() =
         capture("long", PersonSamples.state(balanceCents = 12_345_67, name = "Maximiliane Oberhausen-Lindenthal"))
+
+    @Test
+    fun ausgeliehen() = capture(
+        "loans",
+        PersonSamples.state().copy(openLoans = LoanSamples.open, returnedLoans = LoanSamples.all.takeLast(1)),
+    )
 
     @Test
     fun grosseSchrift() = capture("incoming_font200", PersonSamples.state(), fontScale = 2f)

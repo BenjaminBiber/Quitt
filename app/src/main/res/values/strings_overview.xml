@@ -13,8 +13,8 @@
     <string name="overview_settled">Quitt (%1$d)</string>
     <string name="overview_archived">Archiviert (%1$d)</string>
     <string name="overview_archived_hint">Was hier offen ist, zählt oben nicht mit.</string>
-    <string name="overview_group_expand">Aufklappen</string>
-    <string name="overview_group_collapse">Zuklappen</string>
     <string name="overview_add">Anschreiben</string>
+    <string name="overview_lend">Verleihen</string>
+    <string name="overview_loans">Ausgeliehen</string>
     <string name="overview_empty">Noch nichts angeschrieben. Wer hat zuletzt für wen bezahlt?</string>
 </resources>

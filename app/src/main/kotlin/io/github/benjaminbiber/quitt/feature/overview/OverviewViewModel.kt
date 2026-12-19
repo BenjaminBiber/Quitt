@@ -3,7 +3,9 @@ package io.github.benjaminbiber.quitt.feature.overview
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.benjaminbiber.quitt.core.money.sum
+import io.github.benjaminbiber.quitt.data.model.Loan
 import io.github.benjaminbiber.quitt.data.model.PersonBalance
+import io.github.benjaminbiber.quitt.data.repo.LoanRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
 import io.github.benjaminbiber.quitt.data.settings.OverviewSort
 import io.github.benjaminbiber.quitt.data.settings.SettingsRepository
@@ -21,13 +23,15 @@ import kotlinx.coroutines.launch
 
 class OverviewViewModel(
     persons: PersonRepository,
+    loans: LoanRepository,
     private val settings: SettingsRepository,
     private val clock: Clock,
 ) : ViewModel() {
     val state: StateFlow<OverviewState> = combine(
         persons.observeAll(includeArchived = true),
         settings.settings.map { it.overviewSort }.distinctUntilChanged(),
-    ) { people, sort -> buildState(people, sort, LocalDate.now(clock)) }
+        loans.observeOpen(),
+    ) { people, sort, open -> buildState(people, sort, LocalDate.now(clock), open) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), OverviewState.Loading)
 
     fun selectSort(sort: OverviewSort) {
@@ -37,8 +41,14 @@ class OverviewViewModel(
     companion object {
         private const val STOP_TIMEOUT_MILLIS = 5_000L
 
-        internal fun buildState(people: List<PersonBalance>, sort: OverviewSort, today: LocalDate): OverviewState {
+        internal fun buildState(
+            people: List<PersonBalance>,
+            sort: OverviewSort,
+            today: LocalDate,
+            loans: List<Loan> = emptyList(),
+        ): OverviewState {
             if (people.isEmpty()) return OverviewState.Empty
+            val names = people.associate { it.person.id to it.person.name }
             val (archived, active) = people.partition { it.person.archived }
             val incoming = active.map { it.balance }.filter { it.isPositive }.sum()
             val outgoing = -active.map { it.balance }.filter { it.isNegative }.sum()
@@ -52,6 +62,9 @@ class OverviewViewModel(
                 archived = archived.sortedWith(byName()),
                 sort = sort,
                 today = today,
+                loans = loans.sortedWith(Loan.byDue).mapNotNull { loan ->
+                    names[loan.personId]?.let { OverviewLoan(loan, it) }
+                },
             )
         }
 

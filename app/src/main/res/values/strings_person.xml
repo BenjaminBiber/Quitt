@@ -9,6 +9,13 @@
     <string name="person_settle">Quitt machen</string>
     <string name="person_remind">Erinnern</string>
     <string name="person_add_entry">Anschreiben</string>
+    <string name="person_lend">Verleihen</string>
+
+    <!-- Ausgeliehen. %1$s Titel oder „Ohne Titel“ -->
+    <string name="person_loans">Ausgeliehen</string>
+    <string name="person_loans_returned">Zurück (%1$d)</string>
+    <string name="person_loan_return">%1$s ist zurück</string>
+    <string name="person_loan_returned">%1$s ist zurück</string>
 
     <!-- „Handyvertrag, 12,00 €“ -->
     <string name="person_order_title">%1$s, %2$s</string>
@@ -43,5 +50,10 @@
     <plurals name="person_delete_text">
         <item quantity="one">%2$s und %1$d Buchung werden gelöscht. Das lässt sich nicht rückgängig machen.</item>
         <item quantity="other">%2$s und %1$d Buchungen werden gelöscht. Das lässt sich nicht rückgängig machen.</item>
+    </plurals>
+    <!-- Hängt an person_delete_text, wenn etwas ausgeliehen ist. -->
+    <plurals name="person_delete_loans">
+        <item quantity="one">Auch %1$d ausgeliehene Sache verschwindet.</item>
+        <item quantity="other">Auch %1$d ausgeliehene Sachen verschwinden.</item>
     </plurals>
 </resources>

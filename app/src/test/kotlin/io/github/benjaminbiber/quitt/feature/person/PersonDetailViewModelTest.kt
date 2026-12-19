@@ -6,12 +6,15 @@ import com.google.common.truth.Truth.assertThat
 import io.github.benjaminbiber.quitt.ViewModels
 import io.github.benjaminbiber.quitt.contacts.DeviceContact
 import io.github.benjaminbiber.quitt.core.ledger.Category
+import io.github.benjaminbiber.quitt.core.loan.LoanDirection
 import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.inMemoryDatabase
+import io.github.benjaminbiber.quitt.data.model.NewLoan
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomLoanRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomStandingOrderRepository
 import java.time.LocalDate
@@ -39,6 +42,7 @@ class PersonDetailViewModelTest {
     private val persons by lazy { RoomPersonRepository(db, Fixtures.clock) }
     private val entries by lazy { RoomEntryRepository(db, Fixtures.clock) }
     private val orders by lazy { RoomStandingOrderRepository(db, Fixtures.clock) }
+    private val loans by lazy { RoomLoanRepository(db, Fixtures.clock) }
 
     @Before
     fun setUp() {
@@ -59,6 +63,7 @@ class PersonDetailViewModelTest {
             persons,
             entries,
             orders,
+            loans,
             Fixtures.clock,
         ),
     )
@@ -169,6 +174,39 @@ class PersonDetailViewModelTest {
         val state = viewModel(lena).loaded()
 
         assertThat(state.months.single().entries.map { it.title }).containsExactly("Zweite", "Erste").inOrder()
+    }
+
+    @Test
+    fun `Ausgeliehenes steht offen nach Frist, Zurückgekommenes getrennt`() = runTest {
+        val lena = persons.create("Lena Maurer")
+        val today = Fixtures.today
+        loans.add(NewLoan(lena, LoanDirection.LENT, "Bohrmaschine", "", null, today.minusDays(9), null))
+        loans.add(NewLoan(lena, LoanDirection.BORROWED, "Leiter", "", null, today, today.plusDays(3)))
+        val beamer = loans.add(NewLoan(lena, LoanDirection.LENT, "Beamer", "", null, today.minusDays(30), null))
+        loans.markReturned(beamer, today.minusDays(1))
+
+        val state = viewModel(lena).loaded { it.openLoans.size == 2 && it.returnedLoans.size == 1 }
+
+        assertThat(state.openLoans.map { it.title }).containsExactly("Leiter", "Bohrmaschine").inOrder()
+        assertThat(state.returnedLoans.single().title).isEqualTo("Beamer")
+    }
+
+    @Test
+    fun `ist zurück und Rückgängig`() = runTest {
+        val lena = persons.create("Lena Maurer")
+        val drill = loans.add(NewLoan(lena, LoanDirection.LENT, "Bohrmaschine", "", null, Fixtures.today, null))
+        val vm = viewModel(lena)
+        vm.loaded { it.openLoans.size == 1 }
+
+        vm.returnLoan(drill)
+        val returned = vm.loaded { it.returnedLoans.size == 1 }
+        assertThat(returned.returnedLoans.single().returnedOn).isEqualTo(Fixtures.today)
+        assertThat(realTimeout { vm.lastReturned.first { it != null } }?.id).isEqualTo(drill)
+
+        vm.undoReturn()
+        val open = vm.loaded { it.openLoans.size == 1 }
+        assertThat(open.openLoans.single().returnedOn).isNull()
+        assertThat(vm.lastReturned.value).isNull()
     }
 
     /** Room arbeitet auf echten Threads: in echter Zeit warten, nicht in der virtuellen von runTest. */

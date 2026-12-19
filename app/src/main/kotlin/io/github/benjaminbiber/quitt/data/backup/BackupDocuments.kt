@@ -34,6 +34,7 @@ class BackupDocuments @Inject constructor(@ApplicationContext private val contex
     }
 
     companion object {
-        const val MAX_BYTES = 20 * 1024 * 1024
+        /** Reicht für einige Hundert Fotos von Ausgeliehenem und passt noch sicher in den Speicher. */
+        const val MAX_BYTES = 50 * 1024 * 1024
     }
 }

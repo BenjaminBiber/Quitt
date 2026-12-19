@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.backup
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.entry
+import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.loan
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.order
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.person
 import java.time.LocalDate
@@ -19,10 +20,12 @@ class BackupCodecTest {
     @Test
     fun `die Datei trägt Format, Version und lesbare Werte`() {
         assertThat(valid).contains("\"format\": \"quitt-backup\"")
-        assertThat(valid).contains("\"version\": 1")
+        assertThat(valid).contains("\"version\": 2")
         assertThat(valid).contains("\"createdAt\": \"2026-12-16T09:00:00Z\"")
         assertThat(valid).contains("\"amountCents\": 1200")
         assertThat(valid).contains("\"date\": \"2026-12-01\"")
+        assertThat(valid).contains("\"lentOn\": \"2026-12-01\"")
+        assertThat(valid).contains("\"photo\": \"/9j/4AAQSkZJRg==\"")
         assertThat(BackupCodec.decode(valid.encodeToByteArray())).isEqualTo(BackupReading.Valid(backup()))
     }
 
@@ -35,7 +38,7 @@ class BackupCodecTest {
 
     @Test
     fun `eine neuere Version wird erkannt, auch wenn ihr Inhalt anders aussieht`() {
-        assertThat(problem(valid.replace("\"version\": 1", "\"version\": 2"))).isEqualTo(BackupProblem.NEWER_VERSION)
+        assertThat(problem(valid.replace("\"version\": 2", "\"version\": 3"))).isEqualTo(BackupProblem.NEWER_VERSION)
         assertThat(problem("{\"format\":\"quitt-backup\",\"version\":7,\"persons\":\"anders\"}"))
             .isEqualTo(BackupProblem.NEWER_VERSION)
     }
@@ -55,7 +58,7 @@ class BackupCodecTest {
             valid.dropLast(1),
             valid.take(valid.length / 2),
             valid + "Rest",
-            valid.replace("\"version\": 1", "\"version\": 0"),
+            valid.replace("\"version\": 2", "\"version\": 0"),
             valid.replace("2026-12-01", "2026-02-30"),
             valid.replace("2026-12-16T09:00:00Z", "gestern"),
             valid.replace("\"FOOD\"", "\"MOND\""),
@@ -84,6 +87,10 @@ class BackupCodecTest {
             "Intervall null" to backup(orders = listOf(order(interval = 0))),
             "Anzahl null" to backup(orders = listOf(order(endCount = 0))),
             "zwei Enden" to backup(orders = listOf(order(endCount = 1, end = day))),
+            "Leihe ohne Person" to backup(loans = listOf(loan(personId = 9))),
+            "doppelte Leihe" to backup(loans = listOf(loan(), loan())),
+            "Foto kein Base64" to backup(loans = listOf(loan(photo = "kein Foto!"))),
+            "Leihe im Jahr 0" to backup(loans = listOf(loan(lentOn = LocalDate.of(0, 1, 1)))),
         ).forEach { (name, file) ->
             assertWithMessage(name).that(BackupCodec.decode(BackupCodec.encode(file)))
                 .isEqualTo(BackupReading.Rejected(BackupProblem.DAMAGED))
@@ -91,10 +98,23 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `eine Sicherung aus Version 1 hat nichts Ausgeliehenes und bleibt gültig`() {
+        val old = BackupCodec.encode(backup(loans = emptyList())).decodeToString()
+            .replace("\"version\": 2", "\"version\": 1")
+            .replace(Regex(",\\s*\"loans\": \\[\\s*]"), "")
+
+        assertThat(old).doesNotContain("loans")
+        assertThat(BackupCodec.decode(old.encodeToByteArray())).isEqualTo(
+            BackupReading.Valid(backup(loans = emptyList()).copy(version = 1)),
+        )
+    }
+
+    @Test
     fun `mehrere Personen ohne Kontakt und eine leere Sicherung sind gültig`() {
         listOf(
             backup(persons = listOf(person(1), person(2))),
-            backup(persons = emptyList(), entries = emptyList(), orders = emptyList()),
+            backup(persons = emptyList(), entries = emptyList(), orders = emptyList(), loans = emptyList()),
+            backup(loans = listOf(loan(photo = null))),
         ).forEach { assertThat(BackupCodec.decode(BackupCodec.encode(it))).isEqualTo(BackupReading.Valid(it)) }
     }
 }

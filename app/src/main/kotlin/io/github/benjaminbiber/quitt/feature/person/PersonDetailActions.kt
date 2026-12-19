@@ -2,6 +2,7 @@ package io.github.benjaminbiber.quitt.feature.person
 
 import io.github.benjaminbiber.quitt.data.model.Entry
 import io.github.benjaminbiber.quitt.data.model.EntryId
+import io.github.benjaminbiber.quitt.data.model.LoanId
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
 
 /** Alles, was auf der Seite „Person“ angetippt werden kann. */
@@ -18,4 +19,9 @@ data class PersonDetailActions(
     val rename: (String) -> Unit = {},
     val toggleArchived: () -> Unit = {},
     val deletePerson: () -> Unit = {},
+    val addLoan: () -> Unit = {},
+    val openLoan: (LoanId) -> Unit = {},
+    val returnLoan: (LoanId) -> Unit = {},
+    val undoReturn: () -> Unit = {},
+    val dismissReturnUndo: () -> Unit = {},
 )

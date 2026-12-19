@@ -11,8 +11,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.google.common.truth.Truth.assertThat
 import io.github.benjaminbiber.quitt.data.Fixtures
+import io.github.benjaminbiber.quitt.data.model.LoanId
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.settings.OverviewSort
+import io.github.benjaminbiber.quitt.feature.loan.LoanSamples
 import io.github.benjaminbiber.quitt.ui.components.GalleryPeople
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import org.junit.Rule
@@ -30,6 +32,8 @@ class OverviewScreenTest {
 
     private val opened = mutableListOf<PersonId>()
     private var added = 0
+    private var lent = 0
+    private val loans = mutableListOf<LoanId>()
     private var sort: OverviewSort? = null
 
     /** Lena, Jonas, Tom wie in der Bildvorlage, dazu Anna mit Saldo null. */
@@ -48,10 +52,20 @@ class OverviewScreenTest {
                     onAdd = { added++ },
                     onSettings = {},
                     onSort = { sort = it },
+                    onLend = { lent++ },
+                    onLoan = { loans += it },
                 )
             }
         }
     }
+
+    /** Wie [mockup], dazu Bohrmaschine, Zelt (überfällig) und Roman. */
+    private val withLoans = OverviewViewModel.buildState(
+        GalleryPeople.balances(Fixtures.today),
+        OverviewSort.AMOUNT,
+        Fixtures.today,
+        LoanSamples.open,
+    )
 
     private fun capture(name: String) = compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
 
@@ -97,6 +111,31 @@ class OverviewScreenTest {
         compose.runOnIdle {
             assertThat(opened).containsExactly(PersonId(1))
             assertThat(added).isEqualTo(1)
+        }
+    }
+
+    @Test
+    fun `Bild mit Ausgeliehenem dunkel`() {
+        show(withLoans)
+        capture("overview_loans_dark")
+    }
+
+    @Test
+    fun `Bild mit Ausgeliehenem hell`() {
+        show(withLoans, dark = false)
+        capture("overview_loans_light")
+    }
+
+    @Test
+    fun `Ausgeliehenes nennt die Person, Antippen öffnet es, Verleihen den Editor`() {
+        show(withLoans)
+        compose.onNodeWithText("bei Jonas Seidl seit 3 Wochen, 3 Tage überfällig").assertExists()
+        compose.onNodeWithText("von Tom Kern seit 10 Tagen, bis 3. Jan. 2027").assertExists()
+        compose.onNodeWithText("Zelt").performClick()
+        compose.onNodeWithText("Verleihen", useUnmergedTree = true).performClick()
+        compose.runOnIdle {
+            assertThat(loans).containsExactly(LoanId(2))
+            assertThat(lent).isEqualTo(1)
         }
     }
 

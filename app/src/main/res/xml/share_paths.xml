@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nur dieser Ordner lässt sich teilen: cache/share mit dem GiroCode-Bild. -->
+<!--
+    Nur diese Ordner lassen sich freigeben: cache/share mit dem GiroCode-Bild zum Teilen und cache/camera, in den die
+    Kamera-App ein Foto für „Verleihen“ schreibt.
+-->
 <paths>
     <cache-path
         name="share"
         path="share/" />
+    <cache-path
+        name="camera"
+        path="camera/" />
 </paths>

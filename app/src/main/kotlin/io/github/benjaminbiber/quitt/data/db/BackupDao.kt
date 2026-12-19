@@ -16,6 +16,9 @@ interface BackupDao {
     @Query("SELECT * FROM standing_orders ORDER BY id")
     suspend fun standingOrders(): List<StandingOrderEntity>
 
+    @Query("SELECT * FROM loans ORDER BY id")
+    suspend fun loans(): List<LoanEntity>
+
     @Query("DELETE FROM persons")
     suspend fun deletePersons()
 
@@ -25,6 +28,9 @@ interface BackupDao {
     @Query("DELETE FROM standing_orders")
     suspend fun deleteStandingOrders()
 
+    @Query("DELETE FROM loans")
+    suspend fun deleteLoans()
+
     @Insert
     suspend fun insertPersons(persons: List<PersonEntity>)
 
@@ -33,4 +39,7 @@ interface BackupDao {
 
     @Insert
     suspend fun insertStandingOrders(orders: List<StandingOrderEntity>)
+
+    @Insert
+    suspend fun insertLoans(loans: List<LoanEntity>)
 }
