@@ -110,11 +110,45 @@ class SettleContentTest {
     @Test
     fun `Titel ist die Zahlungsart, sonst Rückzahlung`() {
         val titles = mutableListOf<String>()
-        show(SettleSamples.input(), SettleActions(book = { titles += it }))
+        show(SettleSamples.input(), SettleActions(book = { title, _ -> titles += title }))
         compose.onNodeWithText("Quitt machen").performClick()
         state = SettleSamples.input().copy(method = SettleMethod.TRANSFER)
         compose.onNodeWithText("Quitt machen").performClick()
         assertThat(titles).containsExactly("Rückzahlung", "Überweisung").inOrder()
+    }
+
+    @Test
+    fun `ohne andere mit offenem Saldo fehlt „Auch für andere“`() {
+        show(SettleSamples.input())
+        compose.onNodeWithText("Auch für andere").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Lena zahlt für Jonas einen Teil mit`() {
+        val titles = mutableListOf<String>()
+        val actions = SettleActions(
+            toggleOther = { id -> change { changeOther(id) { it.copy(selected = !it.selected) } } },
+            typeOther = { id, text -> change { changeOther(id) { it.copy(amount = AmountInput.typed(text)) } } },
+            book = { title, forOthers -> titles += listOf(title, forOthers) },
+        )
+        show(SettleSamples.withOthers(selected = false), actions)
+
+        compose.onNodeWithText("Auch für andere").performClick()
+        compose.onNodeWithText("Für wen zahlt Lena noch?").assertIsDisplayed()
+        compose.onNodeWithText("Jonas").performClick()
+        compose.onNodeWithText("Danach quitt").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Betrag für Jonas").performTextInput("50")
+        compose.onNodeWithText("Danach 41,30\u00A0€ offen").assertIsDisplayed()
+        compose.onNodeWithText("Fertig").performClick()
+
+        compose.onNodeWithText("+ 50,00\u00A0€ für Jonas").assertIsDisplayed()
+        compose.onNodeWithText("Zusammen 146,40\u00A0€").assertIsDisplayed()
+        compose.onNodeWithText("146,40\u00A0€ buchen").performClick()
+        assertThat(titles).containsExactly("Rückzahlung", "Rückzahlung über Lena").inOrder()
+    }
+
+    private fun change(transform: SettleState.Input.() -> SettleState.Input) {
+        state = (state as SettleState.Input).transform()
     }
 
     @Test

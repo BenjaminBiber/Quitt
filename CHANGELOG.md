@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unveröffentlicht]
 
+### Neu
+- Zahlt jemand für andere mit, buchst du das jetzt in einem Schritt: beim Quitt machen „Auch für andere“ antippen und auswählen, für wen. Für jede Person gilt der ganze offene Betrag oder nur ein Teil. Bei ihr steht dann zum Beispiel „Bar über Lena“.
+
 ## [0.2.0]
 
 ### Neu

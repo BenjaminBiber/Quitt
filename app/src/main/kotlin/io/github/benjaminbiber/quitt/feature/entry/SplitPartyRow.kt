@@ -6,34 +6,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.money.Money
+import io.github.benjaminbiber.quitt.ui.components.AmountField
 import io.github.benjaminbiber.quitt.ui.components.PersonAvatar
-import io.github.benjaminbiber.quitt.ui.components.quittFieldColors
 import io.github.benjaminbiber.quitt.ui.components.spokenAmount
 
 /** Zeile je Beteiligtem: gleich mit ihrem Teil, sonst mit Zähler oder Betragsfeld. */
@@ -67,7 +61,11 @@ internal fun SplitPartyRow(party: Party, state: EntryEditorState, onChange: (Ent
             SplitKind.SHARES ->
                 ShareStepper(name, draft.sharesOf(party), onCount = { onChange { withShares(party, it) } })
             SplitKind.EXACT ->
-                ExactField(name, draft.exactOf(party).digits, onText = { onChange { withExact(party, it) } })
+                AmountField(
+                    digits = draft.exactOf(party).digits,
+                    onText = { onChange { withExact(party, it) } },
+                    description = stringResource(R.string.entry_sheet_amount_for, name),
+                )
         }
     }
 }
@@ -101,27 +99,3 @@ private fun ShareStepper(name: String, count: Int, onCount: (Int) -> Unit) {
         }
     }
 }
-
-@Composable
-private fun ExactField(name: String, digits: String, onText: (String) -> Unit) {
-    val description = stringResource(R.string.entry_sheet_amount_for, name)
-    val style = MaterialTheme.typography.titleMedium
-    // Wächst mit der Schriftgröße, damit „999999,99 €“ hineinpasst.
-    val width = with(LocalDensity.current) { (style.fontSize * FIELD_WIDTH_EM).toDp() } + 32.dp
-    OutlinedTextField(
-        value = digits,
-        onValueChange = onText,
-        modifier = Modifier.width(width).semantics { contentDescription = description },
-        textStyle = style.copy(textAlign = TextAlign.End),
-        placeholder = {
-            Text("0", style = style, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
-        },
-        suffix = { Text(stringResource(R.string.entry_currency), modifier = Modifier.padding(start = 4.dp)) },
-        singleLine = true,
-        shape = MaterialTheme.shapes.small,
-        colors = quittFieldColors(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-    )
-}
-
-private const val FIELD_WIDTH_EM = 6.5f

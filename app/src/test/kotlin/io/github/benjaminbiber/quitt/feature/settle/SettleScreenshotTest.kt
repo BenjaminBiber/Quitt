@@ -1,5 +1,7 @@
 package io.github.benjaminbiber.quitt.feature.settle
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +53,32 @@ class SettleScreenshotTest(private val theme: String) {
     fun teil() {
         show(SettleSamples.input(partial = "20").copy(method = SettleMethod.CASH))
         capture("part")
+    }
+
+    @Test
+    fun fuerAndere() {
+        show(SettleSamples.withOthers(partial = "50"))
+        capture("others")
+    }
+
+    @Test
+    fun blattFuerAndere() = sheet("others_sheet")
+
+    @Test
+    fun blattFuerAndereGrosseSchrift() = sheet("others_sheet_font200", fontScale = 2f)
+
+    private fun sheet(name: String, fontScale: Float = 1f) {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                QuittTheme(darkTheme = theme == "dark") {
+                    Surface(color = MaterialTheme.colorScheme.background) {
+                        SettleOthersContent(SettleSamples.withOthers(partial = "50"), SettleActions(), onDone = {})
+                    }
+                }
+            }
+        }
+        capture(name)
     }
 
     @Test

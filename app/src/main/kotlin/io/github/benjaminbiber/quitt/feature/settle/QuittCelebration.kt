@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.core.money.Money
-import io.github.benjaminbiber.quitt.feature.person.firstName
 import io.github.benjaminbiber.quitt.ui.components.BalanceScaleDefaults
 import io.github.benjaminbiber.quitt.ui.components.BalanceScaleDrawing
 import io.github.benjaminbiber.quitt.ui.components.BalanceScaleGeometry
@@ -63,11 +62,12 @@ import io.github.benjaminbiber.quitt.ui.theme.balanceColors
 /**
  * Der große Moment: Die gelbe Fläche wächst aus [origin] (Mitte des Knopfs) über den Bildschirm, dann
  * schwingt die Waage aus der Neigung des alten Saldos [balance] ins Lot und rastet mit einem Vibrieren ein.
+ * [names] sind alle, die jetzt quitt sind, etwa „Lena, Jonas“.
  * Ohne Animationen steht sofort das Ende da. [onCovered] meldet, dass die Fläche alles verdeckt.
  */
 @Composable
 internal fun QuittCelebration(
-    name: String,
+    names: String,
     balance: Money,
     origin: Offset?,
     onCovered: () -> Unit,
@@ -100,7 +100,7 @@ internal fun QuittCelebration(
             .semantics { paneTitle = title }
             .safeDrawingPadding(),
     ) {
-        Message(title, firstName(name), balance.abs(), tilt = { tilt.value }, Modifier.weight(1f))
+        Message(title, names, balance.abs(), tilt = { tilt.value }, Modifier.weight(1f))
         QuittButton(
             text = stringResource(R.string.settle_done_button),
             onClick = onDone,
@@ -114,7 +114,7 @@ internal fun QuittCelebration(
 }
 
 @Composable
-private fun Message(title: String, name: String, paid: Money, tilt: () -> Float, modifier: Modifier) {
+private fun Message(title: String, names: String, paid: Money, tilt: () -> Float, modifier: Modifier) {
     val ink = MaterialTheme.balanceColors.onIncoming
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -143,7 +143,7 @@ private fun Message(title: String, name: String, paid: Money, tilt: () -> Float,
             modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth().semantics { heading() },
         )
         Text(
-            text = stringResource(R.string.settle_done_text, name, paid.format()),
+            text = stringResource(R.string.settle_done_text, names, paid.format()),
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 19.sp, lineHeight = 27.sp),
             color = ink,
             textAlign = TextAlign.Center,
@@ -204,6 +204,6 @@ private const val FRUIT_SCALE = 1.05f
 @Composable
 private fun QuittCelebrationPreview() {
     QuittTheme(darkTheme = true) {
-        QuittCelebration("Lena Maurer", Money.of(96, 40), origin = null, onCovered = {}, onDone = {})
+        QuittCelebration("Lena", Money.of(96, 40), origin = null, onCovered = {}, onDone = {})
     }
 }

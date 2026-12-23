@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,7 +84,11 @@ internal fun SettleForm(
                 }
             }
             Hint(input)
-            if (input.balanceChanged) BalanceChanged(input)
+            if (input.others.isNotEmpty()) OthersSummary(input)
+            if (input.balanceChanged) {
+                Notice(stringResource(R.string.settle_balance_changed, input.open.format()))
+            }
+            if (input.othersChanged) Notice(stringResource(R.string.settle_others_changed))
             Spacer(Modifier.height(24.dp))
             SegmentedChoice(
                 options = listOf(stringResource(R.string.settle_all), stringResource(R.string.settle_part)),
@@ -138,9 +143,9 @@ private fun Hint(input: SettleState.Input) {
 }
 
 @Composable
-private fun BalanceChanged(input: SettleState.Input) {
+private fun Notice(text: String) {
     Text(
-        text = stringResource(R.string.settle_balance_changed, input.open.format()),
+        text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onBackground,
         textAlign = TextAlign.Center,
@@ -148,10 +153,11 @@ private fun BalanceChanged(input: SettleState.Input) {
     )
 }
 
-/** Zahlungsart und Datum als Chips. */
+/** Zahlungsart, Datum und für wen noch gezahlt wird als Chips. */
 @Composable
 private fun Details(input: SettleState.Input, actions: SettleActions) {
     var pickDate by rememberSaveable { mutableStateOf(false) }
+    var pickOthers by rememberSaveable { mutableStateOf(false) }
     FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SettleMethod.entries.forEach { method ->
             QuittChip(
@@ -168,7 +174,16 @@ private fun Details(input: SettleState.Input, actions: SettleActions) {
                 Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(18.dp))
             },
         )
+        if (input.people.isNotEmpty()) {
+            QuittChip(
+                text = stringResource(R.string.settle_others),
+                selected = input.others.isNotEmpty(),
+                onClick = { pickOthers = true },
+                leading = { Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            )
+        }
     }
+    if (pickOthers) SettleOthersSheet(input, actions, onDismiss = { pickOthers = false })
     if (pickDate) {
         DateDialog(
             date = input.date,
@@ -183,15 +198,21 @@ private fun Details(input: SettleState.Input, actions: SettleActions) {
 }
 
 @Composable
-private fun BookButton(input: SettleState.Input, onBook: (String) -> Unit, onPositioned: (LayoutCoordinates) -> Unit) {
+private fun BookButton(
+    input: SettleState.Input,
+    onBook: (String, String) -> Unit,
+    onPositioned: (LayoutCoordinates) -> Unit,
+) {
     val entryTitle = stringResource(input.method?.label ?: R.string.settle_entry_title)
+    // „Bar über Lena“: So ist bei Jonas später zu sehen, von wem das Geld kam.
+    val titleForOthers = stringResource(R.string.settle_entry_title_via, entryTitle, input.shortName(input.name))
     QuittButton(
-        text = if (input.settles) {
+        text = if (input.settles && input.others.isEmpty()) {
             stringResource(R.string.settle_book_all)
         } else {
-            stringResource(R.string.settle_book_part, input.paid.format())
+            stringResource(R.string.settle_book_part, input.total.format())
         },
-        onClick = { onBook(entryTitle) },
+        onClick = { onBook(entryTitle, titleForOthers) },
         enabled = input.canBook,
         modifier = Modifier
             .navigationBarsPadding()
