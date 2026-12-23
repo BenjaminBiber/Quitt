@@ -10,7 +10,7 @@ Wer schuldet wem was, bis ihr quitt seid. Eine Android-App für ausgelegte Pizze
 - **Teilen** mit mehreren, gleichmäßig, nach Anteilen oder mit festen Beträgen, auf den Cent genau.
 - **Daueraufträge** für alles, was sich wiederholt: automatisch gebucht oder mit kurzer Rückfrage. (Gebucht wird in der App, Geld überweist sie nicht.)
 - **Erinnern** mit fertigem Text, PayPal-Link und GiroCode, den die Banking-App der anderen scannt.
-- **Quitt machen**, ganz oder in Raten.
+- **Quitt machen**, ganz oder in Raten, auch wenn jemand für andere mitzahlt.
 - **Auswertung** nach Monat und Kategorie.
 - Dazu ein Widget, eine App-Sperre, helles und dunkles Design, eine Sicherung als Datei und ein CSV-Export.
 

@@ -78,7 +78,7 @@ class SettleViewModelTest {
         assertThat(input.paid).isEqualTo(Money.of(96, 40))
         assertThat(input.date).isEqualTo(Fixtures.today)
 
-        vm.book("Rückzahlung")
+        vm.book("Rückzahlung", "Rückzahlung über Lena")
 
         assertThat(vm.await<SettleState.Settled>().last.balance).isEqualTo(Money.of(96, 40))
         assertThat(balance(lena)).isEqualTo(Money.ZERO)
@@ -94,7 +94,7 @@ class SettleViewModelTest {
         val vm = viewModel(tom)
         assertThat(vm.await<SettleState.Input>().paid).isEqualTo(Money.of(39, 50))
 
-        vm.book("PayPal")
+        vm.book("PayPal", "PayPal über Lena")
 
         vm.await<SettleState.Settled>()
         assertThat(balance(tom)).isEqualTo(Money.ZERO)
@@ -111,7 +111,7 @@ class SettleViewModelTest {
             vm.type("20")
             assertThat(vm.await<SettleState.Input>().remaining).isEqualTo(rest.abs())
 
-            vm.book("Bar")
+            vm.book("Bar", "Bar über Lena")
 
             vm.await<SettleState.Closed>()
             assertThat(balance(id)).isEqualTo(rest)
@@ -124,7 +124,7 @@ class SettleViewModelTest {
         vm.await<SettleState.Input>()
         vm.selectPartial(true)
         vm.type("96,4")
-        vm.book("Bar")
+        vm.book("Bar", "Bar über Lena")
         vm.await<SettleState.Settled>()
     }
 
@@ -135,12 +135,12 @@ class SettleViewModelTest {
         vm.await<SettleState.Input>()
         vm.selectPartial(true)
         assertThat(vm.await<SettleState.Input>().canBook).isFalse()
-        vm.book("Bar")
+        vm.book("Bar", "Bar über Lena")
 
         vm.type("96,41")
         val input = vm.await<SettleState.Input>()
         assertThat(input.tooMuch to input.canBook).isEqualTo(true to false)
-        vm.book("Bar")
+        vm.book("Bar", "Bar über Lena")
 
         assertThat(vm.state.value).isEqualTo(input)
         assertThat(repayments(lena)).isEmpty()
@@ -151,8 +151,8 @@ class SettleViewModelTest {
         val lena = Fixtures.insertMockup(persons, entries).lena
         val vm = viewModel(lena)
         vm.await<SettleState.Input>()
-        vm.book("Bar")
-        vm.book("Bar")
+        vm.book("Bar", "Bar über Lena")
+        vm.book("Bar", "Bar über Lena")
         vm.await<SettleState.Settled>()
         assertThat(repayments(lena)).hasSize(1)
     }
@@ -172,7 +172,7 @@ class SettleViewModelTest {
         vm.await<SettleState.Input>()
         entries.add(listOf(Fixtures.entry(lena, 10_00, "Kino", Category.LEISURE, Fixtures.today)))
 
-        vm.book("Bar")
+        vm.book("Bar", "Bar über Lena")
 
         val input = vm.await<SettleState.Input> { it.balanceChanged }
         assertThat(input.paid).isEqualTo(Money.of(106, 40))
@@ -186,6 +186,95 @@ class SettleViewModelTest {
         assertThat(input.withBalance(Money.of(15)).paid).isEqualTo(Money.of(15))
         assertThat(input.withBalance(Money.of(-50)).paid).isEqualTo(Money.of(50))
         assertThat(input.withBalance(input.balance).balanceChanged).isFalse()
+    }
+
+    @Test
+    fun `Lena zahlt für sich und Jonas alles`() = runTest {
+        val people = Fixtures.insertMockup(persons, entries)
+        val vm = viewModel(people.lena)
+        // Tom steht nicht zur Wahl: Ihm schulde ich etwas.
+        assertThat(vm.await<SettleState.Input>().people.map { it.id }).containsExactly(people.jonas)
+
+        vm.toggleOther(people.jonas)
+        assertThat(vm.await<SettleState.Input>().total).isEqualTo(Money.of(187, 70))
+        vm.book("Bar", "Bar über Lena")
+
+        val last = vm.await<SettleState.Settled>().last
+        assertThat(last.settledNames).containsExactly("Lena", "Jonas").inOrder()
+        assertThat(last.settledBalance).isEqualTo(Money.of(187, 70))
+        assertThat(balance(people.lena)).isEqualTo(Money.ZERO)
+        assertThat(balance(people.jonas)).isEqualTo(Money.ZERO)
+        assertThat(repayments(people.lena).single().title).isEqualTo("Bar")
+        assertThat(repayments(people.jonas).single().title).isEqualTo("Bar über Lena")
+    }
+
+    @Test
+    fun `Lena zahlt von Jonas nur einen Teil`() = runTest {
+        val people = Fixtures.insertMockup(persons, entries)
+        val vm = viewModel(people.lena)
+        vm.await<SettleState.Input>()
+        vm.toggleOther(people.jonas)
+        vm.typeOther(people.jonas, "50")
+
+        vm.book("Bar", "Bar über Lena")
+
+        assertThat(vm.await<SettleState.Settled>().last.settledNames).containsExactly("Lena")
+        assertThat(balance(people.lena)).isEqualTo(Money.ZERO)
+        assertThat(balance(people.jonas)).isEqualTo(Money.of(41, 30))
+    }
+
+    @Test
+    fun `auch ich kann Tom Geld für jemand anderen mitgeben`() = runTest {
+        val tom = Fixtures.insertMockup(persons, entries).tom
+        val anna = persons.create("Anna Berg")
+        entries.add(listOf(Fixtures.entry(anna, -10_00, "Kino", Category.LEISURE, Fixtures.today)))
+        val vm = viewModel(tom)
+        vm.await<SettleState.Input> { it.people.isNotEmpty() }
+        vm.toggleOther(anna)
+
+        vm.book("Bar", "Bar über Tom")
+
+        vm.await<SettleState.Settled>()
+        assertThat(balance(tom) to balance(anna)).isEqualTo(Money.ZERO to Money.ZERO)
+    }
+
+    @Test
+    fun `zu viel oder null für Jonas sperrt das Buchen, wieder abgewählt geht es`() = runTest {
+        val people = Fixtures.insertMockup(persons, entries)
+        val vm = viewModel(people.lena)
+        vm.await<SettleState.Input>()
+        vm.toggleOther(people.jonas)
+        listOf("91,31", "0").forEach {
+            vm.typeOther(people.jonas, it)
+            assertThat(vm.await<SettleState.Input>().canBook).isFalse()
+            vm.book("Bar", "Bar über Lena")
+        }
+        assertThat(repayments(people.lena) + repayments(people.jonas)).isEmpty()
+
+        vm.toggleOther(people.jonas)
+        assertThat(vm.await<SettleState.Input>().canBook).isTrue()
+    }
+
+    @Test
+    fun `Saldo von Jonas unmittelbar vor dem Buchen geändert, nichts wird gebucht`() = runTest {
+        val people = Fixtures.insertMockup(persons, entries)
+        val old = persons.observeAll().first()
+        val stale = object : PersonRepository by persons {
+            private var first = true
+
+            override fun observeAll(includeArchived: Boolean): Flow<List<PersonBalance>> =
+                if (first) flowOf(old).also { first = false } else persons.observeAll(includeArchived)
+        }
+        val vm = viewModel(people.lena, stale)
+        vm.await<SettleState.Input>()
+        vm.toggleOther(people.jonas)
+        entries.add(listOf(Fixtures.entry(people.jonas, 10_00, "Kino", Category.LEISURE, Fixtures.today)))
+
+        vm.book("Bar", "Bar über Lena")
+
+        val input = vm.await<SettleState.Input> { it.othersChanged }
+        assertThat(input.others.single().paid).isEqualTo(Money.of(101, 30))
+        assertThat(repayments(people.lena) + repayments(people.jonas)).isEmpty()
     }
 
     @Test

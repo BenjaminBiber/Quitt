@@ -28,6 +28,8 @@ fun SettleScreen(navigator: QuittNavigator, @Suppress("UNUSED_PARAMETER") person
             type = viewModel::type,
             toggleMethod = viewModel::toggleMethod,
             selectDate = viewModel::selectDate,
+            toggleOther = viewModel::toggleOther,
+            typeOther = viewModel::typeOther,
             book = viewModel::book,
         ),
     )

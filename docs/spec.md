@@ -33,6 +33,7 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 - **FR-13** Buchungen lassen sich ändern und löschen. Löschen lässt sich über eine Snackbar rückgängig machen.
 - **FR-14** Quitt machen: voller Saldo oder Teilbetrag. Ist der Saldo danach null, erscheint der Bildschirm „Quitt!“.
 - **FR-15** Ab zwei Personen gilt der Betrag wahlweise als Gesamtbetrag (FR-11) oder pro Person. Pro Person bekommt jede gewählte Person genau diesen Betrag gebucht, unabhängig voneinander und ohne mich.
+- **FR-16** Beim Quitt machen kann eine Person für andere mitzahlen, deren Saldo in dieselbe Richtung offen ist: für jede den ganzen Saldo oder einen Teil. Jede bekommt ihre eigene Rückzahlung, alle zusammen oder keine; bei den anderen nennt der Titel, über wen das Geld kam.
 
 ### Übersicht und Auswertung
 - **FR-20** Die Übersicht zeigt Gesamtsaldo, beide Teilsummen, die Waage und alle Personen mit offenem Saldo, sortierbar nach Betrag, Name oder letzter Buchung. Personen ohne offenen Saldo stehen eingeklappt darunter.

@@ -40,8 +40,8 @@ fun SettleContent(state: SettleState, actions: SettleActions, modifier: Modifier
         }
         if (state is SettleState.Settled) {
             QuittCelebration(
-                name = state.last.name,
-                balance = state.last.balance,
+                names = state.last.settledNames.joinToString(),
+                balance = state.last.settledBalance,
                 origin = buttonCenter,
                 onCovered = { covered = true },
                 onDone = actions.back,

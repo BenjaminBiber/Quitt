@@ -26,4 +26,19 @@
     <string name="settle_done">Quitt!</string>
     <string name="settle_done_text">%1$s und du seid wieder im Lot. %2$s sind ausgeglichen.</string>
     <string name="settle_done_button">Schön</string>
+    <string name="settle_entry_title_via">%1$s über %2$s</string>
+    <string name="settle_others">Auch für andere</string>
+    <string name="settle_others_title_incoming">Für wen zahlt %1$s noch?</string>
+    <string name="settle_others_title_outgoing">Für wen bekommt %1$s noch Geld?</string>
+    <string name="settle_others_open">%1$s offen</string>
+    <string name="settle_others_settled">Danach quitt</string>
+    <string name="settle_others_remaining">Danach %1$s offen</string>
+    <string name="settle_others_at_most">Höchstens %1$s</string>
+    <string name="settle_others_amount_for">Betrag für %1$s</string>
+    <string name="settle_others_done">Fertig</string>
+    <string name="settle_others_part">+ %1$s für %2$s</string>
+    <string name="settle_others_total">Zusammen %1$s</string>
+    <string name="settle_others_too_much">Für %1$s höchstens %2$s</string>
+    <string name="settle_others_no_amount">Für %1$s fehlt noch der Betrag</string>
+    <string name="settle_others_changed">Bei den anderen hat sich gerade etwas geändert, schau noch einmal auf die Beträge.</string>
 </resources>

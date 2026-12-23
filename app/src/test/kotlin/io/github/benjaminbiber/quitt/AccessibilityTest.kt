@@ -47,6 +47,7 @@ import io.github.benjaminbiber.quitt.feature.settings.SettingsContent
 import io.github.benjaminbiber.quitt.feature.settings.SettingsState
 import io.github.benjaminbiber.quitt.feature.settle.SettleActions
 import io.github.benjaminbiber.quitt.feature.settle.SettleContent
+import io.github.benjaminbiber.quitt.feature.settle.SettleOthersContent
 import io.github.benjaminbiber.quitt.feature.settle.SettleSamples
 import io.github.benjaminbiber.quitt.feature.settle.SettleState
 import io.github.benjaminbiber.quitt.feature.standing.StandingOrdersContent
@@ -155,6 +156,16 @@ class AccessibilityTest(private val fontScale: Float) {
 
     @Test
     fun `Quitt machen`() = check { SettleContent(SettleSamples.input(partial = "20"), SettleActions()) }
+
+    @Test
+    fun `Quitt machen, auch für andere`() = check {
+        SettleContent(SettleSamples.withOthers(partial = "50"), SettleActions())
+    }
+
+    @Test
+    fun `Blatt „Für wen noch“`() = check {
+        SettleOthersContent(SettleSamples.withOthers(partial = "50"), SettleActions(), onDone = {})
+    }
 
     @Test
     fun `Quitt`() = check { SettleContent(SettleState.Settled(SettleSamples.input()), SettleActions()) }
