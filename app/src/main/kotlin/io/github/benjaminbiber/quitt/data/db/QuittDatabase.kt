@@ -7,7 +7,7 @@ import androidx.room.TypeConverters
 
 /**
  * Version 1 steckt in Quitt 0.1.0 und 0.1.1, Version 2 ergänzt `persons.nameEdited`, Version 3 die Tabelle `loans`,
- * Version 4 die Tabelle `purchases` und `entries.purchaseId`.
+ * Version 4 die Tabelle `purchases` und `entries.purchaseId`, Version 5 die Tabelle `purchase_items`.
  * Jede weitere Änderung braucht eine neue Version samt Migration und Test.
  */
 @Database(
@@ -17,13 +17,15 @@ import androidx.room.TypeConverters
         StandingOrderEntity::class,
         LoanEntity::class,
         PurchaseEntity::class,
+        PurchaseItemEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 @TypeConverters(Converters::class)

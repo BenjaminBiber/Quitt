@@ -23,6 +23,25 @@ interface PurchaseDao {
     @Query("SELECT * FROM purchases WHERE id = :id")
     suspend fun getById(id: Long): PurchaseEntity?
 
+    /** Die Positionen aller Anschaffungen, älteste zuerst. */
+    @Query("SELECT * FROM purchase_items ORDER BY dateEpochDay, id")
+    fun observeItems(): Flow<List<PurchaseItemEntity>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM entries WHERE purchaseId = :id)")
+    suspend fun isDistributed(id: Long): Boolean
+
+    @Query("SELECT * FROM purchase_items WHERE id = :id")
+    suspend fun getItem(id: Long): PurchaseItemEntity?
+
+    @Insert
+    suspend fun insertItem(item: PurchaseItemEntity): Long
+
+    @Update
+    suspend fun updateItem(item: PurchaseItemEntity)
+
+    @Query("DELETE FROM purchase_items WHERE id = :id")
+    suspend fun deleteItem(id: Long)
+
     @Insert
     suspend fun insert(purchase: PurchaseEntity): Long
 

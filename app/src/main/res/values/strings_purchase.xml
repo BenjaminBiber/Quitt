@@ -3,7 +3,7 @@
 <resources>
     <string name="purchase_title">Anschaffungen</string>
     <string name="purchase_add">Anschaffung</string>
-    <string name="purchase_empty">Drucker, Grillkohle, Geschenk: Halt fest, was du bezahlt hast. Auf wen du es aufteilst, entscheidest du später.</string>
+    <string name="purchase_empty">Drucker, Grillkohle, Raclette-Abend: Halt fest, was du bezahlt hast. Auf wen du es aufteilst, entscheidest du später.</string>
     <string name="purchase_total">noch nicht aufgeteilt</string>
     <string name="purchase_total_zero">alles aufgeteilt</string>
     <string name="purchase_section_open">Noch aufzuteilen</string>
@@ -13,14 +13,40 @@
     <string name="purchase_line">%1$s, %2$s</string>
     <string name="purchase_shared_with">mit %1$s</string>
     <string name="purchase_shared_with_many">mit %1$s und %2$s</string>
+    <string name="purchase_no_positions">noch keine Positionen</string>
+    <plurals name="purchase_positions">
+        <item quantity="one">%1$d Position</item>
+        <item quantity="other">%1$d Positionen</item>
+    </plurals>
     <string name="purchase_distribute">Aufteilen</string>
     <string name="purchase_distribute_description">%1$s aufteilen</string>
 
+    <!-- Seite einer Anschaffung -->
+    <string name="purchase_edit">Anschaffung ändern</string>
+    <string name="purchase_distributed">aufgeteilt</string>
+    <string name="purchase_section_shares">Wer wie viel zahlt</string>
+    <string name="purchase_note_empty">Füg nach und nach hinzu, was du dafür bezahlst, zum Beispiel Käse und Getränke. Aufgeteilt wird am Ende die Summe.</string>
+    <string name="purchase_note_distributed">Die Positionen stehen jetzt fest. Willst du sie ändern, lösch zuerst die Buchungen bei den Personen.</string>
+
+    <!-- Position -->
+    <string name="purchase_item">Position</string>
+    <string name="purchase_item_new">Neue Position</string>
+    <string name="purchase_item_edit">Position ändern</string>
+    <string name="purchase_item_save">Hinzufügen</string>
+    <string name="purchase_item_hint">für „%1$s“</string>
+    <string name="purchase_item_missing">Diese Position lässt sich nicht mehr ändern: Die Anschaffung ist schon aufgeteilt oder etwas davon ist gelöscht.</string>
+    <string name="purchase_item_delete_text">Die Position zählt dann nicht mehr zu „%1$s“.</string>
+
     <!-- Editor -->
     <string name="purchase_title_new">Neue Anschaffung</string>
-    <string name="purchase_title_edit">Anschaffung</string>
+    <string name="purchase_title_edit">Anschaffung ändern</string>
     <string name="purchase_save_new">Festhalten</string>
     <string name="purchase_save_edit">Speichern</string>
+    <string name="purchase_hint_new">Mehrere Einkäufe? Gib nur einen Titel ein und füg die Positionen danach hinzu.</string>
+    <plurals name="purchase_hint_items">
+        <item quantity="one">Kommt zu %1$d Position dazu</item>
+        <item quantity="other">Kommt zu den %1$d Positionen dazu</item>
+    </plurals>
     <string name="purchase_hint_open">Aufteilen kannst du später</string>
     <string name="purchase_hint_distributed">Aufgeteilt: %1$s. Änderungen hier ändern diese Buchungen nicht.</string>
     <string name="purchase_share">%1$s %2$s</string>
@@ -28,7 +54,7 @@
     <string name="purchase_back">Zurück</string>
     <string name="purchase_delete">Löschen</string>
     <string name="purchase_delete_title">„%1$s“ löschen?</string>
-    <string name="purchase_delete_text">Die Anschaffung verschwindet aus der Liste.</string>
+    <string name="purchase_delete_text">Die Anschaffung verschwindet mit allen Positionen aus der Liste.</string>
     <string name="purchase_delete_text_distributed">Die Anschaffung verschwindet aus der Liste. Die Buchungen bei den Personen bleiben erhalten.</string>
     <string name="purchase_delete_cancel">Behalten</string>
 </resources>

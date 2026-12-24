@@ -39,7 +39,7 @@ fun PurchasesScreen(navigator: QuittNavigator) {
     PurchasesContent(
         state = state,
         onAdd = { navigator.open(Route.PurchaseEditor()) },
-        onOpen = { navigator.open(Route.PurchaseEditor(purchaseId = it.value)) },
+        onOpen = { navigator.open(Route.PurchaseDetail(it.value)) },
         onDistribute = { navigator.open(Route.EntryEditor(purchaseId = it.value)) },
     )
 }

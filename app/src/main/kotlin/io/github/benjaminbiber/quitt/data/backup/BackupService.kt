@@ -39,12 +39,13 @@ class BackupService @Inject constructor(
      */
     suspend fun export(target: Uri) = withContext(Dispatchers.IO + NonCancellable) {
         val (file, loans) = database.withTransaction {
+            val items = dao.purchaseItems().groupBy { it.purchaseId }
             BackupFile(
                 createdAt = clock.instant(),
                 persons = dao.persons().map { it.toBackup() },
                 entries = dao.entries().map { it.toBackup() },
                 standingOrders = dao.standingOrders().map { it.toBackup() },
-                purchases = dao.purchases().map { it.toBackup() },
+                purchases = dao.purchases().map { it.toBackup(items[it.id].orEmpty()) },
             ) to dao.loans()
         }
         val withLoans = file.copy(
@@ -116,6 +117,11 @@ class BackupService @Inject constructor(
             dao.insertPersons(file.persons.map { it.toEntity() })
             dao.insertStandingOrders(file.standingOrders.map { it.toEntity() })
             dao.insertPurchases(file.purchases.map { it.toEntity() })
+            dao.insertPurchaseItems(
+                file.purchases.flatMap { purchase ->
+                    purchase.items.map { it.toEntity(purchase.id) }
+                },
+            )
             dao.insertEntries(file.entries.map { it.toEntity() })
             dao.insertLoans(loans)
         }

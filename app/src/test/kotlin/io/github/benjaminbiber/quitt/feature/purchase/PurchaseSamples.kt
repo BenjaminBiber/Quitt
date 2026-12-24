@@ -5,6 +5,8 @@ import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.model.Purchase
 import io.github.benjaminbiber.quitt.data.model.PurchaseId
+import io.github.benjaminbiber.quitt.data.model.PurchaseItem
+import io.github.benjaminbiber.quitt.data.model.PurchaseItemId
 import io.github.benjaminbiber.quitt.data.model.PurchaseShare
 import java.time.Instant
 
@@ -16,6 +18,20 @@ internal object PurchaseSamples {
         Purchase(PurchaseId(id), Money(cents), title, category, today.minusDays(daysAgo), Instant.EPOCH)
 
     val printer = purchase(1, 129_00, "Drucker", Category.HOME, daysAgo = 1)
+
+    private fun item(id: Long, cents: Long, title: String, daysAgo: Long) =
+        PurchaseItem(PurchaseItemId(id), Money(cents), title, today.minusDays(daysAgo), Instant.EPOCH)
+
+    /** Nur mit Titel angelegt, der Betrag kommt aus den Positionen. */
+    val collecting = purchase(5, 0, "Raclette-Abend", Category.FOOD, daysAgo = 3).copy(
+        items = listOf(
+            item(1, 28_50, "Käse", daysAgo = 3),
+            item(2, 14_20, "Kartoffeln und Gemüse vom Markt", daysAgo = 1),
+            item(3, 19_70, "Getränke", daysAgo = 0),
+        ),
+    )
+
+    val empty = purchase(6, 0, "Sommerfest", Category.LEISURE, daysAgo = 0)
 
     val raclette = purchase(3, 62_40, "Raclette-Abend", Category.FOOD, daysAgo = 12).copy(
         shares = listOf(PurchaseShare("Lena Maurer", Money(20_80)), PurchaseShare("Jonas Seidl", Money(20_80))),
@@ -30,6 +46,15 @@ internal object PurchaseSamples {
     )
 
     val list = PurchasesViewModel.buildState(all, today) as PurchasesState.Content
+
+    val itemFresh = PurchaseItemEditorState(PurchaseDraft(date = today), today, purchaseTitle = "Raclette-Abend")
+
+    val itemEditing = collecting.items.first().let {
+        val draft = PurchaseDraft.of(it, fallback = "Position")
+        PurchaseItemEditorState(draft, today, editing = true, purchaseTitle = "Raclette-Abend")
+    }
+
+    fun detail(purchase: Purchase) = PurchaseDetailState.Content(purchase, today)
 
     val fresh = PurchaseEditorState(PurchaseDraft(date = today), today)
 

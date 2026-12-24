@@ -11,6 +11,7 @@ Quitt merkt sich, wer wem wie viel schuldet, und was gerade verliehen ist. Alles
 | Saldo | Summe aller Buchungen einer Person. Positiv (Quitte, gelb): du bekommst Geld. Negativ (Pflaume, violett): du schuldest Geld. |
 | Anschreiben | Eine neue Ausgabe erfassen. |
 | Anschaffung | Etwas, das ich bezahlt habe, ohne schon zu wissen, wer mitzahlt. Gehört zu keiner Person und zählt in keinem Saldo mit, bis ich sie aufteile. |
+| Position | Einzelne Ausgabe innerhalb einer Anschaffung, etwa „Käse“ beim Raclette-Abend, mit Betrag, Titel und Datum. |
 | Quitt machen | Eine Rückzahlung buchen, ganz oder in Teilen. |
 | Dauerauftrag | Eine Buchung, die sich nach einem festen Rhythmus wiederholt, etwa der Anteil am Netflix-Abo. |
 | Ausgeliehen | Eine Sache statt Geld: verliehen (sie ist bei der Person) oder geliehen (sie ist bei mir). Mit Foto, Titel oder beidem, dazu Grund und Frist. Zählt in keinem Saldo mit. |
@@ -55,11 +56,13 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 - **FR-64** Ausgeliehenes lässt sich ändern, als zurück oder wieder offen melden und nach Rückfrage löschen. Mit einer Person verschwindet auch ihr Ausgeliehenes.
 
 ### Anschaffungen
-- **FR-70** Ein eigener Reiter hält Anschaffungen fest: Betrag, Titel, Kategorie, Datum, ohne Person. Nur der Betrag ist Pflicht; ohne Titel gilt der Name der Kategorie. Oben steht die Summe dessen, was noch nicht aufgeteilt ist.
+- **FR-70** Ein eigener Reiter hält Anschaffungen fest: Betrag, Titel, Kategorie, Datum, ohne Person. Betrag oder Titel genügt; ohne Titel gilt der Name der Kategorie, ohne Betrag geht es gleich mit den Positionen weiter (FR-75). Oben steht die Summe dessen, was noch nicht aufgeteilt ist.
 - **FR-71** „Aufteilen“ öffnet das Anschreiben mit den Angaben der Anschaffung. Bezahlt habe ich, der Betrag steht fest; es gelten die Regeln aus FR-11. Es entstehen normale Buchungen. Eine Anschaffung lässt sich nicht zweimal aufteilen.
 - **FR-72** Aufgeteilte Anschaffungen stehen eingeklappt darunter, mit den Namen der Personen. Verschwindet die letzte Buchung daraus, ist die Anschaffung wieder offen.
 - **FR-73** Anschaffungen lassen sich ändern und nach Rückfrage löschen. Schon entstandene Buchungen bleiben dabei unverändert.
 - **FR-74** Offene Anschaffungen fehlen in Übersicht, Auswertung, Widget und CSV; dort zählen erst die Buchungen.
+- **FR-75** Eine Anschaffung sammelt beliebig viele Positionen, auch über längere Zeit. Ihr Betrag ist die Summe der Positionen und des Betrags, der direkt an ihr steht. Aufgeteilt wird immer die ganze Summe, ohne Betrag geht das nicht. Antippen in der Liste öffnet ihre Seite mit allen Positionen und nach dem Aufteilen mit dem Anteil jeder Person.
+- **FR-76** Positionen lassen sich hinzufügen, ändern und löschen, solange die Anschaffung offen ist. Ist sie aufgeteilt, stehen sie fest, bis die Buchungen gelöscht sind.
 
 ### Erinnern
 - **FR-40** Für Personen, die mir etwas schulden, erzeugt die App einen freundlichen Text mit Betrag und den letzten Posten und öffnet das Teilen-Menü (WhatsApp, SMS …). Die App verschickt nichts selbst.

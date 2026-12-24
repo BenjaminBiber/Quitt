@@ -46,7 +46,7 @@ internal fun PurchasesList(
                     purchase = purchase,
                     today = state.today,
                     onClick = { onOpen(purchase.id) },
-                    onDistribute = { onDistribute(purchase.id) },
+                    onDistribute = { onDistribute(purchase.id) }.takeIf { purchase.canDistribute },
                 )
             }
         }

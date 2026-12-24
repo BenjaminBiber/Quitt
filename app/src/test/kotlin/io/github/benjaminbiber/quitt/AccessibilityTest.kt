@@ -37,8 +37,12 @@ import io.github.benjaminbiber.quitt.feature.picker.ContactPermission
 import io.github.benjaminbiber.quitt.feature.picker.PersonPickerActions
 import io.github.benjaminbiber.quitt.feature.picker.PersonPickerContent
 import io.github.benjaminbiber.quitt.feature.picker.PickerSamples
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseDetailActions
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseDetailContent
 import io.github.benjaminbiber.quitt.feature.purchase.PurchaseEditorActions
 import io.github.benjaminbiber.quitt.feature.purchase.PurchaseEditorContent
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseItemEditorActions
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseItemEditorContent
 import io.github.benjaminbiber.quitt.feature.purchase.PurchaseSamples
 import io.github.benjaminbiber.quitt.feature.purchase.PurchasesContent
 import io.github.benjaminbiber.quitt.feature.remind.PaymentDetailsContent
@@ -155,6 +159,16 @@ class AccessibilityTest(private val fontScale: Float) {
     @Test
     fun `Anschaffung ändern`() = check {
         PurchaseEditorContent(PurchaseSamples.distributed, PurchaseEditorActions())
+    }
+
+    @Test
+    fun `Anschaffung mit Positionen`() = check {
+        PurchaseDetailContent(PurchaseSamples.detail(PurchaseSamples.collecting), PurchaseDetailActions())
+    }
+
+    @Test
+    fun `Position ändern`() = check {
+        PurchaseItemEditorContent(PurchaseSamples.itemEditing, PurchaseItemEditorActions())
     }
 
     @Test

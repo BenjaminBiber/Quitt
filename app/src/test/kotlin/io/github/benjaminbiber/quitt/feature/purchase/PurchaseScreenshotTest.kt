@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.benjaminbiber.quitt.data.model.Purchase
 import io.github.benjaminbiber.quitt.ui.theme.QuittTheme
 import org.junit.Rule
 import org.junit.Test
@@ -69,6 +70,30 @@ class PurchaseScreenshotTest(private val theme: String) {
 
     @Test
     fun editorGrosseSchrift() = editor("editor_font200", PurchaseSamples.distributed, fontScale = 2f)
+
+    private fun detail(name: String, purchase: Purchase, fontScale: Float = 1f) = capture(name, fontScale) {
+        PurchaseDetailContent(PurchaseSamples.detail(purchase), PurchaseDetailActions())
+    }
+
+    @Test
+    fun seiteMitPositionen() = detail("detail", PurchaseSamples.collecting)
+
+    @Test
+    fun seiteMitPositionenGrosseSchrift() = detail("detail_font200", PurchaseSamples.collecting, fontScale = 2f)
+
+    @Test
+    fun seiteOhnePositionen() = detail("detail_empty", PurchaseSamples.empty)
+
+    @Test
+    fun seiteAufgeteilt() = detail(
+        "detail_distributed",
+        PurchaseSamples.collecting.copy(shares = PurchaseSamples.raclette.shares),
+    )
+
+    @Test
+    fun position() = capture("item_editor") {
+        PurchaseItemEditorContent(PurchaseSamples.itemEditing, PurchaseItemEditorActions())
+    }
 
     companion object {
         @JvmStatic

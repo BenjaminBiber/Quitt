@@ -96,7 +96,7 @@ class EntryEditorViewModel(
     private suspend fun load(id: PurchaseId) = showLoaded(openPurchase(id)?.let { EntryDraft.of(it, categoryName) })
 
     /** `null`, wenn es die Anschaffung nicht mehr gibt oder sie schon aufgeteilt ist; zweimal bucht sie niemand. */
-    private suspend fun openPurchase(id: PurchaseId): Purchase? = purchases.get(id)?.takeUnless { it.isDistributed }
+    private suspend fun openPurchase(id: PurchaseId): Purchase? = purchases.get(id)?.takeIf { it.canDistribute }
 
     private fun showLoaded(loaded: EntryDraft?) {
         state = if (loaded == null) {

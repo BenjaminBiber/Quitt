@@ -22,6 +22,9 @@ interface BackupDao {
     @Query("SELECT * FROM purchases ORDER BY id")
     suspend fun purchases(): List<PurchaseEntity>
 
+    @Query("SELECT * FROM purchase_items ORDER BY id")
+    suspend fun purchaseItems(): List<PurchaseItemEntity>
+
     @Query("DELETE FROM persons")
     suspend fun deletePersons()
 
@@ -34,6 +37,7 @@ interface BackupDao {
     @Query("DELETE FROM loans")
     suspend fun deleteLoans()
 
+    /** Die Positionen gehen mit. */
     @Query("DELETE FROM purchases")
     suspend fun deletePurchases()
 
@@ -51,4 +55,7 @@ interface BackupDao {
 
     @Insert
     suspend fun insertPurchases(purchases: List<PurchaseEntity>)
+
+    @Insert
+    suspend fun insertPurchaseItems(items: List<PurchaseItemEntity>)
 }

@@ -8,6 +8,7 @@ import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.inMemoryDatabase
 import io.github.benjaminbiber.quitt.data.model.NewPurchase
+import io.github.benjaminbiber.quitt.data.model.NewPurchaseItem
 import io.github.benjaminbiber.quitt.data.model.PurchaseId
 import io.github.benjaminbiber.quitt.data.model.PurchaseShare
 import kotlinx.coroutines.flow.first
@@ -53,8 +54,8 @@ class PurchaseRepositoryTest {
 
         val printer = checkNotNull(purchases.get(id))
         assertThat(printer.createdAt).isEqualTo(Fixtures.clock.instant())
-        purchases.update(printer.copy(title = "Laserdrucker", amount = Money(99_00)))
-        assertThat(purchases.get(id)).isEqualTo(printer.copy(title = "Laserdrucker", amount = Money(99_00)))
+        purchases.update(printer.copy(title = "Laserdrucker", ownAmount = Money(99_00)))
+        assertThat(purchases.get(id)).isEqualTo(printer.copy(title = "Laserdrucker", ownAmount = Money(99_00)))
 
         purchases.delete(id)
         assertThat(purchases.get(id)).isNull()
@@ -92,5 +93,38 @@ class PurchaseRepositoryTest {
         val lena = persons.observeAll().first().single()
         assertThat(lena.balance).isEqualTo(Money(129_00))
         assertThat(entries.observeForPerson(lena.person.id).first().single().purchaseId).isNull()
+    }
+
+    @Test
+    fun `Positionen zählen zum Betrag, solange sie offen ist lassen sie sich ändern`() = runTest {
+        val id = purchases.add(NewPurchase(Money.ZERO, "Raclette-Abend", Category.FOOD, today))
+        assertThat(purchases.get(id)?.canDistribute).isFalse()
+        assertThat(purchases.addItem(id, NewPurchaseItem(Money(19_70), "Getränke", today))).isTrue()
+        assertThat(purchases.addItem(id, NewPurchaseItem(Money(28_50), "Käse", today.minusDays(2)))).isTrue()
+
+        val collected = checkNotNull(purchases.get(id))
+        assertThat(collected.items.map { it.title }).containsExactly("Käse", "Getränke").inOrder()
+        assertThat(collected.amount).isEqualTo(Money(48_20))
+        val (cheese, drinks) = collected.items.map { it.id }
+        assertThat(purchases.updateItem(cheese, NewPurchaseItem(Money(30_00), "Käse", today.minusDays(2)))).isTrue()
+        assertThat(purchases.get(id)?.amount).isEqualTo(Money(49_70))
+
+        // Ändern der Anschaffung selbst lässt die Positionen stehen.
+        purchases.update(collected.copy(title = "Raclette", ownAmount = Money(5_00)))
+        assertThat(purchases.get(id)?.amount).isEqualTo(Money(54_70))
+
+        share(id, "Lena Maurer", 27_35)
+        assertThat(purchases.addItem(id, NewPurchaseItem(Money(1_00), "Brot", today))).isFalse()
+        assertThat(purchases.updateItem(drinks, NewPurchaseItem(Money(1_00), "Bier", today))).isFalse()
+        assertThat(purchases.deleteItem(drinks)).isFalse()
+        assertThat(purchases.get(id)?.items).hasSize(2)
+
+        persons.delete(persons.observeAll().first().single().person.id)
+        assertThat(purchases.deleteItem(drinks)).isTrue()
+        assertThat(purchases.get(id)?.amount).isEqualTo(Money(35_00))
+
+        purchases.delete(id)
+        assertThat(db.backupDao().purchaseItems()).isEmpty()
+        assertThat(purchases.addItem(id, NewPurchaseItem(Money(1_00), "Brot", today))).isFalse()
     }
 }

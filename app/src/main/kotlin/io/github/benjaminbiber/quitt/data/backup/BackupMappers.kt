@@ -4,6 +4,7 @@ import io.github.benjaminbiber.quitt.data.db.EntryEntity
 import io.github.benjaminbiber.quitt.data.db.LoanEntity
 import io.github.benjaminbiber.quitt.data.db.PersonEntity
 import io.github.benjaminbiber.quitt.data.db.PurchaseEntity
+import io.github.benjaminbiber.quitt.data.db.PurchaseItemEntity
 import io.github.benjaminbiber.quitt.data.db.RecurrenceEndKind
 import io.github.benjaminbiber.quitt.data.db.StandingOrderEntity
 import java.time.Instant
@@ -132,13 +133,14 @@ internal fun BackupLoan.toEntity(photoUri: String?): LoanEntity = LoanEntity(
     createdAt = createdAt.toEpochMilli(),
 )
 
-internal fun PurchaseEntity.toBackup(): BackupPurchase = BackupPurchase(
+internal fun PurchaseEntity.toBackup(items: List<PurchaseItemEntity>): BackupPurchase = BackupPurchase(
     id = id,
     amountCents = amountCents,
     title = title,
     category = category,
     date = LocalDate.ofEpochDay(dateEpochDay),
     createdAt = Instant.ofEpochMilli(createdAt),
+    items = items.map { it.toBackup() },
 )
 
 internal fun BackupPurchase.toEntity(): PurchaseEntity = PurchaseEntity(
@@ -146,6 +148,23 @@ internal fun BackupPurchase.toEntity(): PurchaseEntity = PurchaseEntity(
     amountCents = amountCents,
     title = title,
     category = category,
+    dateEpochDay = date.toEpochDay(),
+    createdAt = createdAt.toEpochMilli(),
+)
+
+private fun PurchaseItemEntity.toBackup(): BackupPurchaseItem = BackupPurchaseItem(
+    id = id,
+    amountCents = amountCents,
+    title = title,
+    date = LocalDate.ofEpochDay(dateEpochDay),
+    createdAt = Instant.ofEpochMilli(createdAt),
+)
+
+internal fun BackupPurchaseItem.toEntity(purchaseId: Long): PurchaseItemEntity = PurchaseItemEntity(
+    id = id,
+    purchaseId = purchaseId,
+    amountCents = amountCents,
+    title = title,
     dateEpochDay = date.toEpochDay(),
     createdAt = createdAt.toEpochMilli(),
 )

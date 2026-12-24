@@ -65,7 +65,7 @@ class PurchaseEditorViewModelTest {
     }
 
     @Test
-    fun `ändern und löschen`() = runBlocking<Unit> {
+    fun `ändern, und was es nicht mehr gibt, fehlt`() = runBlocking<Unit> {
         val id = purchases.add(NewPurchase(Money(9_00), "Kohle", Category.GROCERIES, Fixtures.today))
         val vm = viewModel(id)
         vm.await(PurchaseEditorStatus.READY)
@@ -75,12 +75,26 @@ class PurchaseEditorViewModelTest {
         vm.await(PurchaseEditorStatus.SAVED)
         assertThat(all().single().title).isEqualTo("Grillkohle")
 
-        val again = viewModel(id)
-        again.await(PurchaseEditorStatus.READY)
-        again.delete()
-        again.await(PurchaseEditorStatus.DELETED)
-        assertThat(all()).isEmpty()
+        purchases.delete(id)
         viewModel(id).await(PurchaseEditorStatus.MISSING)
+    }
+
+    @Test
+    fun `der Titel genügt, dann geht es mit den Positionen weiter`() = runBlocking<Unit> {
+        val vm = viewModel()
+        vm.change { copy(title = "Raclette-Abend") }
+        vm.save()
+        vm.await(PurchaseEditorStatus.SAVED)
+
+        val saved = all().single()
+        assertThat(saved.amount).isEqualTo(Money.ZERO)
+        assertThat(vm.state.collecting).isEqualTo(saved.id)
+
+        val priced = viewModel()
+        priced.change { copy(amount = AmountInput("5")) }
+        priced.save()
+        priced.await(PurchaseEditorStatus.SAVED)
+        assertThat(priced.state.collecting).isNull()
     }
 
     @Test

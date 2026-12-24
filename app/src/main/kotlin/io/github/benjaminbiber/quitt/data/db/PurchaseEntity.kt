@@ -8,6 +8,7 @@ import io.github.benjaminbiber.quitt.core.ledger.Category
 @Entity(tableName = "purchases")
 data class PurchaseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Ohne die Positionen aus [PurchaseItemEntity]. */
     val amountCents: Long,
     val title: String,
     val category: Category,

@@ -57,7 +57,7 @@ class BackupServiceTest {
         target.service.restore(target.readValid("a.json"))
 
         assertThat(target.rows()).isEqualTo(source.rows())
-        assertThat(target.rows()).hasSize(3 + 7 + 3 + 1 + 4 + 3 + 2 + 1)
+        assertThat(target.rows()).hasSize(3 + 7 + 3 + 1 + 4 + 3 + 2 + 2 + 1)
         assertThat(target.purchases.observeAll().first()).isEqualTo(source.purchases.observeAll().first())
         assertThat(balances(target)).isEqualTo(balances(source))
         assertThat(target.data.orders.observeAll().first()).isEqualTo(source.data.orders.observeAll().first())

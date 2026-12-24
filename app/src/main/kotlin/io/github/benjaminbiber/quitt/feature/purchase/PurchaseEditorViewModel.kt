@@ -16,7 +16,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * Hält den [PurchaseDraft], sichert ihn bei jeder Eingabe im [SavedStateHandle] und speichert genau einmal. Mit
- * [purchaseId] wird eine bestehende Anschaffung geändert oder gelöscht.
+ * [purchaseId] wird eine bestehende Anschaffung geändert.
  */
 class PurchaseEditorViewModel(
     private val purchases: PurchaseRepository,
@@ -47,26 +47,15 @@ class PurchaseEditorViewModel(
         val draft = state.draft
         state = state.copy(status = PurchaseEditorStatus.SAVING)
         viewModelScope.launch {
-            val saved = if (purchaseId == null) {
-                purchases.add(draft.toNew(categoryName))
-                true
+            state = if (purchaseId == null) {
+                val id = purchases.add(draft.toNew(categoryName))
+                state.copy(status = PurchaseEditorStatus.SAVED, collecting = id.takeUnless { draft.hasAmount })
             } else {
                 val current = purchases.get(purchaseId)
                 if (current != null) purchases.update(draft.applyTo(current, categoryName))
-                current != null
+                val saved = current != null
+                state.copy(status = if (saved) PurchaseEditorStatus.SAVED else PurchaseEditorStatus.MISSING)
             }
-            state = state.copy(status = if (saved) PurchaseEditorStatus.SAVED else PurchaseEditorStatus.MISSING)
-        }
-    }
-
-    /** Ohne Rückgängig; Buchungen aus dem Aufteilen bleiben. */
-    fun delete() {
-        val id = purchaseId ?: return
-        if (state.status != PurchaseEditorStatus.READY) return
-        state = state.copy(status = PurchaseEditorStatus.SAVING)
-        viewModelScope.launch {
-            purchases.delete(id)
-            state = state.copy(status = PurchaseEditorStatus.DELETED)
         }
     }
 

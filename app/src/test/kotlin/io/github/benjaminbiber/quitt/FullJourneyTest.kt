@@ -143,6 +143,45 @@ class FullJourneyTest {
     }
 
     @Test
+    fun `Positionen für den Raclette-Abend sammeln und die Summe gemeinsam aufteilen`() {
+        val lena = runBlocking { persons.create("Lena Maurer") }
+        tap("Anschaffungen")
+        tap("Anschaffung")
+        tap("Titel")
+        compose.onNode(hasSetTextAction()).performTextInput("Raclette-Abend")
+        tap("Festhalten")
+
+        // Ohne Betrag geht es gleich auf die Seite der Anschaffung.
+        see("Aufgeteilt wird am Ende die Summe")
+        listOf("Käse" to "28,50", "Getränke" to "19,70").forEach { (title, amount) ->
+            tap("Position")
+            see("für „Raclette-Abend“")
+            type(amount)
+            tap("Titel")
+            compose.onNode(hasSetTextAction()).performTextInput(title)
+            tap("Hinzufügen")
+            tap(title)
+            see("Position ändern")
+            tap(hasContentDescription("Zurück"))
+        }
+        see("2 Positionen")
+
+        tap("Aufteilen")
+        see("48,20")
+        tap("Person")
+        tap("Lena Maurer")
+        tap("1 Person übernehmen")
+        tap("nur Lena")
+        tap("Mich mitrechnen")
+        tap("Fertig")
+        tap("Aufteilen")
+        waitForBalance(Money.of(24, 10))
+        see("Wer wie viel zahlt")
+        see("Lena Maurer")
+        assertThat(runBlocking { entries.observeForPerson(lena).first() }.single().title).isEqualTo("Raclette-Abend")
+    }
+
+    @Test
     fun `von der leeren App über Teilen und Dauerauftrag bis Quitt`() {
         // Person nur mit Namen anlegen, aus dem Editor heraus.
         see("Noch nichts angeschrieben")
