@@ -39,6 +39,8 @@ internal object EntrySamples {
             .withExact(Party.Other(jonas), "9,20"),
     )
 
+    val distributing = mockup.copy(distributing = true)
+
     val editing = Entry(
         id = EntryId(7),
         personId = lena,

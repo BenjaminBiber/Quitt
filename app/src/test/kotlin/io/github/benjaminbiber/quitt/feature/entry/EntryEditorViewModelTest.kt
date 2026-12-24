@@ -12,12 +12,17 @@ import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.inMemoryDatabase
 import io.github.benjaminbiber.quitt.data.model.EntryId
+import io.github.benjaminbiber.quitt.data.model.NewPurchase
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.model.PurchaseId
+import io.github.benjaminbiber.quitt.data.model.PurchaseShare
 import io.github.benjaminbiber.quitt.data.model.SplitInfo
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
+import io.github.benjaminbiber.quitt.data.repo.PurchaseRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomPurchaseRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomStandingOrderRepository
 import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
 import io.github.benjaminbiber.quitt.feature.standing.RecurrenceEndKind
@@ -36,6 +41,7 @@ class EntryEditorViewModelTest {
     private val viewModels = ViewModels()
     private lateinit var persons: PersonRepository
     private lateinit var entries: EntryRepository
+    private lateinit var purchases: PurchaseRepository
     private lateinit var orders: StandingOrderRepository
     private lateinit var processor: StandingOrderProcessor
     private lateinit var people: Fixtures.People
@@ -45,6 +51,7 @@ class EntryEditorViewModelTest {
         db = inMemoryDatabase()
         persons = RoomPersonRepository(db, Fixtures.clock)
         entries = RoomEntryRepository(db, Fixtures.clock)
+        purchases = RoomPurchaseRepository(db, Fixtures.clock)
         orders = RoomStandingOrderRepository(db, Fixtures.clock)
         processor = StandingOrderProcessor(orders, persons, Fixtures.clock)
         people = runBlocking { Fixtures.insertMockup(persons, entries) }
@@ -60,8 +67,21 @@ class EntryEditorViewModelTest {
         person: PersonId? = null,
         entry: EntryId? = null,
         handle: SavedStateHandle = SavedStateHandle(),
+        purchase: PurchaseId? = null,
     ) = viewModels.keep(
-        EntryEditorViewModel(persons, entries, orders, processor, Fixtures.clock, handle, person, entry) { it.name },
+        EntryEditorViewModel(
+            persons = persons,
+            entries = entries,
+            purchases = purchases,
+            orders = orders,
+            processor = processor,
+            clock = Fixtures.clock,
+            savedState = handle,
+            personId = person,
+            entryId = entry,
+            purchaseId = purchase,
+            categoryName = { it.name },
+        ),
     )
 
     private suspend fun EntryEditorViewModel.await(check: (EntryEditorState) -> Boolean) = await({ state }, check)
@@ -214,6 +234,65 @@ class EntryEditorViewModelTest {
         val restored = viewModel(person = people.lena, handle = handle.afterProcessDeath())
 
         assertThat(restored.state.draft.repeat).isEqualTo(vm.state.draft.repeat)
+    }
+
+    @Test
+    fun `eine Anschaffung aufteilen übernimmt ihre Angaben und macht sie zu einer aufgeteilten`() = runBlocking<Unit> {
+        val day = Fixtures.today.minusDays(3)
+        val id = purchases.add(NewPurchase(Money(90_00), "Drucker", Category.HOME, day))
+        val vm = viewModel(purchase = id)
+        vm.await { it.status == EditorStatus.READY }
+        assertThat(vm.state.distributing).isTrue()
+        assertThat(vm.state.isDirty).isFalse()
+        assertThat(vm.state.canSave).isFalse()
+
+        vm.change { addPersons(listOf(people.lena, people.jonas)) }
+        vm.save()
+        vm.save()
+        vm.await { it.status == EditorStatus.SAVED }
+
+        val lena = entriesOf(people.lena).single { it.purchaseId == id }
+        assertThat(lena.amount).isEqualTo(Money(30_00))
+        assertThat(lena.title).isEqualTo("Drucker")
+        assertThat(lena.category).isEqualTo(Category.HOME)
+        assertThat(lena.date).isEqualTo(day)
+        assertThat(purchases.get(id)?.shares).containsExactly(
+            PurchaseShare("Lena Maurer", Money(30_00)),
+            PurchaseShare("Jonas Seidl", Money(30_00)),
+        )
+    }
+
+    @Test
+    fun `eine Anschaffung lässt sich nicht zweimal aufteilen`() = runBlocking<Unit> {
+        val id = purchases.add(NewPurchase(Money(90_00), "Drucker", Category.HOME, Fixtures.today))
+        val first = viewModel(purchase = id)
+        val second = viewModel(purchase = id)
+        listOf(first, second).forEach { vm ->
+            vm.await { it.status == EditorStatus.READY }
+            vm.change { addPersons(listOf(people.lena)) }
+        }
+        first.save()
+        first.await { it.status == EditorStatus.SAVED }
+
+        second.save()
+        second.await { it.status == EditorStatus.MISSING }
+        viewModel(purchase = id).await { it.status == EditorStatus.MISSING }
+
+        assertThat(entriesOf(people.lena).filter { it.purchaseId == id }).hasSize(1)
+    }
+
+    @Test
+    fun `auch beim Aufteilen überlebt die Auswahl den Prozesstod`() = runBlocking<Unit> {
+        val id = purchases.add(NewPurchase(Money(90_00), "Drucker", Category.HOME, Fixtures.today))
+        val handle = SavedStateHandle()
+        val vm = viewModel(purchase = id, handle = handle)
+        vm.await { it.status == EditorStatus.READY }
+        vm.change { addPersons(listOf(people.lena)) }
+
+        val restored = viewModel(purchase = id, handle = handle.afterProcessDeath())
+        restored.await { it.status == EditorStatus.READY }
+
+        assertThat(restored.state.draft).isEqualTo(vm.state.draft)
     }
 
     @Test

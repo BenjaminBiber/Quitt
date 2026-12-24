@@ -10,6 +10,7 @@ Quitt merkt sich, wer wem wie viel schuldet, und was gerade verliehen ist. Alles
 | Buchung | Ein Betrag mit Titel, Kategorie und Datum, der zu genau einer Person gehört. |
 | Saldo | Summe aller Buchungen einer Person. Positiv (Quitte, gelb): du bekommst Geld. Negativ (Pflaume, violett): du schuldest Geld. |
 | Anschreiben | Eine neue Ausgabe erfassen. |
+| Anschaffung | Etwas, das ich bezahlt habe, ohne schon zu wissen, wer mitzahlt. Gehört zu keiner Person und zählt in keinem Saldo mit, bis ich sie aufteile. |
 | Quitt machen | Eine Rückzahlung buchen, ganz oder in Teilen. |
 | Dauerauftrag | Eine Buchung, die sich nach einem festen Rhythmus wiederholt, etwa der Anteil am Netflix-Abo. |
 | Ausgeliehen | Eine Sache statt Geld: verliehen (sie ist bei der Person) oder geliehen (sie ist bei mir). Mit Foto, Titel oder beidem, dazu Grund und Frist. Zählt in keinem Saldo mit. |
@@ -53,6 +54,13 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 - **FR-63** Die Seite einer Person zeigt, was ausgeliehen ist, nach Frist sortiert; ein Haken meldet eine Sache als heute zurück, mit „Rückgängig“ in der Snackbar. Zurückgekommenes steht eingeklappt darunter. Die Übersicht zeigt alles Ausgeliehene aller Personen.
 - **FR-64** Ausgeliehenes lässt sich ändern, als zurück oder wieder offen melden und nach Rückfrage löschen. Mit einer Person verschwindet auch ihr Ausgeliehenes.
 
+### Anschaffungen
+- **FR-70** Ein eigener Reiter hält Anschaffungen fest: Betrag, Titel, Kategorie, Datum, ohne Person. Nur der Betrag ist Pflicht; ohne Titel gilt der Name der Kategorie. Oben steht die Summe dessen, was noch nicht aufgeteilt ist.
+- **FR-71** „Aufteilen“ öffnet das Anschreiben mit den Angaben der Anschaffung. Bezahlt habe ich, der Betrag steht fest; es gelten die Regeln aus FR-11. Es entstehen normale Buchungen. Eine Anschaffung lässt sich nicht zweimal aufteilen.
+- **FR-72** Aufgeteilte Anschaffungen stehen eingeklappt darunter, mit den Namen der Personen. Verschwindet die letzte Buchung daraus, ist die Anschaffung wieder offen.
+- **FR-73** Anschaffungen lassen sich ändern und nach Rückfrage löschen. Schon entstandene Buchungen bleiben dabei unverändert.
+- **FR-74** Offene Anschaffungen fehlen in Übersicht, Auswertung, Widget und CSV; dort zählen erst die Buchungen.
+
 ### Erinnern
 - **FR-40** Für Personen, die mir etwas schulden, erzeugt die App einen freundlichen Text mit Betrag und den letzten Posten und öffnet das Teilen-Menü (WhatsApp, SMS …). Die App verschickt nichts selbst.
 - **FR-41** Sind IBAN und Name hinterlegt, zeigt die App einen GiroCode (EPC-QR), den Banking-Apps scannen. Ist ein PayPal.me-Name hinterlegt, steht der Link mit Betrag im Text. Niemand muss die IBAN abtippen: Ein Knopf im Feld holt sie aus kopiertem Text, den Namen kann der Ausfülldienst des Handys eintragen.
@@ -60,9 +68,9 @@ Ein Dauerauftrag bucht **in der App**. Quitt überweist nie Geld und spricht mit
 ### Rundherum
 - **FR-50** Helles und dunkles Design oder wie das System.
 - **FR-51** Optionale App-Sperre mit Fingerabdruck, Gesicht oder Geräte-PIN. Gesperrt zeigt auch die App-Übersicht des Systems keine Beträge.
-- **FR-52** Sicherung als JSON-Datei an einen selbst gewählten Ort, Wiederherstellen daraus, dazu Export als CSV. Die Sicherung enthält auch Ausgeliehenes samt Fotos und ist höchstens 50 MB groß.
+- **FR-52** Sicherung als JSON-Datei an einen selbst gewählten Ort, Wiederherstellen daraus, dazu Export als CSV. Die Sicherung enthält auch Anschaffungen und Ausgeliehenes samt Fotos und ist höchstens 50 MB groß.
 - **FR-53** Widget für den Startbildschirm mit Gesamtsaldo und den größten offenen Posten.
-- **FR-54** Beträge tippt man wahlweise mit dem Zahlenfeld in Quitt (Standard) oder mit der Zifferntastatur von Android. Die Wahl gilt überall: Anschreiben, Daueraufträge, Quitt machen.
+- **FR-54** Beträge tippt man wahlweise mit dem Zahlenfeld in Quitt (Standard) oder mit der Zifferntastatur von Android. Die Wahl gilt überall: Anschreiben, Anschaffungen, Daueraufträge, Quitt machen.
 
 ## Was Quitt bewusst nicht kann
 Kein Konto, keine Cloud, keine gemeinsamen Gruppen über mehrere Handys, keine Bankanbindung, keine Fremdwährungen.

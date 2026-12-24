@@ -8,6 +8,8 @@ sealed interface Route {
     // Reiter
     @Serializable data object Overview : Route
 
+    @Serializable data object Purchases : Route
+
     @Serializable data object StandingOrders : Route
 
     @Serializable data object Insights : Route
@@ -15,7 +17,10 @@ sealed interface Route {
     // Seiten
     @Serializable data class PersonDetail(val personId: Long) : Route
 
-    @Serializable data class EntryEditor(val personId: Long? = null, val entryId: Long? = null) : Route
+    @Serializable
+    data class EntryEditor(val personId: Long? = null, val entryId: Long? = null, val purchaseId: Long? = null) : Route
+
+    @Serializable data class PurchaseEditor(val purchaseId: Long? = null) : Route
 
     @Serializable data class StandingOrderEditor(val orderId: Long? = null, val personId: Long? = null) : Route
 

@@ -1,17 +1,13 @@
 package io.github.benjaminbiber.quitt.feature.entry
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,9 +21,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
-import io.github.benjaminbiber.quitt.core.money.AmountKey
 import io.github.benjaminbiber.quitt.data.settings.NumberPad
-import io.github.benjaminbiber.quitt.ui.components.AmountKeypad
 import io.github.benjaminbiber.quitt.ui.components.LocalNumberPad
 import io.github.benjaminbiber.quitt.ui.components.PageScaffold
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
@@ -36,72 +30,45 @@ import io.github.benjaminbiber.quitt.ui.components.SegmentedChoice
 /** Zustandslose Seite, damit Tests und Bilder ohne Datenbank auskommen. */
 @Composable
 fun EntryEditorContent(state: EntryEditorState, actions: EntryEditorActions) {
-    val title = if (state.editing) R.string.entry_title_edit else R.string.entry_title_new
+    val title = when {
+        state.editing -> R.string.entry_title_edit
+        state.distributing -> R.string.entry_title_distribute
+        else -> R.string.entry_title_new
+    }
     PageScaffold(title = stringResource(title), onBack = actions.onBack) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             when (state.status) {
                 EditorStatus.LOADING -> Unit
-                EditorStatus.MISSING -> EntryMissing(actions.onBack)
+                EditorStatus.MISSING -> EntryMissing(state.distributing, actions.onBack)
                 EditorStatus.READY, EditorStatus.SAVING, EditorStatus.SAVED -> Editor(state, actions)
             }
         }
     }
 }
 
-/**
- * Hochkant scrollt der obere Teil, Ziffernblock und Knopf bleiben stehen. Quer reicht die Höhe dafür nicht,
- * dann steht der Ziffernblock rechts daneben. Mit der Tastatur von Android entfällt er.
- */
 @Composable
 private fun Editor(state: EntryEditorState, actions: EntryEditorActions) {
     var editTitle by rememberSaveable { mutableStateOf(false) }
     var showSplit by rememberSaveable { mutableStateOf(false) }
-    val onKey: (AmountKey) -> Unit = { key -> actions.onChange { press(key) } }
-    val showKeypad = !editTitle && LocalNumberPad.current == NumberPad.QUITT
-    val form: @Composable (Modifier) -> Unit = { modifier ->
-        EntryForm(
-            state = state,
-            actions = actions,
-            editTitle = editTitle,
-            onEditTitle = { editTitle = it },
-            onSplit = { showSplit = true },
-            modifier = modifier,
-        )
-    }
-
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth > maxHeight && maxWidth >= WideMinWidth) {
-            Row(Modifier.fillMaxSize().imePadding()) {
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    form(Modifier.weight(1f))
-                    SaveButton(state, actions.onSave)
-                }
-                if (showKeypad) {
-                    AmountKeypad(
-                        onKey = onKey,
-                        modifier = Modifier
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState())
-                            .padding(end = 20.dp, bottom = 20.dp),
-                    )
-                }
-            }
-        } else {
-            Column(Modifier.fillMaxSize().imePadding()) {
-                Column(Modifier.weight(1f)) {
-                    form(Modifier.weight(1f, fill = false))
-                    if (showKeypad) AmountKeypad(onKey, Modifier.padding(horizontal = 20.dp))
-                }
-                SaveButton(state, actions.onSave)
-            }
-        }
-    }
+    KeypadLayout(
+        showKeypad = !editTitle && !state.distributing && LocalNumberPad.current == NumberPad.QUITT,
+        onKey = { key -> actions.onChange { press(key) } },
+        form = { modifier ->
+            EntryForm(
+                state = state,
+                actions = actions,
+                editTitle = editTitle,
+                onEditTitle = { editTitle = it },
+                onSplit = { showSplit = true },
+                modifier = modifier,
+            )
+        },
+        button = { SaveButton(state, actions.onSave) },
+    )
     if (showSplit && state.draft.persons.isNotEmpty()) {
         SplitSheet(state = state, onChange = actions.onChange, onDismiss = { showSplit = false })
     }
 }
-
-private val WideMinWidth = 560.dp
 
 @Composable
 private fun EntryForm(
@@ -114,7 +81,8 @@ private fun EntryForm(
 ) {
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         PersonChips(state, actions)
-        if (!state.editing) {
+        // Eine Anschaffung habe ich bezahlt, und ihr Betrag ist der Gesamtbetrag.
+        if (!state.editing && !state.distributing) {
             Spacer(Modifier.height(8.dp))
             if (state.draft.persons.size > 1) AmountChoice(state, actions) else PayerChoice(state, actions)
         }
@@ -129,7 +97,15 @@ private fun EntryForm(
                 onDone = { onEditTitle(false) },
             )
         } else {
-            DetailChips(state, actions, onEditTitle = { onEditTitle(true) })
+            DetailChips(
+                title = state.draft.title,
+                date = state.draft.date,
+                today = state.today,
+                onEditTitle = { onEditTitle(true) },
+                onDate = { actions.onChange { copy(date = it) } },
+                repeat = state.draft.repeatInput,
+                onRepeat = actions.onRepeat,
+            )
         }
         Spacer(Modifier.height(12.dp))
     }
@@ -168,8 +144,13 @@ private fun AmountChoice(state: EntryEditorState, actions: EntryEditorActions) {
 @Composable
 private fun SaveButton(state: EntryEditorState, onSave: () -> Unit) {
     val focus = LocalFocusManager.current
+    val text = when {
+        state.editing -> R.string.entry_save_edit
+        state.distributing -> R.string.entry_save_distribute
+        else -> R.string.entry_save_new
+    }
     QuittButton(
-        text = stringResource(if (state.editing) R.string.entry_save_edit else R.string.entry_save_new),
+        text = stringResource(text),
         onClick = {
             focus.clearFocus()
             onSave()

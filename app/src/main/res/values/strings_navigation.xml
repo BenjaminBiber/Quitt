@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_tab_overview">Übersicht</string>
+    <string name="navigation_tab_purchases">Anschaffungen</string>
     <string name="navigation_tab_standing_orders">Daueraufträge</string>
     <string name="navigation_tab_insights">Auswertung</string>
 </resources>

@@ -8,7 +8,8 @@ import java.time.LocalDate
 
 /**
  * Was der Editor zeigt. [baseline] ist der Entwurf vor der ersten Eingabe, [entry] die Buchung, die
- * gerade geändert wird, sonst `null`. [people] enthält auch Archivierte.
+ * gerade geändert wird, sonst `null`. [people] enthält auch Archivierte. [distributing]: Der Entwurf kommt aus einer
+ * Anschaffung, ihr Betrag steht fest.
  */
 data class EntryEditorState(
     val draft: EntryDraft,
@@ -18,6 +19,7 @@ data class EntryEditorState(
     val entry: Entry? = null,
     val people: List<PersonBalance> = emptyList(),
     val status: EditorStatus = EditorStatus.READY,
+    val distributing: Boolean = false,
 ) {
     val selected: List<Person>
         get() = draft.persons.mapNotNull { id -> people.firstOrNull { it.person.id == id }?.person }

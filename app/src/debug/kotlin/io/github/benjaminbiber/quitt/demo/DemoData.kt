@@ -12,12 +12,14 @@ import io.github.benjaminbiber.quitt.core.recurrence.Recurrence
 import io.github.benjaminbiber.quitt.data.model.BookingMode
 import io.github.benjaminbiber.quitt.data.model.NewEntry
 import io.github.benjaminbiber.quitt.data.model.NewLoan
+import io.github.benjaminbiber.quitt.data.model.NewPurchase
 import io.github.benjaminbiber.quitt.data.model.NewStandingOrder
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.model.SplitInfo
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.LoanRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
+import io.github.benjaminbiber.quitt.data.repo.PurchaseRepository
 import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
 import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
 import java.time.Clock
@@ -28,8 +30,9 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Personen und Beträge der Bildvorlage, alle erfunden: Lena 96,40 €, Jonas 91,30 €, Tom −39,50 €, Anna ist quitt.
- * Dazu Ausgeliehenes ohne Fotos: Lena hat die Bohrmaschine, das Zelt ist überfällig, Toms Buch habe ich.
- * Die Daten richten sich nach heute. Gibt es schon jemanden in der App, ändert sich nichts.
+ * Dazu Ausgeliehenes ohne Fotos: Lena hat die Bohrmaschine, das Zelt ist überfällig, Toms Buch habe ich,
+ * und zwei Anschaffungen, die noch niemand mitträgt.
+ * Die Daten richten sich nach heute. Gibt es schon jemanden oder eine Anschaffung in der App, ändert sich nichts.
  */
 class DemoData @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -38,10 +41,13 @@ class DemoData @Inject constructor(
     private val orders: StandingOrderRepository,
     private val processor: StandingOrderProcessor,
     private val loans: LoanRepository,
+    private val purchases: PurchaseRepository,
     private val clock: Clock,
 ) : DemoDataLoader {
     override suspend fun load(): String {
-        if (persons.observeAll(includeArchived = true).first().isNotEmpty()) {
+        if (persons.observeAll(includeArchived = true).first().isNotEmpty() ||
+            purchases.observeAll().first().isNotEmpty()
+        ) {
             return context.getString(R.string.demo_not_empty)
         }
         val today = LocalDate.now(clock)
@@ -84,6 +90,8 @@ class DemoData @Inject constructor(
             NewLoan(anna, LoanDirection.LENT, "Beamer", "Filmabend", null, today.minusDays(40), null),
         )
         loans.markReturned(returned, today.minusDays(33))
+        purchases.add(NewPurchase(Money.of(129), "Drucker", Category.HOME, today.minusDays(1)))
+        purchases.add(NewPurchase(Money.of(34, 90), "Grillkohle", Category.GROCERIES, today.minusDays(6)))
         // Bucht Handyvertrag und Netflix, „Sprit zur Arbeit“ wartet auf eine Antwort.
         processor.run()
         return context.getString(R.string.demo_loaded)

@@ -7,14 +7,17 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.core.ledger.EntryKind
 import io.github.benjaminbiber.quitt.core.loan.LoanDirection
+import io.github.benjaminbiber.quitt.core.money.Money
 import io.github.benjaminbiber.quitt.core.recurrence.Frequency
 import io.github.benjaminbiber.quitt.core.recurrence.RecurrenceEnd
 import io.github.benjaminbiber.quitt.data.Fixtures
 import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.model.BookingMode
 import io.github.benjaminbiber.quitt.data.model.NewLoan
+import io.github.benjaminbiber.quitt.data.model.NewPurchase
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
 import io.github.benjaminbiber.quitt.data.repo.RoomLoanRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomPurchaseRepository
 import io.github.benjaminbiber.quitt.loan.FakeLoanPhotos
 import io.github.benjaminbiber.quitt.standing.StandingOrderNotifier
 import io.github.benjaminbiber.quitt.standing.StandingOrderTestData
@@ -28,6 +31,7 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
     val data = StandingOrderTestData(db, clock)
     val photos = FakeLoanPhotos()
     val loans = RoomLoanRepository(db, clock, photos)
+    val purchases = RoomPurchaseRepository(db, clock)
     val service = BackupService(
         db,
         BackupDocuments(context),
@@ -43,11 +47,14 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
     fun uri(name: String): Uri = file(name).toUri()
 
     /** Alle Zeilen aller Tabellen, zum Vergleichen. */
-    suspend fun rows(): List<Any> = db.backupDao().run { persons() + entries() + standingOrders() + loans() }
+    suspend fun rows(): List<Any> = db.backupDao().run {
+        persons() + entries() + standingOrders() + loans() +
+            purchases()
+    }
 
     /**
      * Personen der Bildvorlage samt archivierter Person, Kontaktdaten, Daueraufträgen jeder Art und Ausgeliehenem:
-     * mit Foto, zurückgegeben, geliehen.
+     * mit Foto, zurückgegeben, geliehen. Dazu eine offene und eine aufgeteilte Anschaffung.
      */
     suspend fun insertEverything(): StandingOrderId {
         val people = Fixtures.insertMockup(data.persons, data.entries)
@@ -68,6 +75,10 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
         val tent = loans.add(NewLoan(people.jonas, LoanDirection.LENT, "Zelt", "", null, day.minusDays(30), null))
         loans.markReturned(tent, day.minusDays(2))
         loans.add(NewLoan(people.tom, LoanDirection.BORROWED, "", "Umzug", photo, day, null))
+        purchases.add(NewPurchase(Money(129_00), "Drucker", Category.HOME, day))
+        val shared = purchases.add(NewPurchase(Money(40_00), "Grillkohle", Category.GROCERIES, day))
+        val share = Fixtures.entry(people.lena, 20_00, "Grillkohle", Category.GROCERIES, day)
+        data.entries.add(listOf(share.copy(purchaseId = shared)))
         return fuel
     }
 
@@ -82,7 +93,18 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
             entries: List<BackupEntry> = listOf(entry()),
             orders: List<BackupStandingOrder> = listOf(order()),
             loans: List<BackupLoan> = listOf(loan()),
-        ) = BackupFile(createdAt = now, persons = persons, entries = entries, standingOrders = orders, loans = loans)
+            purchases: List<BackupPurchase> = listOf(purchase()),
+        ) = BackupFile(
+            createdAt = now,
+            persons = persons,
+            entries = entries,
+            standingOrders = orders,
+            loans = loans,
+            purchases = purchases,
+        )
+
+        fun purchase(id: Long = 1, cents: Long = 129_00, date: LocalDate = day) =
+            BackupPurchase(id, cents, "Drucker", Category.HOME, date, now)
 
         fun person(id: Long = 1, lookupKey: String? = null) =
             BackupPerson(id, "Lena Maurer", contactLookupKey = lookupKey, createdAt = now)

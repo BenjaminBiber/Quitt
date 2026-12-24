@@ -13,6 +13,8 @@ import io.github.benjaminbiber.quitt.data.model.Entry
 import io.github.benjaminbiber.quitt.data.model.NewEntry
 import io.github.benjaminbiber.quitt.data.model.NewStandingOrder
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.model.Purchase
+import io.github.benjaminbiber.quitt.data.model.PurchaseId
 import io.github.benjaminbiber.quitt.data.model.SplitInfo
 import io.github.benjaminbiber.quitt.feature.standing.RecurrenceInput
 import java.time.LocalDate
@@ -133,8 +135,15 @@ data class EntryDraft(
     /** Nochmal dieselbe Kategorie hebt die Auswahl auf. */
     fun toggleCategory(value: Category): EntryDraft = copy(category = value.takeIf { it != category })
 
-    /** Eine Buchung je Person mit offenem Teil. Nur aufrufen, wenn [problem] `null` ist. */
-    fun toEntries(groupId: String, categoryName: (Category) -> String): List<NewEntry> {
+    /**
+     * Eine Buchung je Person mit offenem Teil; beim Aufteilen verweisen sie auf die Anschaffung [purchaseId].
+     * Nur aufrufen, wenn [problem] `null` ist.
+     */
+    fun toEntries(
+        groupId: String,
+        purchaseId: PurchaseId? = null,
+        categoryName: (Category) -> String,
+    ): List<NewEntry> {
         check(problem == null) { "Noch nicht vollständig: $problem" }
         val info = if (isShared) SplitInfo(groupId, amount.money, parties.size) else null
         return debts().map { (person, debt) ->
@@ -148,6 +157,7 @@ data class EntryDraft(
                 split = info,
                 standingOrderId = null,
                 occurrenceDate = null,
+                purchaseId = purchaseId,
             )
         }
     }
@@ -205,6 +215,14 @@ data class EntryDraft(
             payerShare = false,
             title = entry.title.takeUnless { it == categoryName(entry.category) }.orEmpty(),
             category = entry.category,
+        )
+
+        /** Entwurf zum Aufteilen von [purchase]: alles übernommen, es fehlen nur die Personen. */
+        fun of(purchase: Purchase, categoryName: (Category) -> String): EntryDraft = EntryDraft(
+            date = purchase.date,
+            amount = AmountInput.of(purchase.amount),
+            title = purchase.title.takeUnless { it == categoryName(purchase.category) }.orEmpty(),
+            category = purchase.category,
         )
     }
 }

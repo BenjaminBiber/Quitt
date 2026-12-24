@@ -11,6 +11,7 @@ import io.github.benjaminbiber.quitt.data.inMemoryDatabase
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomLoanRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomPurchaseRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomStandingOrderRepository
 import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
 import java.time.Clock
@@ -48,6 +49,7 @@ class DemoDataTest {
             orders = orders,
             processor = StandingOrderProcessor(orders, persons, clock),
             loans = RoomLoanRepository(db, clock),
+            purchases = RoomPurchaseRepository(db, clock),
             clock = clock,
         )
     }
@@ -75,6 +77,8 @@ class DemoDataTest {
         assertThat(pending.map { it.order.title }).containsExactly("Sprit zur Arbeit")
         val open = RoomLoanRepository(db, Fixtures.clock).observeOpen().first()
         assertThat(open.map { it.title }).containsExactly("Zelt", "Roman", "Bohrmaschine")
+        val purchases = RoomPurchaseRepository(db, Fixtures.clock).observeAll().first()
+        assertThat(purchases.map { it.title }).containsExactly("Drucker", "Grillkohle")
     }
 
     @Test

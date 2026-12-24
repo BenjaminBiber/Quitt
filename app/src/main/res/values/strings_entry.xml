@@ -3,8 +3,11 @@
 <resources>
     <string name="entry_title_new">Anschreiben</string>
     <string name="entry_title_edit">Buchung ändern</string>
+    <string name="entry_title_distribute">Aufteilen</string>
     <string name="entry_save_new">Anschreiben</string>
     <string name="entry_save_edit">Speichern</string>
+    <string name="entry_save_distribute">Aufteilen</string>
+    <string name="entry_missing_purchase">Diese Anschaffung ist schon aufgeteilt oder gelöscht.</string>
     <string name="entry_missing">Diese Buchung gibt es nicht mehr.</string>
     <string name="entry_missing_back">Zurück</string>
 

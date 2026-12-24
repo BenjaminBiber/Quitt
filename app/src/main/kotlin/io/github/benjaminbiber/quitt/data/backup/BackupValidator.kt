@@ -19,15 +19,18 @@ internal object BackupValidator {
     fun isValid(file: BackupFile): Boolean {
         val personIds = file.persons.map { it.id }.toSet()
         val orderIds = file.standingOrders.map { it.id }.toSet()
+        val purchaseIds = file.purchases.map { it.id }.toSet()
         return isValid(file.createdAt) &&
             file.persons.all { it.id in ids && isValid(it.createdAt) } &&
             file.standingOrders.all { it.personId in personIds && isValid(it) } &&
             file.entries.all {
                 it.personId in personIds &&
                     (it.standingOrderId == null || it.standingOrderId in orderIds) &&
+                    (it.purchaseId == null || it.purchaseId in purchaseIds) &&
                     isValid(it)
             } &&
             file.loans.all { it.personId in personIds && isValid(it) } &&
+            file.purchases.all { isValid(it) } &&
             hasNoDuplicates(file)
     }
 
@@ -36,6 +39,7 @@ internal object BackupValidator {
         file.standingOrders.isUnique { it.id } &&
         file.entries.isUnique { it.id } &&
         file.loans.isUnique { it.id } &&
+        file.purchases.isUnique { it.id } &&
         file.entries.isUnique { entry ->
             // Ein Termin eines Dauerauftrags ist höchstens einmal gebucht.
             entry.standingOrderId?.let { order -> entry.occurrenceDate?.let { order to it } }
@@ -63,6 +67,11 @@ internal object BackupValidator {
         isValid(loan.returnedOn) &&
         isValid(loan.createdAt) &&
         (loan.photo == null || isBase64(loan.photo))
+
+    private fun isValid(purchase: BackupPurchase): Boolean = purchase.id in ids &&
+        isValid(purchase.amountCents) &&
+        isValid(purchase.date) &&
+        isValid(purchase.createdAt)
 
     private fun isBase64(text: String): Boolean = try {
         Base64.getDecoder().decode(text).isNotEmpty()

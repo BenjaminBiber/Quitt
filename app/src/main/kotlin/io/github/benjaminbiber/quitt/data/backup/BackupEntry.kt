@@ -20,4 +20,5 @@ data class BackupEntry(
     val standingOrderId: Long? = null,
     @Serializable(with = LocalDateSerializer::class) val occurrenceDate: LocalDate? = null,
     @Serializable(with = InstantSerializer::class) val createdAt: Instant,
+    val purchaseId: Long? = null,
 )

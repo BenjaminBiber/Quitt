@@ -57,7 +57,8 @@ class BackupServiceTest {
         target.service.restore(target.readValid("a.json"))
 
         assertThat(target.rows()).isEqualTo(source.rows())
-        assertThat(target.rows()).hasSize(3 + 7 + 3 + 1 + 4 + 3)
+        assertThat(target.rows()).hasSize(3 + 7 + 3 + 1 + 4 + 3 + 2 + 1)
+        assertThat(target.purchases.observeAll().first()).isEqualTo(source.purchases.observeAll().first())
         assertThat(balances(target)).isEqualTo(balances(source))
         assertThat(target.data.orders.observeAll().first()).isEqualTo(source.data.orders.observeAll().first())
     }
@@ -156,7 +157,7 @@ class BackupServiceTest {
         val before = target.rows()
         target.file("kaputt.json").writeText("{\"format\":\"quitt-backup\",\"version\":1,\"persons\":[")
         target.file("fremd.json").writeText("{\"name\":\"etwas anderes\"}")
-        target.file("neuer.json").writeText("{\"format\":\"quitt-backup\",\"version\":3}")
+        target.file("neuer.json").writeText("{\"format\":\"quitt-backup\",\"version\":4}")
         target.file("gross.json").writeBytes(ByteArray(BackupDocuments.MAX_BYTES + 1))
 
         val problems = listOf("kaputt.json", "fremd.json", "neuer.json", "gross.json", "fehlt.json")

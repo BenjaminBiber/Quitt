@@ -7,6 +7,7 @@ import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.entry
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.loan
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.order
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.person
+import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.purchase
 import java.time.LocalDate
 import org.junit.Test
 
@@ -20,7 +21,7 @@ class BackupCodecTest {
     @Test
     fun `die Datei trägt Format, Version und lesbare Werte`() {
         assertThat(valid).contains("\"format\": \"quitt-backup\"")
-        assertThat(valid).contains("\"version\": 2")
+        assertThat(valid).contains("\"version\": 3")
         assertThat(valid).contains("\"createdAt\": \"2026-12-16T09:00:00Z\"")
         assertThat(valid).contains("\"amountCents\": 1200")
         assertThat(valid).contains("\"date\": \"2026-12-01\"")
@@ -38,7 +39,7 @@ class BackupCodecTest {
 
     @Test
     fun `eine neuere Version wird erkannt, auch wenn ihr Inhalt anders aussieht`() {
-        assertThat(problem(valid.replace("\"version\": 2", "\"version\": 3"))).isEqualTo(BackupProblem.NEWER_VERSION)
+        assertThat(problem(valid.replace("\"version\": 3", "\"version\": 4"))).isEqualTo(BackupProblem.NEWER_VERSION)
         assertThat(problem("{\"format\":\"quitt-backup\",\"version\":7,\"persons\":\"anders\"}"))
             .isEqualTo(BackupProblem.NEWER_VERSION)
     }
@@ -58,7 +59,7 @@ class BackupCodecTest {
             valid.dropLast(1),
             valid.take(valid.length / 2),
             valid + "Rest",
-            valid.replace("\"version\": 2", "\"version\": 0"),
+            valid.replace("\"version\": 3", "\"version\": 0"),
             valid.replace("2026-12-01", "2026-02-30"),
             valid.replace("2026-12-16T09:00:00Z", "gestern"),
             valid.replace("\"FOOD\"", "\"MOND\""),
@@ -90,6 +91,9 @@ class BackupCodecTest {
             "Leihe ohne Person" to backup(loans = listOf(loan(personId = 9))),
             "doppelte Leihe" to backup(loans = listOf(loan(), loan())),
             "Foto kein Base64" to backup(loans = listOf(loan(photo = "kein Foto!"))),
+            "Buchung ohne Anschaffung" to backup(entries = listOf(entry().copy(purchaseId = 9))),
+            "doppelte Anschaffung" to backup(purchases = listOf(purchase(), purchase())),
+            "Anschaffung zu teuer" to backup(purchases = listOf(purchase(cents = Long.MAX_VALUE))),
             "Leihe im Jahr 0" to backup(loans = listOf(loan(lentOn = LocalDate.of(0, 1, 1)))),
         ).forEach { (name, file) ->
             assertWithMessage(name).that(BackupCodec.decode(BackupCodec.encode(file)))
@@ -98,23 +102,27 @@ class BackupCodecTest {
     }
 
     @Test
-    fun `eine Sicherung aus Version 1 hat nichts Ausgeliehenes und bleibt gültig`() {
-        val old = BackupCodec.encode(backup(loans = emptyList())).decodeToString()
-            .replace("\"version\": 2", "\"version\": 1")
-            .replace(Regex(",\\s*\"loans\": \\[\\s*]"), "")
+    fun `Sicherungen aus Version 1 und 2 haben keine Anschaffungen und bleiben gültig`() {
+        val old = backup(loans = emptyList(), purchases = emptyList())
+        listOf(1, 2).forEach { version ->
+            val text = BackupCodec.encode(old).decodeToString()
+                .replace("\"version\": 3", "\"version\": $version")
+                .replace(Regex(",\\s*\"(loans|purchases)\": \\[\\s*]"), "")
+                .replace(Regex(",\\s*\"purchaseId\": null"), "")
 
-        assertThat(old).doesNotContain("loans")
-        assertThat(BackupCodec.decode(old.encodeToByteArray())).isEqualTo(
-            BackupReading.Valid(backup(loans = emptyList()).copy(version = 1)),
-        )
+            listOf("loans", "purchases", "purchaseId").forEach { assertThat(text).doesNotContain(it) }
+            assertThat(BackupCodec.decode(text.encodeToByteArray()))
+                .isEqualTo(BackupReading.Valid(old.copy(version = version)))
+        }
     }
 
     @Test
     fun `mehrere Personen ohne Kontakt und eine leere Sicherung sind gültig`() {
         listOf(
             backup(persons = listOf(person(1), person(2))),
-            backup(persons = emptyList(), entries = emptyList(), orders = emptyList(), loans = emptyList()),
+            backup(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()),
             backup(loans = listOf(loan(photo = null))),
+            backup(entries = listOf(entry().copy(purchaseId = 1))),
         ).forEach { assertThat(BackupCodec.decode(BackupCodec.encode(it))).isEqualTo(BackupReading.Valid(it)) }
     }
 }

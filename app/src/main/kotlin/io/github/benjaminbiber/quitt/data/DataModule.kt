@@ -18,9 +18,11 @@ import io.github.benjaminbiber.quitt.data.db.StandingOrderDao
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.LoanRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
+import io.github.benjaminbiber.quitt.data.repo.PurchaseRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomLoanRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomPurchaseRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomStandingOrderRepository
 import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
 import io.github.benjaminbiber.quitt.data.settings.DataStoreSettingsRepository
@@ -61,6 +63,11 @@ object DataModule {
     @Singleton
     fun loanRepository(database: QuittDatabase, clock: Clock, photos: LoanPhotos): LoanRepository =
         RoomLoanRepository(database, clock, photos)
+
+    @Provides
+    @Singleton
+    fun purchaseRepository(database: QuittDatabase, clock: Clock): PurchaseRepository =
+        RoomPurchaseRepository(database, clock)
 
     @Provides
     @Singleton

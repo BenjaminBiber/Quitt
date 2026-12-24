@@ -3,6 +3,7 @@ package io.github.benjaminbiber.quitt.data.backup
 import io.github.benjaminbiber.quitt.data.db.EntryEntity
 import io.github.benjaminbiber.quitt.data.db.LoanEntity
 import io.github.benjaminbiber.quitt.data.db.PersonEntity
+import io.github.benjaminbiber.quitt.data.db.PurchaseEntity
 import io.github.benjaminbiber.quitt.data.db.RecurrenceEndKind
 import io.github.benjaminbiber.quitt.data.db.StandingOrderEntity
 import java.time.Instant
@@ -44,6 +45,7 @@ internal fun EntryEntity.toBackup(): BackupEntry = BackupEntry(
     standingOrderId = standingOrderId,
     occurrenceDate = occurrenceEpochDay?.let(LocalDate::ofEpochDay),
     createdAt = Instant.ofEpochMilli(createdAt),
+    purchaseId = purchaseId,
 )
 
 internal fun BackupEntry.toEntity(): EntryEntity = EntryEntity(
@@ -60,6 +62,7 @@ internal fun BackupEntry.toEntity(): EntryEntity = EntryEntity(
     standingOrderId = standingOrderId,
     occurrenceEpochDay = occurrenceDate?.toEpochDay(),
     createdAt = createdAt.toEpochMilli(),
+    purchaseId = purchaseId,
 )
 
 internal fun StandingOrderEntity.toBackup(): BackupStandingOrder = BackupStandingOrder(
@@ -126,5 +129,23 @@ internal fun BackupLoan.toEntity(photoUri: String?): LoanEntity = LoanEntity(
     lentEpochDay = lentOn.toEpochDay(),
     dueEpochDay = dueOn?.toEpochDay(),
     returnedEpochDay = returnedOn?.toEpochDay(),
+    createdAt = createdAt.toEpochMilli(),
+)
+
+internal fun PurchaseEntity.toBackup(): BackupPurchase = BackupPurchase(
+    id = id,
+    amountCents = amountCents,
+    title = title,
+    category = category,
+    date = LocalDate.ofEpochDay(dateEpochDay),
+    createdAt = Instant.ofEpochMilli(createdAt),
+)
+
+internal fun BackupPurchase.toEntity(): PurchaseEntity = PurchaseEntity(
+    id = id,
+    amountCents = amountCents,
+    title = title,
+    category = category,
+    dateEpochDay = date.toEpochDay(),
     createdAt = createdAt.toEpochMilli(),
 )

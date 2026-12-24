@@ -72,7 +72,7 @@ class BackupViewModelTest {
         saveAndClear()
 
         viewModel.open(data.uri("a.json"))
-        assertThat(settled().preview).isEqualTo(BackupPreview(persons = 3, entries = 11, date = "16. Dezember"))
+        assertThat(settled().preview).isEqualTo(BackupPreview(persons = 3, entries = 12, date = "16. Dezember"))
         assertThat(db.backupDao().persons()).isEmpty()
 
         viewModel.confirmRestore()

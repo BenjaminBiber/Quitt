@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -35,11 +36,12 @@ private class Tab(val route: Route, @StringRes val label: Int, val icon: ImageVe
 
 private val tabs = listOf(
     Tab(Route.Overview, R.string.navigation_tab_overview, Icons.Rounded.Balance),
+    Tab(Route.Purchases, R.string.navigation_tab_purchases, Icons.Rounded.ShoppingBag),
     Tab(Route.StandingOrders, R.string.navigation_tab_standing_orders, Icons.Rounded.Autorenew),
     Tab(Route.Insights, R.string.navigation_tab_insights, Icons.Rounded.BarChart),
 )
 
-/** App-Rahmen: Seiten mit unterer Leiste, die nur auf den drei Reitern sichtbar ist. */
+/** App-Rahmen: Seiten mit unterer Leiste, die nur auf den vier Reitern sichtbar ist. */
 @Composable
 fun QuittApp(modifier: Modifier = Modifier, navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -75,7 +77,7 @@ private fun QuittBottomBar(destination: NavDestination, navController: NavHostCo
     }
 }
 
-/** „Daueraufträge“ passt nur bis 140 % Schrift in ein Drittel der Breite, darüber wächst die Leiste nicht mit. */
+/** „Anschaffungen“ passt nur bis 110 % Schrift in ein Viertel der Breite, darüber wächst die Leiste nicht mit. */
 @Composable
 private fun TabLabel(text: String) {
     val density = LocalDensity.current
@@ -85,7 +87,7 @@ private fun TabLabel(text: String) {
     }
 }
 
-private const val MAX_LABEL_FONT_SCALE = 1.4f
+private const val MAX_LABEL_FONT_SCALE = 1.1f
 
 /** Aktiver Reiter in Textfarbe. Die Voreinstellung wäre Pflaume, und die heißt in Quitt „du schuldest“. */
 @Composable

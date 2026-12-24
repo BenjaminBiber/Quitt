@@ -31,6 +31,7 @@ import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomEntryRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPersonRepository
+import io.github.benjaminbiber.quitt.data.repo.RoomPurchaseRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomStandingOrderRepository
 import io.github.benjaminbiber.quitt.data.settings.NumberPad
 import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
@@ -79,6 +80,7 @@ class EntryEditorScreenTest {
         viewModel = EntryEditorViewModel(
             persons = persons,
             entries = entries,
+            purchases = RoomPurchaseRepository(db, Fixtures.clock),
             orders = orders,
             processor = StandingOrderProcessor(orders, persons, Fixtures.clock),
             clock = Fixtures.clock,

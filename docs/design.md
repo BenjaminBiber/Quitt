@@ -38,11 +38,13 @@ Gelb und Violett sind auch bei Rot-Grün-Schwäche gut zu unterscheiden. Zusätz
 
 Seitenrand 20 dp, Listenzeilen 24 dp. Ecken aus `MaterialTheme.shapes`: 12 (Chip), 18 (Knopf, Taste), 26 (Fläche), 34 (Bottom Sheet). Knöpfe 52 dp hoch, Hauptaktion am unteren Rand 58 dp. Berührungsflächen mindestens 48 dp. Der Knopf unten rechts über Listen (`AddButton`) sieht aus wie jeder Hauptknopf, also Ecken 18 und kein Schatten.
 
-Bei großer Schrift brechen Knöpfe, Umschalter und Chips um, Beträge rücken unter den Namen. Die Kategorien stehen als Raster mit vier Kacheln je Zeile, bei großer Schrift mit zwei. Titel, Datum und „Wiederholen“ darunter haben keine Fläche. Die Namen der Reiter unten wachsen höchstens auf 140 %, sonst passt „Daueraufträge“ nicht in sein Drittel.
+Bei großer Schrift brechen Knöpfe, Umschalter und Chips um, Beträge rücken unter den Namen. Die Kategorien stehen als Raster mit vier Kacheln je Zeile, bei großer Schrift mit zwei. Titel, Datum und „Wiederholen“ darunter haben keine Fläche. Die Namen der Reiter unten wachsen höchstens auf 110 %, sonst passt „Anschaffungen“ nicht in sein Viertel.
 
 Abweichung von der Bildvorlage: Auf der Seite einer Person steht das Bild links, Name und Betrag rechts daneben, damit mehr Buchungen zu sehen sind. Ab 150 % Schriftgröße steht das Bild über dem Namen.
 
 Ausgeliehenes (nicht in der Bildvorlage): Das Bild einer Sache ist eckig mit Ecken 12 (`LoanThumbnail`), damit es sich von den runden Personen abhebt; ohne Foto steht dort eine Kiste. Neben „Anschreiben“ steht unten rechts „Verleihen“ in `surfaceContainerHigh`, also zurückhaltender als der Hauptknopf. Überfälliges steht in der Fehlerfarbe, das Wort „überfällig“ sagt es auch ohne Farbe.
+
+Anschaffungen (nicht in der Bildvorlage): Die Summe und die Beträge stehen in `onSurfaceVariant`, nicht in Quittengelb, denn das Geld schuldet noch niemand. „Aufteilen“ steht als Textknopf rechts in der Zeile, ab 150 % Schriftgröße darunter.
 
 ## Die Waage
 
@@ -75,6 +77,7 @@ Du-Form, kurz, freundlich, nie mahnend. Knöpfe sagen, was passiert: „Anschrei
 | Übersicht, Saldo positiv / negativ / null | Unterm Strich bekommst du / Unterm Strich schuldest du / Alles im Lot |
 | Übersicht leer | Noch nichts angeschrieben. Wer hat zuletzt für wen bezahlt? |
 | Daueraufträge leer | Geteiltes Abo, Garage, Vereinsbeitrag: Was regelmäßig anfällt, bucht Quitt von selbst. |
+| Anschaffungen leer | Drucker, Grillkohle, Geschenk: Halt fest, was du bezahlt hast. Auf wen du es aufteilst, entscheidest du später. |
 | Ausgeglichen | Lena und du seid wieder im Lot. |
 | Ausgeliehen, Zeile | verliehen seit 3 Wochen, bis 30. Dez. / bei Lena Maurer seit gestern / 2 Tage überfällig |
 | Verleihen ohne Titel und Foto | Ein Titel oder ein Foto genügt. |
