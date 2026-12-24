@@ -17,8 +17,9 @@ import io.github.benjaminbiber.quitt.data.model.PurchaseId
 import io.github.benjaminbiber.quitt.feature.entry.DiscardDialog
 import io.github.benjaminbiber.quitt.ui.components.label
 import io.github.benjaminbiber.quitt.ui.navigation.QuittNavigator
+import io.github.benjaminbiber.quitt.ui.navigation.Route
 
-/** Anschaffung festhalten, mit [purchaseId] eine bestehende ändern oder löschen (FR-70, FR-73). */
+/** Anschaffung festhalten, mit [purchaseId] eine bestehende ändern (FR-70, FR-73). */
 @Composable
 fun PurchaseEditorScreen(navigator: QuittNavigator, purchaseId: PurchaseId?) {
     val context = LocalContext.current.applicationContext
@@ -41,8 +42,8 @@ fun PurchaseEditorScreen(navigator: QuittNavigator, purchaseId: PurchaseId?) {
             PurchaseEditorStatus.SAVED -> {
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 navigator.back()
+                state.collecting?.let { navigator.open(Route.PurchaseDetail(it.value)) }
             }
-            PurchaseEditorStatus.DELETED -> navigator.back()
             else -> Unit
         }
     }
@@ -64,7 +65,6 @@ fun PurchaseEditorScreen(navigator: QuittNavigator, purchaseId: PurchaseId?) {
             onChange = viewModel::change,
             onBack = leave,
             onSave = viewModel::save,
-            onDelete = viewModel::delete,
         ),
     )
     if (askDiscard) {

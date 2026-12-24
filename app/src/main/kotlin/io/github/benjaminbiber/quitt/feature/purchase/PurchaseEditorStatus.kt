@@ -1,4 +1,7 @@
 package io.github.benjaminbiber.quitt.feature.purchase
 
-/** [MISSING]: Die Anschaffung, die geändert werden soll, gibt es nicht mehr. [DELETED]: eben gelöscht. */
+/**
+ * Für Anschaffung und Position. [MISSING]: gibt es nicht mehr oder lässt sich nicht mehr ändern. [DELETED]: eben
+ * gelöscht, nur bei einer Position.
+ */
 enum class PurchaseEditorStatus { LOADING, READY, MISSING, SAVING, SAVED, DELETED }

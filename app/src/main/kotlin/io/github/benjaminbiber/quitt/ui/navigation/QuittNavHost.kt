@@ -24,6 +24,7 @@ import io.github.benjaminbiber.quitt.data.model.EntryId
 import io.github.benjaminbiber.quitt.data.model.LoanId
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.model.PurchaseId
+import io.github.benjaminbiber.quitt.data.model.PurchaseItemId
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
 import io.github.benjaminbiber.quitt.feature.backup.BackupScreen
 import io.github.benjaminbiber.quitt.feature.entry.EntryEditorScreen
@@ -32,7 +33,9 @@ import io.github.benjaminbiber.quitt.feature.loan.LoanEditorScreen
 import io.github.benjaminbiber.quitt.feature.overview.OverviewScreen
 import io.github.benjaminbiber.quitt.feature.person.PersonDetailScreen
 import io.github.benjaminbiber.quitt.feature.picker.PersonPickerScreen
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseDetailScreen
 import io.github.benjaminbiber.quitt.feature.purchase.PurchaseEditorScreen
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseItemEditorScreen
 import io.github.benjaminbiber.quitt.feature.purchase.PurchasesScreen
 import io.github.benjaminbiber.quitt.feature.remind.PaymentDetailsScreen
 import io.github.benjaminbiber.quitt.feature.remind.RemindScreen
@@ -84,6 +87,18 @@ fun QuittNavHost(navController: NavHostController, modifier: Modifier = Modifier
         composable<Route.PurchaseEditor> {
             val route = it.toRoute<Route.PurchaseEditor>()
             PurchaseEditorScreen(navigatorFor(navController, it), route.purchaseId?.let(::PurchaseId))
+        }
+        composable<Route.PurchaseDetail> {
+            val route = it.toRoute<Route.PurchaseDetail>()
+            PurchaseDetailScreen(navigatorFor(navController, it), PurchaseId(route.purchaseId))
+        }
+        composable<Route.PurchaseItemEditor> {
+            val route = it.toRoute<Route.PurchaseItemEditor>()
+            PurchaseItemEditorScreen(
+                navigator = navigatorFor(navController, it),
+                purchaseId = PurchaseId(route.purchaseId),
+                itemId = route.itemId?.let(::PurchaseItemId),
+            )
         }
         composable<Route.StandingOrderEditor> {
             val route = it.toRoute<Route.StandingOrderEditor>()

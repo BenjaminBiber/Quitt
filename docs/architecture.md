@@ -22,7 +22,7 @@ core/…core/insights     InsightsCalculator, InsightsPeriod, InsightsEntry, Ins
 core/…core/search        SearchMatch (Suche im Picker)
 core/…core/loan         LoanDirection, LoanPeriod, LoanTerm, LoanStatus, Elapsed
 core/…core/image        ImageSize, ImageScale (Fotos verkleinern)
-app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, Loan, NewLoan, Purchase, NewPurchase, IDs
+app/…data/model         Person, PersonBalance, Entry, NewEntry, StandingOrder, Loan, NewLoan, Purchase, NewPurchase, PurchaseItem, NewPurchaseItem, IDs
 app/…data/db            QuittDatabase, Entities, DAOs, Converters
 app/…data/repo          Repository-Interfaces und Room-Umsetzung
 app/…data/settings      SettingsRepository (DataStore)
@@ -144,7 +144,7 @@ object ImageScale {
 ## Daten (`:app`)
 
 ```kotlin
-@JvmInline value class PersonId(val value: Long)          // ebenso EntryId, StandingOrderId, LoanId, PurchaseId
+@JvmInline value class PersonId(val value: Long)          // ebenso EntryId, StandingOrderId, LoanId, PurchaseId, PurchaseItemId
 
 data class Person(val id: PersonId, val name: String, val contactLookupKey: String?, val photoUri: String?,
     val phone: String?, val archived: Boolean, val createdAt: Instant,
@@ -175,11 +175,18 @@ data class Loan(val id: LoanId, val personId: PersonId, val direction: LoanDirec
 data class NewLoan(/* wie Loan, ohne id, returnedOn und createdAt */)
 
 data class PurchaseShare(val personName: String, val amount: Money)
-data class Purchase(val id: PurchaseId, val amount: Money, val title: String, val category: Category,
-    val date: LocalDate, val createdAt: Instant, val shares: List<PurchaseShare>) {   // shares: aus den Buchungen
+data class PurchaseItem(val id: PurchaseItemId, val amount: Money, val title: String, val date: LocalDate,
+    val createdAt: Instant)
+data class NewPurchaseItem(/* wie PurchaseItem, ohne id und createdAt */)
+data class Purchase(val id: PurchaseId, val ownAmount: Money, val title: String, val category: Category,
+    val date: LocalDate, val createdAt: Instant, val shares: List<PurchaseShare>,    // shares: aus den Buchungen
+    val items: List<PurchaseItem>) {                       // älteste zuerst
+    val amount: Money                                      // ownAmount + Summe der items
+    val positionCount: Int
+    val canDistribute: Boolean                             // offen und mit Betrag
     val isDistributed: Boolean                             // es gibt mindestens eine Buchung dazu
 }
-data class NewPurchase(/* wie Purchase, ohne id, createdAt und shares */)
+data class NewPurchase(/* wie Purchase, ohne id, createdAt, shares und items; amount wird ownAmount */)
 
 interface PersonRepository {
     fun observeAll(includeArchived: Boolean = false): Flow<List<PersonBalance>>
@@ -229,11 +236,15 @@ interface PurchaseRepository {                                         // aufget
     suspend fun get(id: PurchaseId): Purchase?
     suspend fun add(purchase: NewPurchase): PurchaseId
     suspend fun update(purchase: Purchase)                             // ändert keine Buchungen
-    suspend fun delete(id: PurchaseId)                                 // Buchungen bleiben
+    suspend fun delete(id: PurchaseId)                                 // Buchungen bleiben, Positionen gehen mit
+    // false: aufgeteilt oder nicht mehr da, dann ändert sich nichts
+    suspend fun addItem(id: PurchaseId, item: NewPurchaseItem): Boolean
+    suspend fun updateItem(id: PurchaseItemId, item: NewPurchaseItem): Boolean
+    suspend fun deleteItem(id: PurchaseItemId): Boolean
 }
 ```
 
-### Tabellen (Room, Version 4, Schema exportiert nach `app/schemas`)
+### Tabellen (Room, Version 5, Schema exportiert nach `app/schemas`)
 
 | Tabelle | Spalten | Schlüssel |
 |---|---|---|
@@ -241,11 +252,12 @@ interface PurchaseRepository {                                         // aufget
 | `entries` | id, personId, kind, amountCents, title, category, dateEpochDay, splitGroupId?, splitTotalCents?, splitPartyCount?, standingOrderId?, occurrenceEpochDay?, createdAt, purchaseId? (seit 4) | FK person CASCADE, FK standingOrder SET NULL, FK purchase SET NULL, INDEX(purchaseId), INDEX(personId, dateEpochDay), UNIQUE(standingOrderId, occurrenceEpochDay) |
 | `standing_orders` | id, personId, amountCents, title, category, frequency, interval, startEpochDay, endKind, endEpochDay?, endCount?, mode, paused, processedUntilEpochDay?, createdAt | FK person CASCADE |
 | `loans` (seit 3) | id, personId, direction, title, reason, photoUri?, lentEpochDay, dueEpochDay?, returnedEpochDay?, createdAt | FK person CASCADE, INDEX(personId), INDEX(returnedEpochDay) |
-| `purchases` (seit 4) | id, amountCents, title, category, dateEpochDay, createdAt | |
+| `purchases` (seit 4) | id, amountCents (ohne Positionen), title, category, dateEpochDay, createdAt | |
+| `purchase_items` (seit 5) | id, purchaseId, amountCents, title, dateEpochDay, createdAt | FK purchase CASCADE, INDEX(purchaseId) |
 
 Enums stehen als Name in der Datenbank. Der Saldo wird immer aus den Buchungen berechnet und nirgends gespeichert. Ebenso berechnet ist, ob eine Anschaffung aufgeteilt ist: Das ist sie, solange eine Buchung auf sie verweist. Deshalb ist sie nach dem Löschen der letzten Buchung von selbst wieder offen.
 
-„Aufteilen“ öffnet `EntryEditor(purchaseId)`. Der Editor übernimmt Betrag, Titel, Kategorie und Datum, lässt den Betrag fest und schreibt `purchaseId` in jede Buchung. Vor dem Speichern prüft er noch einmal, ob die Anschaffung offen ist.
+„Aufteilen“ öffnet `EntryEditor(purchaseId)`. Der Editor übernimmt Betrag (samt Positionen), Titel, Kategorie und Datum, lässt den Betrag fest und schreibt `purchaseId` in jede Buchung. Vor dem Speichern prüft er noch einmal, ob die Anschaffung offen ist.
 
 `photoUri` zeigt auf eine Kopie unter `files/contact-photos`, benannt nach dem Hash des Bildes (`ContactPhotos`, `FileContactPhotos`). Angelegt wird sie beim Verknüpfen und beim Auffrischen, gelöscht mit der Person oder beim nächsten Start. Die Sicherung enthält nur die Adresse, nicht das Bild; auf einem neuen Handy holt das Auffrischen das Foto aus dem Kontakt.
 
@@ -287,7 +299,7 @@ class BackupService {
 }
 ```
 
-Format: `{"format":"quitt-backup","version":3,"createdAt":…,"persons":[…],"entries":[…],"standingOrders":[…],"loans":[…],"purchases":[…]}`, Beträge in Cent, Daten nach ISO, IDs wie in der Datenbank. `loans` kam mit Version 2, das Foto steht als Base64 im Feld `photo`; eine Datei der Version 1 hat keine `loans` und bleibt lesbar. `purchases` und `purchaseId` an den Buchungen kamen mit Version 3. Höchstens `BackupDocuments.MAX_BYTES` (50 MB): Größer schreibt `export` nicht, weil `read` sie ablehnen würde. Beim Wiederherstellen landen die Fotos vor der Transaktion im Speicher. Einstellungen und Zahlungsdaten fehlen bewusst. `BackupCodec` überliest unbekannte Felder und lehnt höhere Versionen ab, `BackupValidator` prüft Verweise, doppelte IDs und Wertebereiche. Bekommt eine Tabelle eine neue Spalte, gehört sie auch in `BackupFile`, mit Standardwert für ältere Dateien.
+Format: `{"format":"quitt-backup","version":3,"createdAt":…,"persons":[…],"entries":[…],"standingOrders":[…],"loans":[…],"purchases":[…]}`, Beträge in Cent, Daten nach ISO, IDs wie in der Datenbank. `loans` kam mit Version 2, das Foto steht als Base64 im Feld `photo`; eine Datei der Version 1 hat keine `loans` und bleibt lesbar. `purchases` und `purchaseId` an den Buchungen kamen mit Version 3; jede Anschaffung führt ihre Positionen in `items`. Höchstens `BackupDocuments.MAX_BYTES` (50 MB): Größer schreibt `export` nicht, weil `read` sie ablehnen würde. Beim Wiederherstellen landen die Fotos vor der Transaktion im Speicher. Einstellungen und Zahlungsdaten fehlen bewusst. `BackupCodec` überliest unbekannte Felder und lehnt höhere Versionen ab, `BackupValidator` prüft Verweise, doppelte IDs und Wertebereiche. Bekommt eine Tabelle eine neue Spalte, gehört sie auch in `BackupFile`, mit Standardwert für ältere Dateien.
 
 ### Einstellungen (DataStore)
 
@@ -329,7 +341,7 @@ Zeit kommt immer aus einer injizierten `java.time.Clock`, nie aus `LocalDate.now
 
 ### Beispieldaten
 
-In der Debug-App füllt fünfmaliges Tippen auf die Version (Einstellungen → Über Quitt) eine leere App mit den erfundenen Daten der Bildvorlage, dazu Ausgeliehenem ohne Fotos und zwei offenen Anschaffungen. `SettingsScreen` bekommt dafür ein `Optional<DemoDataLoader>`. Die Umsetzung `DemoData` liegt in `app/src/debug`; im Release bleibt das Optional leer und das Tippen ohne Wirkung.
+In der Debug-App füllt fünfmaliges Tippen auf die Version (Einstellungen → Über Quitt) eine leere App mit den erfundenen Daten der Bildvorlage, dazu Ausgeliehenem ohne Fotos und drei offenen Anschaffungen. `SettingsScreen` bekommt dafür ein `Optional<DemoDataLoader>`. Die Umsetzung `DemoData` liegt in `app/src/debug`; im Release bleibt das Optional leer und das Tippen ohne Wirkung.
 
 Tests holen sich die Datenbank über `inMemoryDatabase()` aus `app/src/test/…/data/TestDatabase.kt` und die erfundenen Daten der Bildvorlage über `Fixtures` (heute = 16.12.2026).
 
@@ -355,6 +367,7 @@ Das Widget zeigt höchstens fünf Personen; bei wenig Höhe oder großer Schrift
 // Seiten:  PersonDetail(personId), EntryEditor(personId? = null, entryId? = null, purchaseId? = null),
 //          StandingOrderEditor(orderId? = null, personId? = null), PersonPicker(multiple = true),
 //          LoanEditor(personId? = null, loanId? = null), PurchaseEditor(purchaseId? = null),
+//          PurchaseDetail(purchaseId), PurchaseItemEditor(purchaseId, itemId? = null),
 //          Settle(personId), Remind(personId), PaymentDetailsEditor, SettingsPage, BackupPage
 
 interface QuittNavigator {
@@ -378,7 +391,7 @@ Jede Seite ist `@Composable fun <Name>Screen(navigator: QuittNavigator, …Argum
 | Settle | `feature/settle` | Quitt machen |
 | StandingOrders, StandingOrderEditor | `feature/standing` | Daueraufträge |
 | LoanEditor | `feature/loan` | Ausgeliehen |
-| Purchases, PurchaseEditor | `feature/purchase` | Anschaffungen |
+| Purchases, PurchaseDetail, PurchaseEditor, PurchaseItemEditor | `feature/purchase` | Anschaffungen |
 | Remind, PaymentDetailsEditor | `feature/remind` | Erinnern |
 | Insights | `feature/insights` | Auswertung |
 | SettingsPage | `feature/settings` | Einstellungen |
@@ -439,7 +452,7 @@ object LoanText {
 - Texte liegen je Bereich in einer eigenen Datei: `res/values/strings_<bereich>.xml`, Schlüssel mit Präfix `<bereich>_`.
 - Ausnahme: Die Sätze der Erinnerung stehen in `:core` (`ReminderText`), weil sie eine Nachricht an andere sind und dort ohne Android getestet werden.
 - Hilt-Module liegen im Paket ihres Bereichs, kein gemeinsames Sammelmodul. `DatabaseModule` steht für sich, damit Tests nur die Datenbank austauschen können.
-- Das Datenbankschema Version 1 ist mit 0.1.0 ausgeliefert, Version 2 kommt mit 0.1.2, Version 3 (Ausgeliehenes) mit 0.2.0, Version 4 (Anschaffungen) mit der nächsten Version. Jede Änderung braucht eine neue Version samt Migration und Migrationstest (`QuittDatabaseMigrationTest`).
+- Das Datenbankschema Version 1 ist mit 0.1.0 ausgeliefert, Version 2 kommt mit 0.1.2, Version 3 (Ausgeliehenes) mit 0.2.0, Version 4 (Anschaffungen) und 5 (ihre Positionen) mit der nächsten Version. Jede Änderung braucht eine neue Version samt Migration und Migrationstest (`QuittDatabaseMigrationTest`).
 
 ## Tests
 

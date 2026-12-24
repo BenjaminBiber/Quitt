@@ -14,4 +14,5 @@ data class BackupPurchase(
     val category: Category,
     @Serializable(with = LocalDateSerializer::class) val date: LocalDate,
     @Serializable(with = InstantSerializer::class) val createdAt: Instant,
+    val items: List<BackupPurchaseItem> = emptyList(),
 )

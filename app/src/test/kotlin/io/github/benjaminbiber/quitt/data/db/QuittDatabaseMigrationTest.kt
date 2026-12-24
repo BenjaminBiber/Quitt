@@ -151,6 +151,28 @@ class QuittDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun `Version 4 behält Anschaffungen und bekommt eine leere Tabelle für Positionen`() = runTest {
+        createVersion(4) { db ->
+            db.execSQL(
+                "INSERT INTO purchases (id, amountCents, title, category, dateEpochDay, createdAt) " +
+                    "VALUES (2, 9000, 'Drucker', 'HOME', 20803, 1000)",
+            )
+        }
+
+        val db = Room.databaseBuilder(context, QuittDatabase::class.java, NAME).build()
+        try {
+            assertThat(db.backupDao().purchases())
+                .containsExactly(PurchaseEntity(2, 9000, "Drucker", Category.HOME, 20803, 1000))
+            assertThat(db.backupDao().purchaseItems()).isEmpty()
+            db.purchaseDao().insertItem(PurchaseItemEntity(1, 2, 800, "Papier", 20803, 1000))
+            db.purchaseDao().deleteById(2)
+            assertThat(db.backupDao().purchaseItems()).isEmpty()
+        } finally {
+            db.close()
+        }
+    }
+
     private companion object {
         const val NAME = "migration.db"
     }

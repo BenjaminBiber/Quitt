@@ -60,4 +60,17 @@ class PurchasesContentTest {
         compose.onNodeWithText("${Money(62_40).format()}, mit Lena und Jonas").assertIsDisplayed()
         compose.onNodeWithContentDescription("Raclette-Abend aufteilen").assertDoesNotExist()
     }
+
+    @Test
+    fun `gesammelte Positionen zählen zusammen, ohne Betrag gibt es nichts aufzuteilen`() {
+        val purchases = listOf(PurchaseSamples.collecting, PurchaseSamples.empty)
+        val state = PurchasesViewModel.buildState(purchases, PurchaseSamples.list.today) as PurchasesState.Content
+        assertThat(state.openTotal).isEqualTo(Money(62_40))
+
+        show(state)
+
+        compose.onNodeWithText("${Money(62_40).format()}, 3 Positionen").assertIsDisplayed()
+        compose.onNodeWithText("noch keine Positionen").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Sommerfest aufteilen").assertDoesNotExist()
+    }
 }

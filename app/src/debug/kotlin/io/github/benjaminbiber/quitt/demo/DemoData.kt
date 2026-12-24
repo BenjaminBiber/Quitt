@@ -13,6 +13,7 @@ import io.github.benjaminbiber.quitt.data.model.BookingMode
 import io.github.benjaminbiber.quitt.data.model.NewEntry
 import io.github.benjaminbiber.quitt.data.model.NewLoan
 import io.github.benjaminbiber.quitt.data.model.NewPurchase
+import io.github.benjaminbiber.quitt.data.model.NewPurchaseItem
 import io.github.benjaminbiber.quitt.data.model.NewStandingOrder
 import io.github.benjaminbiber.quitt.data.model.PersonId
 import io.github.benjaminbiber.quitt.data.model.SplitInfo
@@ -31,7 +32,7 @@ import kotlinx.coroutines.flow.first
 /**
  * Personen und Beträge der Bildvorlage, alle erfunden: Lena 96,40 €, Jonas 91,30 €, Tom −39,50 €, Anna ist quitt.
  * Dazu Ausgeliehenes ohne Fotos: Lena hat die Bohrmaschine, das Zelt ist überfällig, Toms Buch habe ich,
- * und zwei Anschaffungen, die noch niemand mitträgt.
+ * und drei Anschaffungen, die noch niemand mitträgt.
  * Die Daten richten sich nach heute. Gibt es schon jemanden oder eine Anschaffung in der App, ändert sich nichts.
  */
 class DemoData @Inject constructor(
@@ -92,6 +93,9 @@ class DemoData @Inject constructor(
         loans.markReturned(returned, today.minusDays(33))
         purchases.add(NewPurchase(Money.of(129), "Drucker", Category.HOME, today.minusDays(1)))
         purchases.add(NewPurchase(Money.of(34, 90), "Grillkohle", Category.GROCERIES, today.minusDays(6)))
+        val raclette = purchases.add(NewPurchase(Money.ZERO, "Raclette-Abend", Category.FOOD, today))
+        purchases.addItem(raclette, NewPurchaseItem(Money.of(28, 50), "Käse", today.minusDays(2)))
+        purchases.addItem(raclette, NewPurchaseItem(Money.of(19, 70), "Getränke", today))
         // Bucht Handyvertrag und Netflix, „Sprit zur Arbeit“ wartet auf eine Antwort.
         processor.run()
         return context.getString(R.string.demo_loaded)

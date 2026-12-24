@@ -78,7 +78,7 @@ class DemoDataTest {
         val open = RoomLoanRepository(db, Fixtures.clock).observeOpen().first()
         assertThat(open.map { it.title }).containsExactly("Zelt", "Roman", "Bohrmaschine")
         val purchases = RoomPurchaseRepository(db, Fixtures.clock).observeAll().first()
-        assertThat(purchases.map { it.title }).containsExactly("Drucker", "Grillkohle")
+        assertThat(purchases.map { it.title }).containsExactly("Raclette-Abend", "Drucker", "Grillkohle")
     }
 
     @Test

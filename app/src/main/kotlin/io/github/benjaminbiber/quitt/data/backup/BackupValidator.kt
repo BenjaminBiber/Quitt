@@ -40,6 +40,7 @@ internal object BackupValidator {
         file.entries.isUnique { it.id } &&
         file.loans.isUnique { it.id } &&
         file.purchases.isUnique { it.id } &&
+        file.purchases.flatMap { it.items }.isUnique { it.id } &&
         file.entries.isUnique { entry ->
             // Ein Termin eines Dauerauftrags ist höchstens einmal gebucht.
             entry.standingOrderId?.let { order -> entry.occurrenceDate?.let { order to it } }
@@ -71,7 +72,8 @@ internal object BackupValidator {
     private fun isValid(purchase: BackupPurchase): Boolean = purchase.id in ids &&
         isValid(purchase.amountCents) &&
         isValid(purchase.date) &&
-        isValid(purchase.createdAt)
+        isValid(purchase.createdAt) &&
+        purchase.items.all { it.id in ids && isValid(it.amountCents) && isValid(it.date) && isValid(it.createdAt) }
 
     private fun isBase64(text: String): Boolean = try {
         Base64.getDecoder().decode(text).isNotEmpty()

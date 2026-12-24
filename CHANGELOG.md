@@ -6,6 +6,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Neu
 - Du hast etwas besorgt und weißt noch nicht, wer mitzahlt? Im neuen Reiter „Anschaffungen“ hältst du es mit Betrag, Titel, Kategorie und Datum fest. Später tippst du auf „Aufteilen“ und wählst die Personen, gleichmäßig, nach Anteilen oder mit festen Beträgen. Bis dahin zählt es in keinem Saldo mit. Löschst du die Buchungen wieder, ist die Anschaffung erneut offen.
+- Kommt für eine Anschaffung mehr zusammen, sammelst du es als Positionen: „Raclette-Abend“ nur mit Titel anlegen, dann über Tage Käse, Getränke und alles Weitere hinzufügen. Aufgeteilt wird die Summe. Danach zeigt die Seite, wer wie viel zahlt, und bei jeder Person steht ihr Anteil als „Raclette-Abend“.
 - Die Sicherung enthält auch die Anschaffungen. Ältere Versionen von Quitt können solche Sicherungen nicht einlesen.
 - Zahlt jemand für andere mit, buchst du das jetzt in einem Schritt: beim Quitt machen „Auch für andere“ antippen und auswählen, für wen. Für jede Person gilt der ganze offene Betrag oder nur ein Teil. Bei ihr steht dann zum Beispiel „Bar über Lena“.
 

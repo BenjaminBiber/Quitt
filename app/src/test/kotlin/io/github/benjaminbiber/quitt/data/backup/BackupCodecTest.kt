@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.backup
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.entry
+import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.item
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.loan
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.order
 import io.github.benjaminbiber.quitt.data.backup.BackupTestData.Companion.person
@@ -93,6 +94,14 @@ class BackupCodecTest {
             "Foto kein Base64" to backup(loans = listOf(loan(photo = "kein Foto!"))),
             "Buchung ohne Anschaffung" to backup(entries = listOf(entry().copy(purchaseId = 9))),
             "doppelte Anschaffung" to backup(purchases = listOf(purchase(), purchase())),
+            "doppelte Position" to backup(
+                purchases = listOf(
+                    purchase().copy(items = listOf(item())),
+                    purchase(id = 2).copy(items = listOf(item())),
+                ),
+            ),
+            "Position zu teuer" to
+                backup(purchases = listOf(purchase().copy(items = listOf(item(cents = Long.MAX_VALUE))))),
             "Anschaffung zu teuer" to backup(purchases = listOf(purchase(cents = Long.MAX_VALUE))),
             "Leihe im Jahr 0" to backup(loans = listOf(loan(lentOn = LocalDate.of(0, 1, 1)))),
         ).forEach { (name, file) ->

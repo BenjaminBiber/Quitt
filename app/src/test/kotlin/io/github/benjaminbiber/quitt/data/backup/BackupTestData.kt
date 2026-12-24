@@ -15,6 +15,7 @@ import io.github.benjaminbiber.quitt.data.db.QuittDatabase
 import io.github.benjaminbiber.quitt.data.model.BookingMode
 import io.github.benjaminbiber.quitt.data.model.NewLoan
 import io.github.benjaminbiber.quitt.data.model.NewPurchase
+import io.github.benjaminbiber.quitt.data.model.NewPurchaseItem
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
 import io.github.benjaminbiber.quitt.data.repo.RoomLoanRepository
 import io.github.benjaminbiber.quitt.data.repo.RoomPurchaseRepository
@@ -49,7 +50,7 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
     /** Alle Zeilen aller Tabellen, zum Vergleichen. */
     suspend fun rows(): List<Any> = db.backupDao().run {
         persons() + entries() + standingOrders() + loans() +
-            purchases()
+            purchases() + purchaseItems()
     }
 
     /**
@@ -77,6 +78,8 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
         loans.add(NewLoan(people.tom, LoanDirection.BORROWED, "", "Umzug", photo, day, null))
         purchases.add(NewPurchase(Money(129_00), "Drucker", Category.HOME, day))
         val shared = purchases.add(NewPurchase(Money(40_00), "Grillkohle", Category.GROCERIES, day))
+        purchases.addItem(shared, NewPurchaseItem(Money(6_50), "Anzünder", day))
+        purchases.addItem(shared, NewPurchaseItem(Money(3_50), "Grillzange", day.plusDays(1)))
         val share = Fixtures.entry(people.lena, 20_00, "Grillkohle", Category.GROCERIES, day)
         data.entries.add(listOf(share.copy(purchaseId = shared)))
         return fuel
@@ -105,6 +108,8 @@ class BackupTestData(val db: QuittDatabase, private val folder: File, clock: Clo
 
         fun purchase(id: Long = 1, cents: Long = 129_00, date: LocalDate = day) =
             BackupPurchase(id, cents, "Drucker", Category.HOME, date, now)
+
+        fun item(id: Long = 1, cents: Long = 3_50) = BackupPurchaseItem(id, cents, "Papier", day, now)
 
         fun person(id: Long = 1, lookupKey: String? = null) =
             BackupPerson(id, "Lena Maurer", contactLookupKey = lookupKey, createdAt = now)

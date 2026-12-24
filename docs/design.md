@@ -44,7 +44,7 @@ Abweichung von der Bildvorlage: Auf der Seite einer Person steht das Bild links,
 
 Ausgeliehenes (nicht in der Bildvorlage): Das Bild einer Sache ist eckig mit Ecken 12 (`LoanThumbnail`), damit es sich von den runden Personen abhebt; ohne Foto steht dort eine Kiste. Neben „Anschreiben“ steht unten rechts „Verleihen“ in `surfaceContainerHigh`, also zurückhaltender als der Hauptknopf. Überfälliges steht in der Fehlerfarbe, das Wort „überfällig“ sagt es auch ohne Farbe.
 
-Anschaffungen (nicht in der Bildvorlage): Die Summe und die Beträge stehen in `onSurfaceVariant`, nicht in Quittengelb, denn das Geld schuldet noch niemand. „Aufteilen“ steht als Textknopf rechts in der Zeile, ab 150 % Schriftgröße darunter.
+Anschaffungen (nicht in der Bildvorlage): Die Summe und die Beträge stehen in `onSurfaceVariant`, nicht in Quittengelb, denn das Geld schuldet noch niemand. „Aufteilen“ steht als Textknopf rechts in der Zeile, ab 150 % Schriftgröße darunter. Auf der Seite einer Anschaffung stehen unten „Position“ und daneben „Aufteilen“ als Hauptknopf; ohne Betrag ist „Position“ der Hauptknopf. Ab 150 % Schriftgröße stehen die Knöpfe untereinander und der Titel über der Summe statt in der Kopfzeile.
 
 ## Die Waage
 
@@ -77,7 +77,7 @@ Du-Form, kurz, freundlich, nie mahnend. Knöpfe sagen, was passiert: „Anschrei
 | Übersicht, Saldo positiv / negativ / null | Unterm Strich bekommst du / Unterm Strich schuldest du / Alles im Lot |
 | Übersicht leer | Noch nichts angeschrieben. Wer hat zuletzt für wen bezahlt? |
 | Daueraufträge leer | Geteiltes Abo, Garage, Vereinsbeitrag: Was regelmäßig anfällt, bucht Quitt von selbst. |
-| Anschaffungen leer | Drucker, Grillkohle, Geschenk: Halt fest, was du bezahlt hast. Auf wen du es aufteilst, entscheidest du später. |
+| Anschaffungen leer | Drucker, Grillkohle, Raclette-Abend: Halt fest, was du bezahlt hast. Auf wen du es aufteilst, entscheidest du später. |
 | Ausgeglichen | Lena und du seid wieder im Lot. |
 | Ausgeliehen, Zeile | verliehen seit 3 Wochen, bis 30. Dez. / bei Lena Maurer seit gestern / 2 Tage überfällig |
 | Verleihen ohne Titel und Foto | Ein Titel oder ein Foto genügt. |

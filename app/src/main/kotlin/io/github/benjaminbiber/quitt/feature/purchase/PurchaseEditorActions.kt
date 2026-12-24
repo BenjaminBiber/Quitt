@@ -5,5 +5,4 @@ class PurchaseEditorActions(
     val onChange: (PurchaseDraft.() -> PurchaseDraft) -> Unit = {},
     val onBack: () -> Unit = {},
     val onSave: () -> Unit = {},
-    val onDelete: () -> Unit = {},
 )

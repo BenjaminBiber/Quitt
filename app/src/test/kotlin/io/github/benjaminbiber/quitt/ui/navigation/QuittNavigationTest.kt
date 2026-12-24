@@ -89,7 +89,9 @@ class QuittNavigationTest {
             Route.LoanEditor() to "Verleihen",
             Route.LoanEditor(personId = 1, loanId = 2) to "Ausgeliehen",
             Route.PurchaseEditor() to "Neue Anschaffung",
-            Route.PurchaseEditor(purchaseId = 2) to "Anschaffung",
+            Route.PurchaseEditor(purchaseId = 2) to "Anschaffung ändern",
+            Route.PurchaseItemEditor(purchaseId = 2) to "Neue Position",
+            Route.PurchaseItemEditor(purchaseId = 2, itemId = 3) to "Position ändern",
             Route.EntryEditor(purchaseId = 2) to "Aufteilen",
             Route.BackupPage to "Sicherung",
         )

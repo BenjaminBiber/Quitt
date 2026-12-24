@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -30,7 +31,8 @@ import io.github.benjaminbiber.quitt.ui.format.relativeDate
 import java.time.LocalDate
 
 /**
- * Anschaffung in der Liste: Kategorie, Titel, Betrag und Datum, bei einer aufgeteilten dazu die Personen.
+ * Anschaffung in der Liste: Kategorie, Titel, Betrag und Datum oder Zahl der Positionen, bei einer
+ * aufgeteilten die Personen.
  * [onDistribute] blendet „Aufteilen“ ein, neben der Fläche zum Antippen, bei großer Schrift darunter.
  */
 @Composable
@@ -87,12 +89,16 @@ private fun Summary(purchase: Purchase, today: LocalDate, onClick: () -> Unit, m
     }
 }
 
-/** „129,00 €, gestern“ oder „62,40 €, mit Lena und Jonas“. */
+/** „129,00 €, gestern“, „62,40 €, 3 Positionen“ oder „62,40 €, mit Lena und Jonas“. */
 @Composable
 private fun purchaseLine(purchase: Purchase, today: LocalDate): String {
     val names = purchase.shares.map { it.personName.trim().substringBefore(' ') }
     val detail = when (names.size) {
-        0 -> relativeDate(purchase.date, today)
+        0 -> when {
+            purchase.positionCount == 0 -> return stringResource(R.string.purchase_no_positions)
+            purchase.items.isEmpty() -> relativeDate(purchase.date, today)
+            else -> pluralStringResource(R.plurals.purchase_positions, purchase.positionCount, purchase.positionCount)
+        }
         1 -> stringResource(R.string.purchase_shared_with, names.single())
         else -> stringResource(
             R.string.purchase_shared_with_many,
