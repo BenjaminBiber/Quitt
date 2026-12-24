@@ -29,41 +29,50 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.feature.person.isLargeFont
+import io.github.benjaminbiber.quitt.feature.standing.RecurrenceInput
 import io.github.benjaminbiber.quitt.ui.components.DateDialog
 import io.github.benjaminbiber.quitt.ui.format.recurrenceText
 import io.github.benjaminbiber.quitt.ui.format.relativeDate
 import io.github.benjaminbiber.quitt.ui.theme.balanceColors
+import java.time.LocalDate
 import java.util.Locale
 
 /**
  * Titel, Datum und „Wiederholen“, je ein Drittel breit, bei großer Schrift untereinander.
  * Bewusst ohne Fläche, damit sie sich von den Kategorien abheben.
- * Antippen des Titels ruft [onEditTitle], das Textfeld dazu ist [TitleField].
+ * Antippen des Titels ruft [onEditTitle], das Textfeld dazu ist [TitleField]. Ohne [onRepeat] fehlt „Wiederholen“.
  */
 @Composable
-internal fun DetailChips(state: EntryEditorState, actions: EntryEditorActions, onEditTitle: () -> Unit) {
-    val draft = state.draft
+internal fun DetailChips(
+    title: String,
+    date: LocalDate,
+    today: LocalDate,
+    onEditTitle: () -> Unit,
+    onDate: (LocalDate) -> Unit,
+    repeat: RecurrenceInput? = null,
+    onRepeat: (() -> Unit)? = null,
+) {
     var pickDate by rememberSaveable { mutableStateOf(false) }
     DetailRow { modifier ->
         DetailButton(
-            text = draft.title.trim().ifEmpty { stringResource(R.string.entry_name) },
-            selected = draft.title.isNotBlank(),
+            text = title.trim().ifEmpty { stringResource(R.string.entry_name) },
+            selected = title.isNotBlank(),
             onClick = onEditTitle,
             icon = Icons.Rounded.Edit,
             modifier = modifier,
         )
         DetailButton(
-            text = relativeDate(draft.date, state.today).replaceFirstChar { it.titlecase(Locale.GERMANY) },
-            selected = draft.date != state.today,
+            text = relativeDate(date, today).replaceFirstChar { it.titlecase(Locale.GERMANY) },
+            selected = date != today,
             onClick = { pickDate = true },
             icon = Icons.Rounded.CalendarToday,
             modifier = modifier,
         )
-        actions.onRepeat?.let { onRepeat ->
-            val rhythm = draft.repeatInput?.recurrence
+        if (onRepeat != null) {
+            val rhythm = repeat?.recurrence
             DetailButton(
                 text = if (rhythm == null) stringResource(R.string.entry_repeat) else recurrenceText(rhythm),
-                selected = draft.repeat != null,
+                selected = repeat != null,
                 onClick = onRepeat,
                 icon = Icons.Rounded.Autorenew,
                 modifier = modifier,
@@ -72,10 +81,10 @@ internal fun DetailChips(state: EntryEditorState, actions: EntryEditorActions, o
     }
     if (pickDate) {
         DateDialog(
-            date = draft.date,
+            date = date,
             onDate = {
                 pickDate = false
-                actions.onChange { copy(date = it) }
+                onDate(it)
             },
             onDismiss = { pickDate = false },
         )

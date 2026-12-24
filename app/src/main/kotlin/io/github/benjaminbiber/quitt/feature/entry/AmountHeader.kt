@@ -46,25 +46,31 @@ internal fun AmountHeader(
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (LocalNumberPad.current == NumberPad.ANDROID) {
-            Box {
-                TypedAmount(state)
-                AmountKeyboard(state.draft.amount, onAmount, Modifier.matchParentSize())
-            }
-        } else {
-            val focus = LocalFocusManager.current
-            // Antippen holt den Ziffernblock zurück, wenn gerade der Titel getippt wird.
-            val closeTitle = Modifier
-                .clickable(remember { MutableInteractionSource() }, indication = null) { focus.clearFocus() }
-            TypedAmount(state, closeTitle)
-        }
+        // Beim Aufteilen einer Anschaffung steht der Betrag fest.
+        if (state.distributing) TypedAmount(state.draft.amount) else AmountInputField(state.draft.amount, onAmount)
         if (state.editing) EditSummary(state) else SplitLine(state, onSplit)
     }
 }
 
+/** Großer Betrag, getippt mit dem Ziffernblock der Seite oder der Tastatur von Android. */
 @Composable
-private fun TypedAmount(state: EntryEditorState, modifier: Modifier = Modifier) {
-    val amount = state.draft.amount
+internal fun AmountInputField(amount: AmountInput, onAmount: (AmountInput) -> Unit) {
+    if (LocalNumberPad.current == NumberPad.ANDROID) {
+        Box {
+            TypedAmount(amount)
+            AmountKeyboard(amount, onAmount, Modifier.matchParentSize())
+        }
+    } else {
+        val focus = LocalFocusManager.current
+        // Antippen holt den Ziffernblock zurück, wenn gerade der Titel getippt wird.
+        val closeTitle = Modifier
+            .clickable(remember { MutableInteractionSource() }, indication = null) { focus.clearFocus() }
+        TypedAmount(amount, closeTitle)
+    }
+}
+
+@Composable
+private fun TypedAmount(amount: AmountInput, modifier: Modifier = Modifier) {
     val spoken = spokenAmount(amount.money, signed = false)
     val scheme = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.displayLarge

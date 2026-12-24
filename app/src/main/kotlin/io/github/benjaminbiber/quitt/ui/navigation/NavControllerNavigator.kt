@@ -69,4 +69,4 @@ internal fun NavController.openTab(route: Route) {
 }
 
 internal val Route.isTab: Boolean
-    get() = this == Route.Overview || this == Route.StandingOrders || this == Route.Insights
+    get() = this == Route.Overview || this == Route.Purchases || this == Route.StandingOrders || this == Route.Insights

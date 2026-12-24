@@ -59,6 +59,8 @@ class QuittNavigationTest {
     fun `Reiter wechseln und behalten ihren Zustand`() {
         startApp()
 
+        compose.onNodeWithText("Anschaffungen").performClick()
+        assertCurrent(Route.Purchases::class)
         compose.onNodeWithText("Daueraufträge").performClick()
         assertCurrent(Route.StandingOrders::class)
         compose.onNodeWithText("Auswertung").performClick()
@@ -86,6 +88,9 @@ class QuittNavigationTest {
             Route.StandingOrderEditor(orderId = 3, personId = 1) to "Dauerauftrag ändern",
             Route.LoanEditor() to "Verleihen",
             Route.LoanEditor(personId = 1, loanId = 2) to "Ausgeliehen",
+            Route.PurchaseEditor() to "Neue Anschaffung",
+            Route.PurchaseEditor(purchaseId = 2) to "Anschaffung",
+            Route.EntryEditor(purchaseId = 2) to "Aufteilen",
             Route.BackupPage to "Sicherung",
         )
         startApp()

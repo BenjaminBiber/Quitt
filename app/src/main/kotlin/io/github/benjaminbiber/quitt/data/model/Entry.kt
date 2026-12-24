@@ -18,4 +18,6 @@ data class Entry(
     val standingOrderId: StandingOrderId?,
     val occurrenceDate: LocalDate?,
     val createdAt: Instant,
+    /** Anschaffung, aus deren Aufteilung die Buchung stammt. */
+    val purchaseId: PurchaseId? = null,
 )

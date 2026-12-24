@@ -17,8 +17,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
- * Sichern, Wiederherstellen und CSV-Export (FR-52). Ausgeliehenes gehört samt Fotos dazu, Einstellungen und
- * Zahlungsdaten nicht.
+ * Sichern, Wiederherstellen und CSV-Export (FR-52). Anschaffungen und Ausgeliehenes samt Fotos gehören
+ * dazu, Einstellungen und Zahlungsdaten nicht.
  *
  * Schreiben und Ersetzen laufen zu Ende, auch wenn die Seite inzwischen zu ist: Eine halbe Datei nützt niemandem.
  */
@@ -44,6 +44,7 @@ class BackupService @Inject constructor(
                 persons = dao.persons().map { it.toBackup() },
                 entries = dao.entries().map { it.toBackup() },
                 standingOrders = dao.standingOrders().map { it.toBackup() },
+                purchases = dao.purchases().map { it.toBackup() },
             ) to dao.loans()
         }
         val withLoans = file.copy(
@@ -109,10 +110,12 @@ class BackupService @Inject constructor(
         database.withTransaction {
             dao.deleteLoans()
             dao.deleteEntries()
+            dao.deletePurchases()
             dao.deleteStandingOrders()
             dao.deletePersons()
             dao.insertPersons(file.persons.map { it.toEntity() })
             dao.insertStandingOrders(file.standingOrders.map { it.toEntity() })
+            dao.insertPurchases(file.purchases.map { it.toEntity() })
             dao.insertEntries(file.entries.map { it.toEntity() })
             dao.insertLoans(loans)
         }

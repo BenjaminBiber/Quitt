@@ -16,26 +16,37 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dagger.hilt.android.EntryPointAccessors
 import io.github.benjaminbiber.quitt.data.model.EntryId
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.model.PurchaseId
 import io.github.benjaminbiber.quitt.feature.standing.RecurrenceInput
 import io.github.benjaminbiber.quitt.ui.components.label
 import io.github.benjaminbiber.quitt.ui.navigation.QuittNavigator
 import io.github.benjaminbiber.quitt.ui.navigation.Route
 
-/** Neue Ausgabe anschreiben oder mit [entryId] eine bestehende Buchung ändern (FR-10 bis FR-13). */
+/**
+ * Neue Ausgabe anschreiben, mit [entryId] eine bestehende Buchung ändern (FR-10 bis FR-13) oder mit [purchaseId] eine
+ * Anschaffung aufteilen (FR-71).
+ */
 @Composable
-fun EntryEditorScreen(navigator: QuittNavigator, personId: PersonId?, entryId: EntryId?) {
+fun EntryEditorScreen(
+    navigator: QuittNavigator,
+    personId: PersonId?,
+    entryId: EntryId?,
+    purchaseId: PurchaseId? = null,
+) {
     val context = LocalContext.current.applicationContext
     val viewModel = viewModel {
         val deps = EntryPointAccessors.fromApplication(context, EntryEditorEntryPoint::class.java)
         EntryEditorViewModel(
             persons = deps.personRepository(),
             entries = deps.entryRepository(),
+            purchases = deps.purchaseRepository(),
             orders = deps.standingOrderRepository(),
             processor = deps.standingOrderProcessor(),
             clock = deps.clock(),
             savedState = createSavedStateHandle(),
             personId = personId,
             entryId = entryId,
+            purchaseId = purchaseId,
             categoryName = { context.getString(it.label) },
         )
     }
@@ -83,8 +94,8 @@ internal fun EntryEditorPage(viewModel: EntryEditorViewModel, navigator: QuittNa
             onBack = leave,
             onSave = viewModel::save,
             onPickPersons = { navigator.open(Route.PersonPicker(multiple = !state.draft.paidByOther)) },
-            // Beim Ändern einer Buchung gibt es nichts zu wiederholen.
-            onRepeat = if (state.editing) null else ({ showRepeat = true }),
+            // Beim Ändern einer Buchung und bei einer Anschaffung gibt es nichts zu wiederholen.
+            onRepeat = if (state.editing || state.distributing) null else ({ showRepeat = true }),
         ),
     )
     if (showRepeat && !state.editing) {

@@ -5,6 +5,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
+import io.github.benjaminbiber.quitt.data.repo.PurchaseRepository
 import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
 import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
 import java.time.Clock
@@ -19,6 +20,8 @@ interface EntryEditorEntryPoint {
     fun personRepository(): PersonRepository
 
     fun entryRepository(): EntryRepository
+
+    fun purchaseRepository(): PurchaseRepository
 
     fun standingOrderRepository(): StandingOrderRepository
 

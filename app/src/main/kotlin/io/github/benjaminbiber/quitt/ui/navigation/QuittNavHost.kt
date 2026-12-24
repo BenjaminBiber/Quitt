@@ -23,6 +23,7 @@ import androidx.navigation.toRoute
 import io.github.benjaminbiber.quitt.data.model.EntryId
 import io.github.benjaminbiber.quitt.data.model.LoanId
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.model.PurchaseId
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
 import io.github.benjaminbiber.quitt.feature.backup.BackupScreen
 import io.github.benjaminbiber.quitt.feature.entry.EntryEditorScreen
@@ -31,6 +32,8 @@ import io.github.benjaminbiber.quitt.feature.loan.LoanEditorScreen
 import io.github.benjaminbiber.quitt.feature.overview.OverviewScreen
 import io.github.benjaminbiber.quitt.feature.person.PersonDetailScreen
 import io.github.benjaminbiber.quitt.feature.picker.PersonPickerScreen
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseEditorScreen
+import io.github.benjaminbiber.quitt.feature.purchase.PurchasesScreen
 import io.github.benjaminbiber.quitt.feature.remind.PaymentDetailsScreen
 import io.github.benjaminbiber.quitt.feature.remind.RemindScreen
 import io.github.benjaminbiber.quitt.feature.settings.SettingsScreen
@@ -57,6 +60,7 @@ fun QuittNavHost(navController: NavHostController, modifier: Modifier = Modifier
         popExitTransition = { if (isTabSwitch()) fadeOut(tween(FADE_MILLIS)) else slideOut(SlideDirection.End) },
     ) {
         composable<Route.Overview> { OverviewScreen(navigatorFor(navController, it)) }
+        composable<Route.Purchases> { PurchasesScreen(navigatorFor(navController, it)) }
         composable<Route.StandingOrders>(
             deepLinks = listOf(navDeepLink<Route.StandingOrders>(basePath = DEEP_LINK_STANDING_ORDERS)),
         ) { StandingOrdersScreen(navigatorFor(navController, it)) }
@@ -74,7 +78,12 @@ fun QuittNavHost(navController: NavHostController, modifier: Modifier = Modifier
                 navigator = navigatorFor(navController, it),
                 personId = route.personId?.let(::PersonId),
                 entryId = route.entryId?.let(::EntryId),
+                purchaseId = route.purchaseId?.let(::PurchaseId),
             )
+        }
+        composable<Route.PurchaseEditor> {
+            val route = it.toRoute<Route.PurchaseEditor>()
+            PurchaseEditorScreen(navigatorFor(navController, it), route.purchaseId?.let(::PurchaseId))
         }
         composable<Route.StandingOrderEditor> {
             val route = it.toRoute<Route.StandingOrderEditor>()
@@ -112,7 +121,10 @@ private fun navigatorFor(navController: NavController, entry: NavBackStackEntry)
     remember(entry) { NavControllerNavigator(navController, entry, entry.lifecycleScope) }
 
 internal val NavDestination.isTab: Boolean
-    get() = hasRoute(Route.Overview::class) || hasRoute(Route.StandingOrders::class) || hasRoute(Route.Insights::class)
+    get() = hasRoute(Route.Overview::class) ||
+        hasRoute(Route.Purchases::class) ||
+        hasRoute(Route.StandingOrders::class) ||
+        hasRoute(Route.Insights::class)
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
     initialState.destination.isTab && targetState.destination.isTab

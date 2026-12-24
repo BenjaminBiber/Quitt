@@ -113,6 +113,36 @@ class FullJourneyTest {
     }
 
     @Test
+    fun `Anschaffung festhalten, später aufteilen, nach dem Löschen der Buchung wieder offen`() {
+        val lena = runBlocking { persons.create("Lena Maurer") }
+        tap("Anschaffungen")
+        see("Auf wen du es aufteilst, entscheidest du später")
+        tap("Anschaffung")
+        type("129")
+        tap("Wohnen")
+        tap("Festhalten")
+        see("noch nicht aufgeteilt")
+        waitForBalance(Money.ZERO)
+
+        tap("Aufteilen")
+        see(Money.of(129).format().replace(",00", ""))
+        tap("Person")
+        tap("Lena Maurer")
+        tap("1 Person übernehmen")
+        see("nur Lena")
+        tap("Aufteilen")
+        waitForBalance(Money.of(129))
+        see("alles aufgeteilt")
+        tap("Aufgeteilt (1)")
+        see("mit Lena")
+
+        val booked = runBlocking { entries.observeForPerson(lena).first() }.single()
+        assertThat(booked.title).isEqualTo("Wohnen")
+        runBlocking { entries.delete(booked.id) }
+        see("Noch aufzuteilen")
+    }
+
+    @Test
     fun `von der leeren App über Teilen und Dauerauftrag bis Quitt`() {
         // Person nur mit Namen anlegen, aus dem Editor heraus.
         see("Noch nichts angeschrieben")

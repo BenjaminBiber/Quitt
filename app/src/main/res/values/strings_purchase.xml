@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte des Reiters „Anschaffungen“ und seines Editors unter feature/purchase. -->
+<resources>
+    <string name="purchase_title">Anschaffungen</string>
+    <string name="purchase_add">Anschaffung</string>
+    <string name="purchase_empty">Drucker, Grillkohle, Geschenk: Halt fest, was du bezahlt hast. Auf wen du es aufteilst, entscheidest du später.</string>
+    <string name="purchase_total">noch nicht aufgeteilt</string>
+    <string name="purchase_total_zero">alles aufgeteilt</string>
+    <string name="purchase_section_open">Noch aufzuteilen</string>
+    <string name="purchase_section_distributed">Aufgeteilt (%1$d)</string>
+
+    <!-- Zeile: „129,00 €, gestern“ oder „62,40 €, mit Lena und Jonas“ -->
+    <string name="purchase_line">%1$s, %2$s</string>
+    <string name="purchase_shared_with">mit %1$s</string>
+    <string name="purchase_shared_with_many">mit %1$s und %2$s</string>
+    <string name="purchase_distribute">Aufteilen</string>
+    <string name="purchase_distribute_description">%1$s aufteilen</string>
+
+    <!-- Editor -->
+    <string name="purchase_title_new">Neue Anschaffung</string>
+    <string name="purchase_title_edit">Anschaffung</string>
+    <string name="purchase_save_new">Festhalten</string>
+    <string name="purchase_save_edit">Speichern</string>
+    <string name="purchase_hint_open">Aufteilen kannst du später</string>
+    <string name="purchase_hint_distributed">Aufgeteilt: %1$s. Änderungen hier ändern diese Buchungen nicht.</string>
+    <string name="purchase_share">%1$s %2$s</string>
+    <string name="purchase_missing">Diese Anschaffung gibt es nicht mehr.</string>
+    <string name="purchase_back">Zurück</string>
+    <string name="purchase_delete">Löschen</string>
+    <string name="purchase_delete_title">„%1$s“ löschen?</string>
+    <string name="purchase_delete_text">Die Anschaffung verschwindet aus der Liste.</string>
+    <string name="purchase_delete_text_distributed">Die Anschaffung verschwindet aus der Liste. Die Buchungen bei den Personen bleiben erhalten.</string>
+    <string name="purchase_delete_cancel">Behalten</string>
+</resources>

@@ -37,6 +37,10 @@ import io.github.benjaminbiber.quitt.feature.picker.ContactPermission
 import io.github.benjaminbiber.quitt.feature.picker.PersonPickerActions
 import io.github.benjaminbiber.quitt.feature.picker.PersonPickerContent
 import io.github.benjaminbiber.quitt.feature.picker.PickerSamples
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseEditorActions
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseEditorContent
+import io.github.benjaminbiber.quitt.feature.purchase.PurchaseSamples
+import io.github.benjaminbiber.quitt.feature.purchase.PurchasesContent
 import io.github.benjaminbiber.quitt.feature.remind.PaymentDetailsContent
 import io.github.benjaminbiber.quitt.feature.remind.PaymentForm
 import io.github.benjaminbiber.quitt.feature.remind.RemindActions
@@ -142,6 +146,19 @@ class AccessibilityTest(private val fontScale: Float) {
 
     @Test
     fun `Anschreiben`() = check { EntryEditorContent(EntrySamples.mockup, EntryEditorActions(onRepeat = {})) }
+
+    @Test
+    fun `Anschaffungen`() = check {
+        PurchasesContent(PurchaseSamples.list, onAdd = {}, onOpen = {}, onDistribute = {})
+    }
+
+    @Test
+    fun `Anschaffung ändern`() = check {
+        PurchaseEditorContent(PurchaseSamples.distributed, PurchaseEditorActions())
+    }
+
+    @Test
+    fun `Anschaffung aufteilen`() = check { EntryEditorContent(EntrySamples.distributing, EntryEditorActions()) }
 
     @Test
     fun `Teilen nach Anteilen`() = check {

@@ -28,10 +28,17 @@ import io.github.benjaminbiber.quitt.core.ledger.EntryKind
             childColumns = ["standingOrderId"],
             onDelete = ForeignKey.SET_NULL,
         ),
+        ForeignKey(
+            entity = PurchaseEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["purchaseId"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
     ],
     indices = [
         Index(value = ["personId", "dateEpochDay"]),
         Index(value = ["standingOrderId", "occurrenceEpochDay"], unique = true),
+        Index(value = ["purchaseId"]),
     ],
 )
 data class EntryEntity(
@@ -49,4 +56,6 @@ data class EntryEntity(
     val occurrenceEpochDay: Long?,
     /** Millisekunden seit 1970. */
     val createdAt: Long,
+    /** Anschaffung, aus deren Aufteilung die Buchung stammt (seit Version 4). */
+    val purchaseId: Long? = null,
 )

@@ -6,6 +6,8 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.benjaminbiber.quitt.core.ledger.Category
+import io.github.benjaminbiber.quitt.core.ledger.EntryKind
 import io.github.benjaminbiber.quitt.core.loan.LoanDirection
 import java.io.File
 import kotlinx.coroutines.test.runTest
@@ -101,6 +103,49 @@ class QuittDatabaseMigrationTest {
                 ),
             )
             assertThat(db.backupDao().loans().single().title).isEqualTo("Bohrmaschine")
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun `Version 3 behält alle Buchungen und bekommt eine leere Tabelle für Anschaffungen`() = runTest {
+        createVersion(3) { db ->
+            db.execSQL(
+                "INSERT INTO persons (id, name, contactLookupKey, photoUri, phone, archived, createdAt, nameEdited) " +
+                    "VALUES (7, 'Lena Maurer', NULL, NULL, NULL, 0, 1000, 0)",
+            )
+            db.execSQL(
+                "INSERT INTO entries (id, personId, kind, amountCents, title, category, dateEpochDay, splitGroupId, " +
+                    "splitTotalCents, splitPartyCount, createdAt) " +
+                    "VALUES (3, 7, 'EXPENSE', 1234, 'Pizza', 'FOOD', 20803, 'g', 2468, 2, 1000)",
+            )
+        }
+
+        val db = Room.databaseBuilder(context, QuittDatabase::class.java, NAME).build()
+        try {
+            val entry = EntryEntity(
+                id = 3,
+                personId = 7,
+                kind = EntryKind.EXPENSE,
+                amountCents = 1234,
+                title = "Pizza",
+                category = Category.FOOD,
+                dateEpochDay = 20803,
+                splitGroupId = "g",
+                splitTotalCents = 2468,
+                splitPartyCount = 2,
+                standingOrderId = null,
+                occurrenceEpochDay = null,
+                createdAt = 1000,
+                purchaseId = null,
+            )
+            assertThat(db.backupDao().entries()).containsExactly(entry)
+            assertThat(db.backupDao().purchases()).isEmpty()
+            val purchase = db.purchaseDao().insert(PurchaseEntity(0, 9000, "Drucker", Category.HOME, 20803, 1000))
+            db.entryDao().insert(entry.copy(id = 4, purchaseId = purchase))
+            db.purchaseDao().deleteById(purchase)
+            assertThat(db.entryDao().getById(4)).isEqualTo(entry.copy(id = 4))
         } finally {
             db.close()
         }

@@ -16,4 +16,5 @@ data class NewEntry(
     val split: SplitInfo?,
     val standingOrderId: StandingOrderId?,
     val occurrenceDate: LocalDate?,
+    val purchaseId: PurchaseId? = null,
 )

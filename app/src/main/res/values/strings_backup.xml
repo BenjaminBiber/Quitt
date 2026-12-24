@@ -4,7 +4,7 @@
     <string name="backup_title">Sicherung</string>
 
     <string name="backup_save_section">Sichern</string>
-    <string name="backup_save_text">Speichert Personen, Buchungen, Daueraufträge und Ausgeliehenes samt Fotos in einer Datei an einem Ort deiner Wahl. Einstellungen und Zahlungsdaten sind nicht enthalten.</string>
+    <string name="backup_save_text">Speichert Personen, Buchungen, Daueraufträge, Anschaffungen und Ausgeliehenes samt Fotos in einer Datei an einem Ort deiner Wahl. Einstellungen und Zahlungsdaten sind nicht enthalten.</string>
     <string name="backup_save_warning">Die Datei ist nicht verschlüsselt. Leg sie an einen Ort, dem du vertraust.</string>
     <string name="backup_save">Sicherung speichern</string>
 

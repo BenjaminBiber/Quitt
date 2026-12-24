@@ -15,6 +15,7 @@ import io.github.benjaminbiber.quitt.data.model.NewStandingOrder
 import io.github.benjaminbiber.quitt.data.model.Person
 import io.github.benjaminbiber.quitt.data.model.PersonBalance
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.model.PurchaseId
 import io.github.benjaminbiber.quitt.data.model.SplitInfo
 import io.github.benjaminbiber.quitt.data.model.StandingOrder
 import io.github.benjaminbiber.quitt.data.model.StandingOrderId
@@ -63,6 +64,7 @@ internal fun EntryEntity.toModel(): Entry = Entry(
     standingOrderId = standingOrderId?.let(::StandingOrderId),
     occurrenceDate = occurrenceEpochDay?.let(LocalDate::ofEpochDay),
     createdAt = Instant.ofEpochMilli(createdAt),
+    purchaseId = purchaseId?.let(::PurchaseId),
 )
 
 private fun EntryEntity.splitInfo(): SplitInfo? {
@@ -86,6 +88,7 @@ internal fun Entry.toEntity(): EntryEntity = EntryEntity(
     standingOrderId = standingOrderId?.value,
     occurrenceEpochDay = occurrenceDate?.toEpochDay(),
     createdAt = createdAt.toEpochMilli(),
+    purchaseId = purchaseId?.value,
 )
 
 internal fun NewEntry.toEntity(createdAt: Instant): EntryEntity = EntryEntity(
@@ -101,6 +104,7 @@ internal fun NewEntry.toEntity(createdAt: Instant): EntryEntity = EntryEntity(
     standingOrderId = standingOrderId?.value,
     occurrenceEpochDay = occurrenceDate?.toEpochDay(),
     createdAt = createdAt.toEpochMilli(),
+    purchaseId = purchaseId?.value,
 )
 
 internal fun StandingOrderEntity.toModel(): StandingOrder = StandingOrder(

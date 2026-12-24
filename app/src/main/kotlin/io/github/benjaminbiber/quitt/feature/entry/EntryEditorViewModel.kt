@@ -9,8 +9,11 @@ import androidx.lifecycle.viewModelScope
 import io.github.benjaminbiber.quitt.core.ledger.Category
 import io.github.benjaminbiber.quitt.data.model.EntryId
 import io.github.benjaminbiber.quitt.data.model.PersonId
+import io.github.benjaminbiber.quitt.data.model.Purchase
+import io.github.benjaminbiber.quitt.data.model.PurchaseId
 import io.github.benjaminbiber.quitt.data.repo.EntryRepository
 import io.github.benjaminbiber.quitt.data.repo.PersonRepository
+import io.github.benjaminbiber.quitt.data.repo.PurchaseRepository
 import io.github.benjaminbiber.quitt.data.repo.StandingOrderRepository
 import io.github.benjaminbiber.quitt.standing.StandingOrderProcessor
 import java.time.Clock
@@ -21,17 +24,20 @@ import kotlinx.serialization.json.Json
 
 /**
  * Hält den [EntryDraft], sichert ihn bei jeder Eingabe im [SavedStateHandle] und speichert genau einmal.
- * Mit [entryId] wird eine bestehende Buchung geändert, sonst ist die übergebene Person vorausgewählt.
+ * Mit [entryId] wird eine bestehende Buchung geändert, mit [purchaseId] eine Anschaffung aufgeteilt, sonst ist die
+ * übergebene Person vorausgewählt.
  */
 class EntryEditorViewModel(
     persons: PersonRepository,
     private val entries: EntryRepository,
+    private val purchases: PurchaseRepository,
     private val orders: StandingOrderRepository,
     private val processor: StandingOrderProcessor,
     clock: Clock,
     private val savedState: SavedStateHandle,
     personId: PersonId?,
     private val entryId: EntryId?,
+    private val purchaseId: PurchaseId? = null,
     private val categoryName: (Category) -> String,
 ) : ViewModel() {
     /** Compose-Zustand statt Flow: Textfelder brauchen ihre Eingabe im selben Frame zurück. */
@@ -42,7 +48,11 @@ class EntryEditorViewModel(
         viewModelScope.launch {
             persons.observeAll(includeArchived = true).collect { state = state.copy(people = it) }
         }
-        if (entryId != null) viewModelScope.launch { load(entryId) }
+        if (entryId != null) {
+            viewModelScope.launch { load(entryId) }
+        } else if (purchaseId != null) {
+            viewModelScope.launch { load(purchaseId) }
+        }
     }
 
     /** Ohne Wirkung, solange geladen oder schon gespeichert wird. */
@@ -64,8 +74,10 @@ class EntryEditorViewModel(
                 draft.toStandingOrders(categoryName).forEach { orders.add(it) }
                 processor.run()
                 true
+            } else if (purchaseId != null && openPurchase(purchaseId) == null) {
+                false
             } else if (entryId == null) {
-                entries.add(draft.toEntries(UUID.randomUUID().toString(), categoryName)).isNotEmpty()
+                entries.add(draft.toEntries(UUID.randomUUID().toString(), purchaseId, categoryName)).isNotEmpty()
             } else {
                 val current = entries.get(entryId)
                 if (current != null) entries.update(draft.applyTo(current, categoryName))
@@ -77,12 +89,20 @@ class EntryEditorViewModel(
 
     private suspend fun load(id: EntryId) {
         val entry = entries.get(id)
-        state = if (entry == null) {
+        state = state.copy(entry = entry)
+        showLoaded(entry?.let { EntryDraft.of(it, categoryName) })
+    }
+
+    private suspend fun load(id: PurchaseId) = showLoaded(openPurchase(id)?.let { EntryDraft.of(it, categoryName) })
+
+    /** `null`, wenn es die Anschaffung nicht mehr gibt oder sie schon aufgeteilt ist; zweimal bucht sie niemand. */
+    private suspend fun openPurchase(id: PurchaseId): Purchase? = purchases.get(id)?.takeUnless { it.isDistributed }
+
+    private fun showLoaded(loaded: EntryDraft?) {
+        state = if (loaded == null) {
             state.copy(status = EditorStatus.MISSING)
         } else {
-            val loaded = EntryDraft.of(entry, categoryName)
             state.copy(
-                entry = entry,
                 draft = restored(DRAFT_KEY) ?: loaded,
                 baseline = restored(BASELINE_KEY) ?: loaded,
                 status = EditorStatus.READY,
@@ -97,7 +117,8 @@ class EntryEditorViewModel(
             baseline = restored(BASELINE_KEY) ?: fresh,
             today = today,
             editing = entryId != null,
-            status = if (entryId == null) EditorStatus.READY else EditorStatus.LOADING,
+            distributing = purchaseId != null,
+            status = if (entryId == null && purchaseId == null) EditorStatus.READY else EditorStatus.LOADING,
         )
     }
 

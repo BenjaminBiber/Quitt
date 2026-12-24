@@ -35,7 +35,18 @@ class EntryEditorScreenshotTest(private val theme: String) {
     }
 
     private fun page(name: String, state: EntryEditorState, prepare: () -> Unit = {}) = capture(name, prepare) {
-        EntryEditorContent(state, EntryEditorActions(onRepeat = if (state.editing) null else ({})))
+        EntryEditorContent(
+            state,
+            EntryEditorActions(
+                onRepeat = if (state.editing ||
+                    state.distributing
+                ) {
+                    null
+                } else {
+                    ({})
+                },
+            ),
+        )
     }
 
     /** Der Abstand oben steht für den Griff des Blatts. */
@@ -62,6 +73,9 @@ class EntryEditorScreenshotTest(private val theme: String) {
 
     @Test
     fun aendern() = page("edit", EntrySamples.editing)
+
+    @Test
+    fun anschaffungAufteilen() = page("distribute", EntrySamples.distributing)
 
     @Test
     fun titelTippen() = page("title", EntrySamples.single) { compose.onNodeWithText("Titel").performClick() }

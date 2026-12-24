@@ -8,6 +8,7 @@ Wer schuldet wem was, bis ihr quitt seid. Eine Android-App für ausgelegte Pizze
 
 - **Anschreiben** in Sekunden: Betrag tippen, Person aus den Kontakten wählen oder nur mit Namen anlegen, fertig.
 - **Teilen** mit mehreren, gleichmäßig, nach Anteilen oder mit festen Beträgen, auf den Cent genau.
+- **Anschaffungen** festhalten und erst später entscheiden, auf wen du sie aufteilst.
 - **Daueraufträge** für alles, was sich wiederholt: automatisch gebucht oder mit kurzer Rückfrage. (Gebucht wird in der App, Geld überweist sie nicht.)
 - **Erinnern** mit fertigem Text, PayPal-Link und GiroCode, den die Banking-App der anderen scannt.
 - **Quitt machen**, ganz oder in Raten, auch wenn jemand für andere mitzahlt.

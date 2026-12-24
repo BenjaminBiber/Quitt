@@ -16,16 +16,16 @@ import io.github.benjaminbiber.quitt.R
 import io.github.benjaminbiber.quitt.ui.components.QuittButton
 import io.github.benjaminbiber.quitt.ui.components.QuittButtonStyle
 
-/** Die Buchung wurde inzwischen gelöscht. */
+/** Die Buchung wurde inzwischen gelöscht oder, mit [purchase], die Anschaffung gelöscht oder schon aufgeteilt. */
 @Composable
-internal fun EntryMissing(onBack: () -> Unit) {
+internal fun EntryMissing(purchase: Boolean, onBack: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = stringResource(R.string.entry_missing),
+            text = stringResource(if (purchase) R.string.entry_missing_purchase else R.string.entry_missing),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
